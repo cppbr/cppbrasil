@@ -14,7 +14,7 @@ eletrônicos brasileiros.
 | `CppDanfe` | `CppDanfe/` | Dados e regras do DANFE. Opcional. |
 | `CppDanfeBrReport` | `DanfeBrReport/` | Impressão do DANFE da NF-e com o [BrReport](https://github.com/cppbr/BrReport), no leiaute da NT 2026.010. Opcional. |
 
-Veja o [CHANGELOG](CHANGELOG.md) para as mudanças de cada versão, inclusive as que quebram compatibilidade.
+Consulte o histórico de commits do repositório para ver as alterações, incluindo mudanças de compatibilidade.
 
 Ambientes testados: Linux, Windows e Android.
 
