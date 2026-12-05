@@ -19,7 +19,7 @@ Se a extensão FFI ainda estiver desativada, ele tenta carregar a
 ## Linux x64
 
 Habilite a extensão FFI no PHP CLI e siga a [lista de bibliotecas nativas](../README.md#linux-x64).
-Se o Qt 6.12+ estiver fora das pastas do sistema, informe sua pasta `lib`
+Se o Qt 6.9+ estiver fora das pastas do sistema, informe sua pasta `lib`
 em `CROSSNFE_QT_LIB`.
 
 ```bash

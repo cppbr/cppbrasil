@@ -45,7 +45,7 @@ O pacote procura a biblioteca nesta ordem:
 3. pelo carregador do sistema.
 
 No Windows, as dependências (`CppNFe.dll`, Qt, libxml2, OpenSSL) são procuradas na pasta da `crossnfe.dll` e
-no `PATH`. No Linux, a `libCppNFe.so` é encontrada ao lado da `libcrossnfe.so`; o Qt 6.12+ deve estar no
+no `PATH`. No Linux, a `libCppNFe.so` é encontrada ao lado da `libcrossnfe.so`; o Qt 6.9+ deve estar no
 sistema ou em `LD_LIBRARY_PATH` (o `executar.sh` usa `CROSSNFE_QT_LIB`).
 
 ## Usar em outro projeto

@@ -40,5 +40,5 @@ Com o SDK .NET 10 instalado, execute dentro desta pasta:
 ```
 
 No Linux, o projeto copia a `libcrossnfe.so` e a `libCppNFe.so` da pasta pai para a saída da compilação. O Qt
-6.12+ deve estar no sistema ou na pasta indicada em `CROSSNFE_QT_LIB`. Veja as dependências e a liberação do
+6.9+ deve estar no sistema ou na pasta indicada em `CROSSNFE_QT_LIB`. Veja as dependências e a liberação do
 SHA1 no Fedora/RHEL no [README da pasta](../README.md#linux-x64).

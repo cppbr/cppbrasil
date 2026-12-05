@@ -53,6 +53,6 @@ javac -encoding UTF-8 --release 22 -cp crossnfe.jar -d build Emissao.java
 java --enable-native-access=ALL-UNNAMED "-Dcrossnfe.library=$PWD/../libcrossnfe.so" -cp "build:crossnfe.jar" Emissao config.properties
 ```
 
-A `libcrossnfe.so` encontra a `libCppNFe.so` na mesma pasta. O Qt 6.12+ deve estar no sistema ou na pasta
+A `libcrossnfe.so` encontra a `libCppNFe.so` na mesma pasta. O Qt 6.9+ deve estar no sistema ou na pasta
 indicada em `CROSSNFE_QT_LIB`. Veja as dependências e a liberação do SHA1 no Fedora/RHEL no
 [README da pasta](../README.md#linux-x64).

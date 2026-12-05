@@ -23,6 +23,10 @@ As alterações ainda sem versão de lançamento estão agrupadas em **Não publ
 
 ### Adicionado
 
+- Binários Linux x64 da CrossNFe em `tools/` (`libcrossnfe.so` e
+  `libCppNFe.so`), usados pelos exemplos em C#, Java, Python e PHP. Exigem
+  Qt 6.9 ou superior e funcionam com o Qt das distribuições a partir dessa
+  versão.
 - Leitura e gravação dos meios de pagamento `tPag` de `20` a `24`
   (IT 2024.002 v1.11), com descrição no DANFE.
 - Conversão de `procEmi=4`, código de emissão por Provedor de Assinatura

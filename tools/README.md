@@ -4,7 +4,7 @@ A CrossNFe é a interface que permite usar a CppNFe em C#, Java, Python, PHP e o
 uma biblioteca nativa. O núcleo fiscal continua na CppNFe. A aplicação navega pelos mesmos objetos e coleções
 do C++.
 
-Versão 0.1.0, ABI 1. Binários incluídos para Windows x64.
+Versão 0.1.0, ABI 1. Binários incluídos para Windows x64 e Linux x64.
 
 ## Conteúdo da pasta
 
@@ -12,14 +12,15 @@ Versão 0.1.0, ABI 1. Binários incluídos para Windows x64.
 | --- | --- |
 | `crossnfe.dll` | Biblioteca nativa da CrossNFe para Windows x64 (MSVC, Release). |
 | `CppNFe.dll` | Biblioteca da CppBrasil usada pela `crossnfe.dll`. Já inclui a base comum (`CppBase`). |
+| `libcrossnfe.so` | Biblioteca nativa da CrossNFe para Linux x64 (GCC, Release). |
+| `libCppNFe.so` | Biblioteca da CppBrasil usada pela `libcrossnfe.so`, com a base comum. |
 | [`csharp/`](csharp/README.md) | Exemplo em C# (.NET 10) com o binding `CrossNFe.Managed.dll`. |
 | [`java/`](java/README.md) | Exemplo em Java (JDK 22+, API FFM) com o binding `crossnfe.jar`. |
 | [`python/`](python/README.md) | Binding Python (`crossnfe`, ctypes) com exemplo e testes. |
 | [`php/`](php/README.md) | Exemplo em PHP CLI com FFI e acesso à ABI nativa. |
 
 No Windows, os exemplos em C# e Java trazem a própria cópia da `crossnfe.dll` e o exemplo PHP usa os
-binários desta pasta. Para executar os exemplos no Linux, compile `libcrossnfe.so` e `libCppNFe.so`
-no Linux e coloque as duas bibliotecas nesta pasta.
+binários desta pasta. No Linux, todos os exemplos usam a `libcrossnfe.so` e a `libCppNFe.so` desta pasta.
 
 ## Início rápido
 
@@ -47,7 +48,7 @@ Para assinar e validar, defina antes as variáveis de ambiente:
 | `CROSSNFE_PFX` | Caminho do certificado A1 (`.pfx`). Use um certificado de teste. |
 | `CROSSNFE_PFX_PASSWORD` | Senha do certificado. |
 | `CROSSNFE_SCHEMAS` | Pasta dos schemas da NF-e, com `nfe_v4.00.xsd` e os demais arquivos do pacote. |
-| `CROSSNFE_QT_LIB` | Somente Linux: pasta `lib` do Qt 6.12+, se o Qt do sistema for mais antigo. |
+| `CROSSNFE_QT_LIB` | Somente Linux: pasta `lib` do Qt 6.9+, se o Qt do sistema for mais antigo. |
 
 Os exemplos usam dados fictícios em homologação e terminam antes da transmissão: nenhum documento é enviado à
 SEFAZ. Os XMLs ficam em `build/emissao`, dentro da pasta do exemplo.
@@ -77,13 +78,13 @@ sistema ou do `LD_LIBRARY_PATH`.
 | Componente | Bibliotecas |
 | --- | --- |
 | CppBrasil | `libCppNFe.so` (nesta pasta) |
-| Qt 6.12 ou superior | `libQt6Core.so.6`, `libQt6Network.so.6` |
+| Qt 6.9 ou superior | `libQt6Core.so.6`, `libQt6Network.so.6` |
 | libxml2 | `libxml2.so.2` |
 | OpenSSL 3 | `libssl.so.3`, `libcrypto.so.3` |
 | zlib | `libz.so.1` |
 
-As bibliotecas foram compiladas com o Qt 6.12 e exigem Qt 6.12 ou superior em tempo de execução. Se o Qt da
-distribuição for mais antigo, instale o Qt pelo instalador oficial e informe a pasta `lib` em `CROSSNFE_QT_LIB`
+As bibliotecas foram compiladas com o Qt 6.9 e funcionam com o Qt 6.9 ou superior, inclusive o da distribuição,
+se for dessa versão em diante. Se o Qt da distribuição for mais antigo, instale o Qt pelo instalador oficial e informe a pasta `lib` em `CROSSNFE_QT_LIB`
 (os scripts `executar.sh` a acrescentam ao `LD_LIBRARY_PATH`). Para usar o Qt da distribuição, recompile a
 CppNFe e a CrossNFe com ele.
 
