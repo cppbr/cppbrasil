@@ -90,32 +90,111 @@ void escreverDetalheRTC(QXmlStreamWriter &xml, TpEvento tipo, const DetEvento &d
             xml.writeEndElement();
         }
         return;
-    default:
-        break;
-    }
-
-    const auto layout = ConvNF::layoutItensRTC(tipo);
-    const bool credito = tipo == TpEvento::CreditoAtividadeAdquirente;
-    for (const auto *item : *rtc.itens)
-    {
-        xml.writeStartElement(QLatin1String(layout.grupo));
-        xml.writeAttribute("nItem", QString::number(item->get_nItem()));
-        xml.writeTextElement(credito ? "vCredIBS" : "vIBS", CppUtility::doubleToStrDecimal(item->get_vIBS(), 2));
-        xml.writeTextElement(credito ? "vCredCBS" : "vCBS", CppUtility::doubleToStrDecimal(item->get_vCBS(), 2));
-        if (layout.quantidade)
+    case TpEvento::ImportacaoSemIsencao:
+        for (const GConsumo *item : *rtc.gConsumo)
         {
-            const auto &estoque = *item->gControleEstoque;
+            xml.writeStartElement("gConsumo"); //abertura do grupo gConsumo
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            xml.writeTextElement("vIBS", CppUtility::doubleToStrDecimal(item->get_vIBS(), 2));
+            xml.writeTextElement("vCBS", CppUtility::doubleToStrDecimal(item->get_vCBS(), 2));
             xml.writeStartElement("gControleEstoque");
-            xml.writeTextElement(QLatin1String(layout.quantidade), CppUtility::doubleToStrDecimal(estoque.get_quantidade(), 4));
-            xml.writeTextElement(QLatin1String(layout.unidade), estoque.get_unidade());
-            if (tipo == TpEvento::PerecimentoFornecedor)
-            {
-                xml.writeTextElement("vIBS", CppUtility::doubleToStrDecimal(estoque.get_vIBSEstorno(), 2));
-                xml.writeTextElement("vCBS", CppUtility::doubleToStrDecimal(estoque.get_vCBSEstorno(), 2));
-            }
-            xml.writeEndElement();
+            xml.writeTextElement("qtde", CppUtility::doubleToStrDecimal(item->gControleEstoque->get_qtde(), 4));
+            xml.writeTextElement("unidade", item->gControleEstoque->get_unidade());
+            xml.writeEndElement(); //fechamento gControleEstoque
+            xml.writeEndElement(); //fechamento gConsumo
         }
-        xml.writeEndElement();
+        return;
+    case TpEvento::PerecimentoFornecedor:
+    case TpEvento::PerecimentoAdquirente:
+        for (const GPerecimento *item : *rtc.gPerecimento)
+        {
+            xml.writeStartElement("gPerecimento"); //abertura do grupo gPerecimento
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            xml.writeTextElement("vIBS", CppUtility::doubleToStrDecimal(item->get_vIBS(), 2));
+            xml.writeTextElement("vCBS", CppUtility::doubleToStrDecimal(item->get_vCBS(), 2));
+            xml.writeStartElement("gControleEstoque");
+            xml.writeTextElement("qPerecimento", CppUtility::doubleToStrDecimal(item->gControleEstoque->get_qPerecimento(), 4));
+            xml.writeTextElement("uPerecimento", item->gControleEstoque->get_uPerecimento());
+            if (tipo == TpEvento::PerecimentoFornecedor) // crédito a estornar, somente no 112130
+            {
+                xml.writeTextElement("vIBS", CppUtility::doubleToStrDecimal(item->gControleEstoque->get_vIBS(), 2));
+                xml.writeTextElement("vCBS", CppUtility::doubleToStrDecimal(item->gControleEstoque->get_vCBS(), 2));
+            }
+            xml.writeEndElement(); //fechamento gControleEstoque
+            xml.writeEndElement(); //fechamento gPerecimento
+        }
+        return;
+    case TpEvento::FornecimentoNaoRealizado:
+        for (const GItemNaoFornecido *item : *rtc.gItemNaoFornecido)
+        {
+            xml.writeStartElement("gItemNaoFornecido"); //abertura do grupo gItemNaoFornecido
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            xml.writeTextElement("vIBS", CppUtility::doubleToStrDecimal(item->get_vIBS(), 2));
+            xml.writeTextElement("vCBS", CppUtility::doubleToStrDecimal(item->get_vCBS(), 2));
+            xml.writeStartElement("gControleEstoque");
+            xml.writeTextElement("qNaoFornecida", CppUtility::doubleToStrDecimal(item->gControleEstoque->get_qNaoFornecida(), 4));
+            xml.writeTextElement("uNaoFornecida", item->gControleEstoque->get_uNaoFornecida());
+            xml.writeEndElement(); //fechamento gControleEstoque
+            xml.writeEndElement(); //fechamento gItemNaoFornecido
+        }
+        return;
+    case TpEvento::ImobilizacaoItem:
+        for (const GImobilizacao *item : *rtc.gImobilizacao)
+        {
+            xml.writeStartElement("gImobilizacao"); //abertura do grupo gImobilizacao
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            xml.writeTextElement("vIBS", CppUtility::doubleToStrDecimal(item->get_vIBS(), 2));
+            xml.writeTextElement("vCBS", CppUtility::doubleToStrDecimal(item->get_vCBS(), 2));
+            xml.writeStartElement("gControleEstoque");
+            xml.writeTextElement("qImobilizado", CppUtility::doubleToStrDecimal(item->gControleEstoque->get_qImobilizado(), 4));
+            xml.writeTextElement("uImobilizado", item->gControleEstoque->get_uImobilizado());
+            xml.writeEndElement(); //fechamento gControleEstoque
+            xml.writeEndElement(); //fechamento gImobilizacao
+        }
+        return;
+    case TpEvento::CreditoCombustivel:
+        for (const GConsumoComb *item : *rtc.gConsumoComb)
+        {
+            xml.writeStartElement("gConsumoComb"); //abertura do grupo gConsumoComb
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            xml.writeTextElement("vIBS", CppUtility::doubleToStrDecimal(item->get_vIBS(), 2));
+            xml.writeTextElement("vCBS", CppUtility::doubleToStrDecimal(item->get_vCBS(), 2));
+            xml.writeStartElement("gControleEstoque");
+            xml.writeTextElement("qComb", CppUtility::doubleToStrDecimal(item->gControleEstoque->get_qComb(), 4));
+            xml.writeTextElement("uComb", item->gControleEstoque->get_uComb());
+            xml.writeEndElement(); //fechamento gControleEstoque
+            xml.writeEndElement(); //fechamento gConsumoComb
+        }
+        return;
+    case TpEvento::CreditoAtividadeAdquirente:
+        for (const GCredito *item : *rtc.gCredito)
+        {
+            xml.writeStartElement("gCredito"); //abertura do grupo gCredito
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            xml.writeTextElement("vCredIBS", CppUtility::doubleToStrDecimal(item->get_vCredIBS(), 2));
+            xml.writeTextElement("vCredCBS", CppUtility::doubleToStrDecimal(item->get_vCredCBS(), 2));
+            xml.writeEndElement(); //fechamento gCredito
+        }
+        return;
+    default:
+        return;
+    }
+}
+
+// Verifica o grupo de itens dos eventos da RTC que o exigem; true para os demais.
+bool itensEventoRTCValidos(TpEvento tipo, const DetEventoRTC &rtc)
+{
+    switch (tipo)
+    {
+    case TpEvento::ImportacaoSemIsencao: return itensValidosRTC(*rtc.gConsumo);
+    case TpEvento::PerecimentoFornecedor:
+    case TpEvento::PerecimentoAdquirente: return itensValidosRTC(*rtc.gPerecimento);
+    case TpEvento::FornecimentoNaoRealizado: return itensValidosRTC(*rtc.gItemNaoFornecido);
+    case TpEvento::ImobilizacaoItem: return itensValidosRTC(*rtc.gImobilizacao);
+    case TpEvento::CreditoCombustivel: return itensValidosRTC(*rtc.gConsumoComb);
+    case TpEvento::CreditoAtividadeAdquirente: return itensValidosRTC(*rtc.gCredito);
+    case TpEvento::ApropriacaoCreditoPresumido: return itensValidosRTC(*rtc.gCredPresOper);
+    default: return true;
     }
 }
 
@@ -1338,10 +1417,10 @@ bool TEvento::validarDadosRTC()
     else if (tipo == TpEvento::CancelamentoEvento &&
              (rtc.get_tpEventoAut() == TpEvento::CancelamentoEvento || ConvNF::descricaoEventoRTC(rtc.get_tpEventoAut()).isEmpty()))
         m_error = "Informe o tipo do evento do contribuinte a cancelar.";
-    else if (ConvNF::layoutItensRTC(tipo).grupo && !itensValidosRTC(*rtc.itens))
-        m_error = "Informe os itens do evento com números únicos de 1 a 990.";
-    else if (tipo == TpEvento::ApropriacaoCreditoPresumido && !itensValidosRTC(*rtc.gCredPresOper))
+    else if (tipo == TpEvento::ApropriacaoCreditoPresumido && !itensEventoRTCValidos(tipo, rtc))
         m_error = "Informe os itens de crédito presumido com números únicos de 1 a 990.";
+    else if (!itensEventoRTCValidos(tipo, rtc))
+        m_error = "Informe os itens do evento com números únicos de 1 a 990.";
     return m_error.isEmpty();
 }
 

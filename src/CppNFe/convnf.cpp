@@ -1102,21 +1102,6 @@ QString ConvNF::descricaoEventoEntrega(TpEvento tipo)
     }
 }
 
-ConvNF::LayoutItensRTC ConvNF::layoutItensRTC(TpEvento tipo)
-{
-    switch (tipo)
-    {
-    case TpEvento::ImportacaoSemIsencao: return {"gConsumo", "qtde", "unidade"};
-    case TpEvento::PerecimentoFornecedor:
-    case TpEvento::PerecimentoAdquirente: return {"gPerecimento", "qPerecimento", "uPerecimento"};
-    case TpEvento::FornecimentoNaoRealizado: return {"gItemNaoFornecido", "qNaoFornecida", "uNaoFornecida"};
-    case TpEvento::ImobilizacaoItem: return {"gImobilizacao", "qImobilizado", "uImobilizado"};
-    case TpEvento::CreditoCombustivel: return {"gConsumoComb", "qComb", "uComb"};
-    case TpEvento::CreditoAtividadeAdquirente: return {"gCredito", nullptr, nullptr};
-    default: return {};
-    }
-}
-
 QString ConvNF::tpAutorToStr(const TpAutor &value)
 {
     if(value == TpAutor::None)

@@ -395,14 +395,6 @@ public:
     static bool usaAutorizadorDaNota(const InfEvento &inf);
     static int orgaoEventoEntrega(TpEvento tipo);
     static QString descricaoEventoEntrega(TpEvento tipo);
-
-    struct LayoutItensRTC
-    {
-        const char *grupo;
-        const char *quantidade;
-        const char *unidade;
-    };
-    static LayoutItensRTC layoutItensRTC(TpEvento tipo);
     static TpEvento strToTpEvento(const QString &value);
     static QString tpAutorToStr(const TpAutor &value);
     static TpAutor strToTpAutor(const QString &value);
