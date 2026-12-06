@@ -301,7 +301,12 @@ class DetEvento(Model):
 
 class DetEventoRTC(Model):
     __slots__ = ()
-    itens: _Collection[ItemEventoRTC] = _Collection("itens", "ItemEventoRTC")
+    gConsumo: _Collection[GConsumo] = _Collection("gConsumo", "GConsumo")
+    gPerecimento: _Collection[GPerecimento] = _Collection("gPerecimento", "GPerecimento")
+    gItemNaoFornecido: _Collection[GItemNaoFornecido] = _Collection("gItemNaoFornecido", "GItemNaoFornecido")
+    gImobilizacao: _Collection[GImobilizacao] = _Collection("gImobilizacao", "GImobilizacao")
+    gConsumoComb: _Collection[GConsumoComb] = _Collection("gConsumoComb", "GConsumoComb")
+    gCredito: _Collection[GCredito] = _Collection("gCredito", "GCredito")
     gCredPresOper: _Collection[ItemCreditoPresumidoEvento] = _Collection("gCredPresOper", "ItemCreditoPresumidoEvento")
     gPgto: _Child[PagamentoVinculadoEvento] = _Child("gPgto", "PagamentoVinculadoEvento")
     indAceitacao = _int("indAceitacao")
@@ -431,13 +436,6 @@ class EnvEvento(Model):
     versao = _str("versao")
     error = _str("error", write=False)
 
-class EstoqueEventoRTC(Model):
-    __slots__ = ()
-    quantidade = _float("quantidade")
-    unidade = _str("unidade")
-    vIBSEstorno = _float("vIBSEstorno")
-    vCBSEstorno = _float("vCBSEstorno")
-
 class EventoNotaFiscal(Model):
     __slots__ = ()
     statusServico: _Child[StatusServico] = _Child("statusServico", "StatusServico")
@@ -554,6 +552,47 @@ class GCompraGov(Model):
     pRedutor = _float("pRedutor")
     tpOperGov = _int("tpOperGov")
 
+class GConsumo(Model):
+    __slots__ = ()
+    gControleEstoque: _Child[GControleEstoqueConsumo] = _Child("gControleEstoque", "GControleEstoqueConsumo")
+    nItem = _int("nItem")
+    vIBS = _float("vIBS")
+    vCBS = _float("vCBS")
+
+class GConsumoComb(Model):
+    __slots__ = ()
+    gControleEstoque: _Child[GControleEstoqueComb] = _Child("gControleEstoque", "GControleEstoqueComb")
+    nItem = _int("nItem")
+    vIBS = _float("vIBS")
+    vCBS = _float("vCBS")
+
+class GControleEstoqueComb(Model):
+    __slots__ = ()
+    qComb = _float("qComb")
+    uComb = _str("uComb")
+
+class GControleEstoqueConsumo(Model):
+    __slots__ = ()
+    qtde = _float("qtde")
+    unidade = _str("unidade")
+
+class GControleEstoqueImobilizacao(Model):
+    __slots__ = ()
+    qImobilizado = _float("qImobilizado")
+    uImobilizado = _str("uImobilizado")
+
+class GControleEstoqueNaoFornecido(Model):
+    __slots__ = ()
+    qNaoFornecida = _float("qNaoFornecida")
+    uNaoFornecida = _str("uNaoFornecida")
+
+class GControleEstoquePerecimento(Model):
+    __slots__ = ()
+    qPerecimento = _float("qPerecimento")
+    uPerecimento = _str("uPerecimento")
+    vIBS = _float("vIBS")
+    vCBS = _float("vCBS")
+
 class GCred(Model):
     __slots__ = ()
     cCredPresumido = _str("cCredPresumido")
@@ -578,6 +617,12 @@ class GCredPresOper(Model):
     gCBSCredPres: _Child[GCredPres] = _Child("gCBSCredPres", "GCredPres")
     vBCCredPres = _float("vBCCredPres")
     cCredPres = _str("cCredPres")
+
+class GCredito(Model):
+    __slots__ = ()
+    nItem = _int("nItem")
+    vCredIBS = _float("vCredIBS")
+    vCredCBS = _float("vCredCBS")
 
 class GDevTrib(Model):
     __slots__ = ()
@@ -704,6 +749,20 @@ class GIBSpBioDiferenca(Model):
     qBCBioComb = _float("qBCBioComb")
     vIBSDiferenca = _float("vIBSDiferenca")
 
+class GImobilizacao(Model):
+    __slots__ = ()
+    gControleEstoque: _Child[GControleEstoqueImobilizacao] = _Child("gControleEstoque", "GControleEstoqueImobilizacao")
+    nItem = _int("nItem")
+    vIBS = _float("vIBS")
+    vCBS = _float("vCBS")
+
+class GItemNaoFornecido(Model):
+    __slots__ = ()
+    gControleEstoque: _Child[GControleEstoqueNaoFornecido] = _Child("gControleEstoque", "GControleEstoqueNaoFornecido")
+    nItem = _int("nItem")
+    vIBS = _float("vIBS")
+    vCBS = _float("vCBS")
+
 class GMonoTot(Model):
     __slots__ = ()
     vIBSMono = _float("vIBSMono")
@@ -715,6 +774,13 @@ class GMonoTot(Model):
 
 class GPagAntecipado(Model):
     __slots__ = ()
+
+class GPerecimento(Model):
+    __slots__ = ()
+    gControleEstoque: _Child[GControleEstoquePerecimento] = _Child("gControleEstoque", "GControleEstoquePerecimento")
+    nItem = _int("nItem")
+    vIBS = _float("vIBS")
+    vCBS = _float("vCBS")
 
 class GRed(Model):
     __slots__ = ()
@@ -1129,13 +1195,6 @@ class ItemCreditoPresumidoEvento(Model):
     nItem = _int("nItem")
     vBCCredPres = _float("vBCCredPres")
     cCredPres = _str("cCredPres")
-
-class ItemEventoRTC(Model):
-    __slots__ = ()
-    gControleEstoque: _Child[EstoqueEventoRTC] = _Child("gControleEstoque", "EstoqueEventoRTC")
-    nItem = _int("nItem")
-    vIBS = _float("vIBS")
-    vCBS = _float("vCBS")
 
 class ItemPedProrrog(Model):
     __slots__ = ()
@@ -1571,4 +1630,4 @@ class Vol(Model):
     pesoL = _float("pesoL")
     pesoB = _float("pesoB")
 
-__all__ = ['Adi', 'Agropecuario', 'Arma', 'ArquivosNF', 'AutXML', 'AutXMLAtor', 'Avulsa', 'Cana', 'CancNFe', 'Card', 'Certificado', 'Cide', 'Cobr', 'Cofins', 'CofinsST', 'Comb', 'Compra', 'ConfWebServices', 'ConfigNFe', 'ConsSitNFe', 'CppNFe', 'CreditoPresumidoEvento', 'Deduc', 'Defensivo', 'Dest', 'DestEPEC', 'Det', 'DetEvento', 'DetEventoRTC', 'DetExport', 'DetPag', 'DfeReferenciado', 'Di', 'Dup', 'Emit', 'Encerrante', 'EnderDest', 'EnderEmit', 'Entrega', 'EnvEvento', 'EstoqueEventoRTC', 'EventoNotaFiscal', 'ExportInd', 'Exporta', 'Fat', 'ForDia', 'GALCZFMCBS', 'GAjusteCompet', 'GCBS', 'GCBSMonoAdRem', 'GCBSMonoAdValorem', 'GCBSMonoPadraoAdRem', 'GCBSMonoPadraoAdValorem', 'GCBSMonoRet', 'GCBSMonoRetenAdRem', 'GCBSMonoRetenAdValorem', 'GCBSTot', 'GCBSpBioDiferenca', 'GCompraGov', 'GCred', 'GCredPres', 'GCredPresIBSZFM', 'GCredPresOper', 'GDevTrib', 'GDif', 'GEstornoCred', 'GEstornoCredTot', 'GIBSCBS', 'GIBSCBSMono', 'GIBSMonoAdRem', 'GIBSMonoAdValorem', 'GIBSMonoPadraoAdRem', 'GIBSMonoPadraoAdValorem', 'GIBSMonoRet', 'GIBSMonoRetenAdRem', 'GIBSMonoRetenAdValorem', 'GIBSMun', 'GIBSMunTot', 'GIBSTot', 'GIBSUF', 'GIBSUFTot', 'GIBSpBioDiferenca', 'GMonoTot', 'GPagAntecipado', 'GRed', 'GTransfCred', 'GTribCompraGov', 'GTribRegular', 'GuiaTransito', 'IbsCbs', 'IbsCbsTot', 'Icms', 'IcmsTot', 'IcmsUFDest', 'Ide', 'Ii', 'Imposto', 'ImpostoDevol', 'InfAdic', 'InfEvento', 'InfEventoRet', 'InfIntermed', 'InfInut', 'InfNFe', 'InfNFeSupl', 'InfRespTec', 'InutNFe', 'Ipi', 'Is', 'IsTot', 'IssQN', 'IssQNtot', 'ItemCreditoPresumidoEvento', 'ItemEventoRTC', 'ItemPedProrrog', 'ItemRespPedido', 'Lacres', 'Med', 'NFRef', 'NFeDistribuicaoDFe', 'Nfe', 'NotaFiscal', 'ObsCont', 'ObsFisco', 'ObsItem', 'OrigComb', 'Pag', 'PagamentoVinculadoEvento', 'Pis', 'PisST', 'ProcEventoNFe', 'ProcRef', 'Prod', 'ProtNFe', 'Rastro', 'Reboque', 'RefECF', 'RefNF', 'RefNFP', 'RespCancPedido', 'RespPedido', 'RetCancNFe', 'RetConsReciNFe', 'RetConsSitNFe', 'RetConsStatServ', 'RetEnvEvento', 'RetEvento', 'RetEventoCancNFe', 'RetInutNFe', 'RetTransp', 'RetTrib', 'Retirada', 'StatusServico', 'TEvento', 'Total', 'Transp', 'Transporta', 'VeicProd', 'VeicTransp', 'Vol']
+__all__ = ['Adi', 'Agropecuario', 'Arma', 'ArquivosNF', 'AutXML', 'AutXMLAtor', 'Avulsa', 'Cana', 'CancNFe', 'Card', 'Certificado', 'Cide', 'Cobr', 'Cofins', 'CofinsST', 'Comb', 'Compra', 'ConfWebServices', 'ConfigNFe', 'ConsSitNFe', 'CppNFe', 'CreditoPresumidoEvento', 'Deduc', 'Defensivo', 'Dest', 'DestEPEC', 'Det', 'DetEvento', 'DetEventoRTC', 'DetExport', 'DetPag', 'DfeReferenciado', 'Di', 'Dup', 'Emit', 'Encerrante', 'EnderDest', 'EnderEmit', 'Entrega', 'EnvEvento', 'EventoNotaFiscal', 'ExportInd', 'Exporta', 'Fat', 'ForDia', 'GALCZFMCBS', 'GAjusteCompet', 'GCBS', 'GCBSMonoAdRem', 'GCBSMonoAdValorem', 'GCBSMonoPadraoAdRem', 'GCBSMonoPadraoAdValorem', 'GCBSMonoRet', 'GCBSMonoRetenAdRem', 'GCBSMonoRetenAdValorem', 'GCBSTot', 'GCBSpBioDiferenca', 'GCompraGov', 'GConsumo', 'GConsumoComb', 'GControleEstoqueComb', 'GControleEstoqueConsumo', 'GControleEstoqueImobilizacao', 'GControleEstoqueNaoFornecido', 'GControleEstoquePerecimento', 'GCred', 'GCredPres', 'GCredPresIBSZFM', 'GCredPresOper', 'GCredito', 'GDevTrib', 'GDif', 'GEstornoCred', 'GEstornoCredTot', 'GIBSCBS', 'GIBSCBSMono', 'GIBSMonoAdRem', 'GIBSMonoAdValorem', 'GIBSMonoPadraoAdRem', 'GIBSMonoPadraoAdValorem', 'GIBSMonoRet', 'GIBSMonoRetenAdRem', 'GIBSMonoRetenAdValorem', 'GIBSMun', 'GIBSMunTot', 'GIBSTot', 'GIBSUF', 'GIBSUFTot', 'GIBSpBioDiferenca', 'GImobilizacao', 'GItemNaoFornecido', 'GMonoTot', 'GPagAntecipado', 'GPerecimento', 'GRed', 'GTransfCred', 'GTribCompraGov', 'GTribRegular', 'GuiaTransito', 'IbsCbs', 'IbsCbsTot', 'Icms', 'IcmsTot', 'IcmsUFDest', 'Ide', 'Ii', 'Imposto', 'ImpostoDevol', 'InfAdic', 'InfEvento', 'InfEventoRet', 'InfIntermed', 'InfInut', 'InfNFe', 'InfNFeSupl', 'InfRespTec', 'InutNFe', 'Ipi', 'Is', 'IsTot', 'IssQN', 'IssQNtot', 'ItemCreditoPresumidoEvento', 'ItemPedProrrog', 'ItemRespPedido', 'Lacres', 'Med', 'NFRef', 'NFeDistribuicaoDFe', 'Nfe', 'NotaFiscal', 'ObsCont', 'ObsFisco', 'ObsItem', 'OrigComb', 'Pag', 'PagamentoVinculadoEvento', 'Pis', 'PisST', 'ProcEventoNFe', 'ProcRef', 'Prod', 'ProtNFe', 'Rastro', 'Reboque', 'RefECF', 'RefNF', 'RefNFP', 'RespCancPedido', 'RespPedido', 'RetCancNFe', 'RetConsReciNFe', 'RetConsSitNFe', 'RetConsStatServ', 'RetEnvEvento', 'RetEvento', 'RetEventoCancNFe', 'RetInutNFe', 'RetTransp', 'RetTrib', 'Retirada', 'StatusServico', 'TEvento', 'Total', 'Transp', 'Transporta', 'VeicProd', 'VeicTransp', 'Vol']
