@@ -99,5 +99,5 @@ python -m unittest discover -s tests -v
 
 ## Regenerar os modelos
 
-`crossnfe/models.py` é gerado pelo `tools/generate.py` do projeto CrossNFe, junto com os modelos de C#, Java e
-Delphi. Não edite o arquivo à mão.
+`crossnfe/models.py` e `crossnfe/enums.py` são gerados pelo `tools/generate.py` do projeto CrossNFe, junto com os
+modelos de C# e Java. Não edite esses arquivos à mão.
