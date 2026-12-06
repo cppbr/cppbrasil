@@ -62,11 +62,11 @@ public final class Emissao {
         return b.append('"').toString();
     }
     static void configurar(ConfigNFe cfg,boolean assinar) {
-        cfg.set_ModeloDF(55);
-        cfg.set_VersaoNF(0); // Enum interno v400=0, não 400.
-        cfg.set_TipoEmissao(1);
-        cfg.set_indicadorSincrono(1);
-        cfg.webservices().set_tpAmb(2);
+        cfg.set_ModeloDF(ModeloDF.NFe);
+        cfg.set_VersaoNF(VersaoNF.v400);
+        cfg.set_TipoEmissao(TpEmis.Normal);
+        cfg.set_indicadorSincrono(IndSinc.Sim);
+        cfg.webservices().set_tpAmb(TpAmb.Homologacao);
         cfg.arquivos().set_salvar(false);
         if(!assinar)return;
         String schemas=ambiente("CROSSNFE_SCHEMAS");
@@ -80,20 +80,20 @@ public final class Emissao {
         ide.set_cUF(35);
         ide.set_cNF(12345678); // Fixo apenas para reproduzir o exemplo.
         ide.set_natOp("VENDA DE MERCADORIA");
-        ide.set_mod(55);
+        ide.set_mod(ModeloDF.NFe);
         ide.set_serie(Integer.parseInt(valor(c,"serie")));
         ide.set_nNF(Integer.parseInt(valor(c,"numero")));
         ide.set_dhEmi(OffsetDateTime.parse(valor(c,"dataEmissao")).toString());
-        ide.set_tpNF(1); ide.set_idDest(1); ide.set_cMunFG(3509502);
-        ide.set_tpImp(1); ide.set_tpEmis(1); ide.set_tpAmb(2);
-        ide.set_finNFe(1); ide.set_indFinal(1); ide.set_indPres(1);
-        ide.set_indIntermed(0); ide.set_procEmi(0); ide.set_verProc("CrossNFe exemplo 0.1");
+        ide.set_tpNF(TpNF.Saida); ide.set_idDest(IdDest.Interna); ide.set_cMunFG(3509502);
+        ide.set_tpImp(TpImp.Retrato); ide.set_tpEmis(TpEmis.Normal); ide.set_tpAmb(TpAmb.Homologacao);
+        ide.set_finNFe(FinNFe.Normal); ide.set_indFinal(IndFinal.ConsumidorFinal); ide.set_indPres(IndPres.Presencial);
+        ide.set_indIntermed(IndIntermed.SemIntermediador); ide.set_procEmi(ProcEmi.AplicativoContribuinte); ide.set_verProc("CrossNFe exemplo 0.1");
 
         var emitente=inf.emite();
         emitente.set_CNPJ(valor(c,"emitente.cnpj"));
         emitente.set_IE(valor(c,"emitente.ie"));
         emitente.set_xNome(valor(c,"emitente.nome"));
-        emitente.set_xFant("EMITENTE DE TESTE"); emitente.set_CRT(3);
+        emitente.set_xFant("EMITENTE DE TESTE"); emitente.set_CRT(Crt.RegimeNormal);
         var endereco=emitente.enderEmit();
         endereco.set_xLgr("RUA DE TESTE"); endereco.set_nro(100); endereco.set_xBairro("CENTRO");
         endereco.set_cMun(3509502); endereco.set_xMun("CAMPINAS"); endereco.set_UF("SP");
@@ -102,7 +102,7 @@ public final class Emissao {
         var dest=inf.dest();
         dest.set_CPF("12345678909");
         dest.set_xNome("NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL");
-        dest.set_indIEDest(9);
+        dest.set_indIEDest(IndIEDest.NaoContribuinte);
         var entrega=dest.enderDest();
         entrega.set_xLgr("RUA DO DESTINATARIO"); entrega.set_nro(200); entrega.set_xBairro("CENTRO");
         entrega.set_cMun(3509502); entrega.set_xMun("CAMPINAS"); entrega.set_UF("SP");
@@ -111,9 +111,9 @@ public final class Emissao {
         adicionarItem(inf,"001","PRODUTO DE TESTE A",new BigDecimal("2"),new BigDecimal("50.00"));
         adicionarItem(inf,"002","PRODUTO DE TESTE B",new BigDecimal("1"),new BigDecimal("25.00"));
         preencherTotais(inf);
-        inf.transp().set_modFrete(9);
+        inf.transp().set_modFrete(ModFrete.SemFrete);
         var pagamento=inf.pag().detPag().add();
-        pagamento.set_tPag(1); pagamento.set_vPag(inf.total().ICMSTot().get_vNF());
+        pagamento.set_tPag(TPag.Dinheiro); pagamento.set_vPag(inf.total().ICMSTot().get_vNF());
         inf.infAdic().set_infCpl("EXEMPLO DIDATICO SEM VALOR FISCAL. NAO TRANSMITIDO.");
     }
     static BigDecimal moeda(BigDecimal v){return v.setScale(2,RoundingMode.HALF_UP);}
@@ -129,12 +129,12 @@ public final class Emissao {
         prod.set_xProd(descricao); prod.set_NCM("61091000"); prod.set_CFOP("5102"); prod.set_uCom("UN");
         prod.set_qCom(quantidade.doubleValue()); prod.set_vUnCom(unitario.doubleValue()); prod.set_vProd(valor.doubleValue());
         prod.set_cEANTrib("SEM GTIN"); prod.set_uTrib("UN");
-        prod.set_qTrib(quantidade.doubleValue()); prod.set_vUnTrib(unitario.doubleValue()); prod.set_indTot(1);
+        prod.set_qTrib(quantidade.doubleValue()); prod.set_vUnTrib(unitario.doubleValue()); prod.set_indTot(IndTot.CompoeTotalNF);
         var imposto=det.imposto();
-        imposto.ICMS().set_orig(0); imposto.ICMS().set_CST(0); // CstICMS.ICMS00 interno = 0.
-        imposto.ICMS().set_modBC(3); imposto.ICMS().set_vBC(valor.doubleValue());
+        imposto.ICMS().set_orig(Orig.Nacional); imposto.ICMS().set_CST(CstICMS.ICMS00);
+        imposto.ICMS().set_modBC(ModBC.ValorOperacao); imposto.ICMS().set_vBC(valor.doubleValue());
         imposto.ICMS().set_pICMS(18); imposto.ICMS().set_vICMS(icms.doubleValue());
-        imposto.PIS().set_CST(49); imposto.COFINS().set_CST(49);
+        imposto.PIS().set_CST(CstPIS.PIS49); imposto.COFINS().set_CST(CstCOFINS.COFINS49);
         // Massa didática RTC do exemplo do núcleo. Não usar como regra fiscal genérica.
         imposto.IBSCBS().set_CST("000"); imposto.IBSCBS().set_cClassTrib("000001");
         var rtc=imposto.IBSCBS().gIBSCBS();
@@ -145,8 +145,7 @@ public final class Emissao {
     }
     static void preencherTotais(InfNFe inf) {
         BigDecimal produtos=BigDecimal.ZERO,icms=BigDecimal.ZERO,baseRtc=BigDecimal.ZERO,ibs=BigDecimal.ZERO,cbs=BigDecimal.ZERO;
-        for(int i=0;i<inf.det().count();i++) {
-            var item=inf.det().get(i);
+        for(var item:inf.det()) {
             produtos=produtos.add(BigDecimal.valueOf(item.prod().get_vProd()));
             icms=icms.add(BigDecimal.valueOf(item.imposto().ICMS().get_vICMS()));
             var rtc=item.imposto().IBSCBS().gIBSCBS();
@@ -170,3 +169,4 @@ public final class Emissao {
         }
     }
 }
+

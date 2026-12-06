@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.util
+import json
 import os
 import sys
 import threading
+from enum import IntEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Generic, Iterator, Optional, TypeVar, overload
 
@@ -200,7 +202,7 @@ class Node:
         _check(_native().cn_clear(self.handle))
 
     def execute(self, operation: str, argument: str = "") -> None:
-        """Executa uma operação (``gerar``, ``assinar``, ``validar``, ``importar``, ``carregar``...)."""
+        """Executa uma operação (``gerar``, ``enviar``, ``status``, ``consultar``...). Veja ``crossnfe.h``."""
         _check(_native().cn_execute(self.handle, _text(operation), _text(argument)))
 
     def __eq__(self, other: object) -> bool:
@@ -320,6 +322,26 @@ def _float(name: str, write: bool = True) -> _Scalar[float]:
 
 def _bool(name: str, write: bool = True) -> _Scalar[bool]:
     return _Scalar(name, lambda s: s == "1", _format_bool, write)
+
+
+E = TypeVar("E", bound=IntEnum)
+
+
+def _enum(name: str, enum: type[E], write: bool = True) -> _Scalar[E]:
+    """Enum da CppNFe: a ABI usa o código interno do enum C++."""
+    return _Scalar(name, lambda s: enum(int(s)), lambda v: str(int(enum(v))), write)
+
+
+def _format_list(value: list[str]) -> str:
+    items = list(value)
+    if not all(isinstance(x, str) for x in items):
+        raise TypeError("esperada lista de str")
+    return json.dumps(items, ensure_ascii=False)
+
+
+def _list(name: str, write: bool = True) -> _Scalar[list[str]]:
+    """Lista de strings (``QStringList``), trocada com a ABI como array JSON."""
+    return _Scalar(name, lambda s: list(json.loads(s)), _format_list, write)
 
 
 class _Child(Generic[M]):

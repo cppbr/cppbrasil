@@ -4,7 +4,7 @@ A CrossNFe é a interface que permite usar a CppNFe em C#, Java, Python, PHP e o
 uma biblioteca nativa. O núcleo fiscal continua na CppNFe. A aplicação navega pelos mesmos objetos e coleções
 do C++.
 
-Versão 0.1.0, ABI 1. Binários incluídos para Windows x64 e Linux x64.
+Versão 0.2.0, ABI 1. Binários incluídos para Windows x64 e Linux x64 (os de Linux ainda são da versão 0.1.0; veja Limitações).
 
 ## Conteúdo da pasta
 
@@ -104,6 +104,15 @@ coleções da nota. As operações são chamadas com `Execute`:
 | `notafiscal` | `validar` | Valida o XML assinado pelos schemas configurados. |
 | `notafiscal` | `importar` | Lê um XML de NF-e para a coleção `NFe`. |
 | `configuracoes.certificado` | `carregar` | Carrega o certificado. O argumento é um JSON `{"arquivo": ..., "senha": ...}`. |
+| `notafiscal` | `enviar`, `gerarEnviar` | Transmite as notas. O argumento é o número do lote (vazio equivale a 1). |
+| `eventos.statusServico` | `status` | Consulta o status do serviço da SEFAZ. |
+| `eventos.envEvento` | `enviar` | Envia os eventos da coleção `evento`. O argumento é o lote. |
+| `eventos.consSitNFe` | `consultar` | Consulta a situação. O argumento é a chave ou um JSON `{"chNFe": ..., "salvarXMLNota": ..., "vincularEvento": ...}`. |
+| `eventos.cancNFe` | `cancelar` | Cancela a NF-e. O argumento é o lote. |
+| `eventos.inutNFe.infInut` | `inutilizar` | Inutiliza a faixa de numeração. |
+| `eventos.nfeDistribuicaoDFe` | `consultar` | Consulta a distribuição de DF-e. |
+
+As operações de rede são síncronas: bloqueiam a thread da sessão até a resposta, sem callbacks. Antes de executar, invalidam todas as referências da sessão, exceto a raiz, mesmo se falharem; depois da chamada, obtenha os objetos de novo a partir da raiz.
 
 Se uma operação falhar, a exceção traz a mensagem, e o campo `error` da nota traz o detalhe.
 
@@ -116,9 +125,9 @@ using var session = new Session();
 var root = session.Root;
 
 var cfg = root.configuracoes;
-cfg.ModeloDF = 55;
-cfg.VersaoNF = 0;           // VersaoNF::v400 (código do enum, não 400)
-cfg.webservices.tpAmb = 2;  // homologação
+cfg.ModeloDF = ModeloDF.NFe;
+cfg.VersaoNF = VersaoNF.v400;
+cfg.webservices.tpAmb = TpAmb.Homologacao;
 
 var nota = root.notafiscal.NFe.Add();
 var produto = nota.infNFe.det.Add().prod;
@@ -134,9 +143,11 @@ string xml = nota.XMLOriginal;
 
 ```java
 import crossnfe.Session;
+import crossnfe.Models.*;
 
 try (var session = new Session()) {
     var root = session.root();
+    root.configuracoes().webservices().set_tpAmb(TpAmb.Homologacao);
     var nota = root.notafiscal().NFe().add();
     // ... preencher a nota e as configurações
     root.notafiscal().execute("gerar", "");
@@ -152,10 +163,11 @@ scripts `executar.ps1` e `executar.sh` já fazem isso.
 
 ```python
 from crossnfe import Session
+from crossnfe.enums import ModeloDF
 
 with Session() as session:
     root = session.root
-    root.configuracoes.ModeloDF = 55
+    root.configuracoes.ModeloDF = ModeloDF.NFe
     nota = root.notafiscal.NFe.add()
     produto = nota.infNFe.det.add().prod
     produto.cProd = "001"
@@ -177,8 +189,14 @@ Veja a configuração do FFI e o fluxo completo no [README do PHP](php/README.md
 - Os nomes dos objetos e campos seguem a CppNFe, inclusive a capitalização (`infNFe`, `det`, `prod`, `cProd`).
 - Datas são strings ISO 8601, por exemplo `2026-11-10T12:00:00-04:00`.
 - Os campos monetários e as quantidades usam `double` (`float` em Python), como na CppNFe.
-- Os enums usam os códigos inteiros do C++, que podem diferir do valor gravado no XML. Consulte
-  [convdf.h](../src/CppBase/convdf.h) e [convnf.h](../src/CppNFe/convnf.h).
+- Os enums são tipados, com os nomes e códigos do C++ ([convdf.h](../src/CppBase/convdf.h) e
+  [convnf.h](../src/CppNFe/convnf.h)): `TpAmb.Homologacao` em C# e Java (`crossnfe.Models`) e
+  `crossnfe.enums.TpAmb.Homologacao` em Python (`IntEnum`, que também aceita o código). O código pode diferir do
+  valor gravado no XML (`VersaoNF.v400` vale 0). Em PHP e na ABI C o enum é o código inteiro.
+- Listas de strings (`GCompraGov.refDFeAnt`, `GPagAntecipado.refNFe`) são `string[]` em C#, `List<String>` em
+  Java e `list[str]` em Python; na ABI trafegam como array JSON. `protocoloSSL` usa o nome do protocolo
+  (`TlsV1_2`).
+- As coleções aceitam `foreach` em C# e `for` em Java.
 - Em Java, os campos são acessados por `get_<campo>()` e `set_<campo>(...)`, e os objetos e coleções por
   métodos com o nome do grupo (`infNFe()`, `NFe()`).
 - Em Python, os campos e grupos são atributos (`nota.infNFe.det`), e as coleções aceitam `len()`, índice
@@ -187,10 +205,10 @@ Veja a configuração do FFI e o fluxo completo no [README do PHP](php/README.md
 ## Limitações
 
 - Windows x64 (MSVC) e Linux x64.
-- Quatro propriedades ainda ficam fora da interface: `ConfWebServices.protocoloSSL`, `ConfWebServices.proxy`,
-  `GCompraGov.refDFeAnt` e `GPagAntecipado.refNFe`.
-- A ABI 1 cobre geração, releitura, assinatura e validação. Para transmissão, consulta, cancelamento e
-  inutilização, veja os exemplos nativos de C++ em [`examples/`](../examples).
+- `ConfWebServices.proxy` não é exposto; use `proxyHostName`, `proxyPort`, `proxyUser` e `proxyPassword`.
+- As operações de rede repassam os serviços da CppNFe; a validação delas com a SEFAZ depende do núcleo.
+- `libcrossnfe.so` e `libCppNFe.so` ainda são da versão 0.1.0 e precisam ser recompiladas no Linux. Até lá, os
+  SDKs desta pasta não funcionam por completo no Linux: propriedades e operações novas retornam erro.
 
 ## Licenças
 

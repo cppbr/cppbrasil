@@ -1,7 +1,8 @@
 """Modelos da CppNFe. Gerado por tools/generate.py a partir de schema.json. Não editar."""
 from __future__ import annotations
 
-from ._native import Model, _Child, _Collection, _bool, _float, _int, _str
+from . import enums as _enums
+from ._native import Model, _Child, _Collection, _bool, _enum, _float, _int, _list, _str
 
 class Adi(Model):
     __slots__ = ()
@@ -18,7 +19,7 @@ class Agropecuario(Model):
 
 class Arma(Model):
     __slots__ = ()
-    tpArma = _int("tpArma")
+    tpArma = _enum("tpArma", _enums.TpArma)
     nSerie = _str("nSerie")
     nCano = _str("nCano")
     descr = _str("descr")
@@ -83,7 +84,7 @@ class Cana(Model):
 class CancNFe(Model):
     __slots__ = ()
     retorno: _Child[RetEventoCancNFe] = _Child("retorno", "RetEventoCancNFe")
-    tpEvento = _int("tpEvento")
+    tpEvento = _enum("tpEvento", _enums.TpEvento)
     CNPJ = _str("CNPJ")
     CPF = _str("CPF")
     chNFe = _str("chNFe")
@@ -100,9 +101,9 @@ class CancNFe(Model):
 
 class Card(Model):
     __slots__ = ()
-    tpIntegra = _int("tpIntegra")
+    tpIntegra = _enum("tpIntegra", _enums.TpIntegra)
     CNPJ = _str("CNPJ")
-    tBand = _int("tBand")
+    tBand = _enum("tBand", _enums.TBand)
     cAut = _str("cAut")
     CNPJReceb = _str("CNPJReceb")
     idTermPag = _str("idTermPag")
@@ -132,7 +133,7 @@ class Cobr(Model):
 
 class Cofins(Model):
     __slots__ = ()
-    CST = _int("CST")
+    CST = _enum("CST", _enums.CstCOFINS)
     vBC = _float("vBC")
     pCOFINS = _float("pCOFINS")
     vCOFINS = _float("vCOFINS")
@@ -146,7 +147,7 @@ class CofinsST(Model):
     qBCProd = _float("qBCProd")
     vAliqProd = _float("vAliqProd")
     vCOFINS = _float("vCOFINS")
-    indSomaCOFINSST = _int("indSomaCOFINSST")
+    indSomaCOFINSST = _enum("indSomaCOFINSST", _enums.IndTot)
 
 class Comb(Model):
     __slots__ = ()
@@ -172,16 +173,17 @@ class Compra(Model):
 
 class ConfWebServices(Model):
     __slots__ = ()
-    uf = _int("uf")
-    tpAmb = _int("tpAmb")
+    uf = _enum("uf", _enums.UF)
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
     timeoutConexao = _int("timeoutConexao")
     timeoutAssincrono = _int("timeoutAssincrono")
     tentativas = _int("tentativas")
+    protocoloSSL = _str("protocoloSSL")
     proxyHostName = _str("proxyHostName")
     proxyPort = _int("proxyPort")
     proxyUser = _str("proxyUser")
     proxyPassword = _str("proxyPassword")
-    httpType = _int("httpType")
+    httpType = _enum("httpType", _enums.HttpType)
     compactar = _bool("compactar")
     compactarAcimaDe = _int("compactarAcimaDe")
     verificarSslSocket = _bool("verificarSslSocket")
@@ -191,13 +193,21 @@ class ConfigNFe(Model):
     certificado: _Child[Certificado] = _Child("certificado", "Certificado")
     arquivos: _Child[ArquivosNF] = _Child("arquivos", "ArquivosNF")
     webservices: _Child[ConfWebServices] = _Child("webservices", "ConfWebServices")
-    ModeloDF = _int("ModeloDF")
-    VersaoNF = _int("VersaoNF")
+    ModeloDF = _enum("ModeloDF", _enums.ModeloDF)
+    VersaoNF = _enum("VersaoNF", _enums.VersaoNF)
     IdCSC = _str("IdCSC")
     CSC = _str("CSC")
-    VersaoQrCodeNF = _int("VersaoQrCodeNF")
-    indicadorSincrono = _int("indicadorSincrono")
-    TipoEmissao = _int("TipoEmissao")
+    VersaoQrCodeNF = _enum("VersaoQrCodeNF", _enums.VersaoQrCodeNF)
+    indicadorSincrono = _enum("indicadorSincrono", _enums.IndSinc)
+    TipoEmissao = _enum("TipoEmissao", _enums.TpEmis)
+
+class ConsChNFe(Model):
+    __slots__ = ()
+    chNFe = _str("chNFe")
+
+class ConsNSU(Model):
+    __slots__ = ()
+    NSU = _str("NSU")
 
 class ConsSitNFe(Model):
     __slots__ = ()
@@ -233,7 +243,7 @@ class Dest(Model):
     CPF = _str("CPF")
     idEstrangeiro = _str("idEstrangeiro")
     xNome = _str("xNome")
-    indIEDest = _int("indIEDest")
+    indIEDest = _enum("indIEDest", _enums.IndIEDest)
     IE = _str("IE")
     ISUF = _str("ISUF")
     IM = _str("IM")
@@ -268,7 +278,7 @@ class DetEvento(Model):
     rtc: _Child[DetEventoRTC] = _Child("rtc", "DetEventoRTC")
     descEvento = _str("descEvento")
     cOrgaoAutor = _int("cOrgaoAutor")
-    tpAutor = _int("tpAutor")
+    tpAutor = _enum("tpAutor", _enums.TpAutor)
     verAplic = _str("verAplic")
     nProt = _str("nProt")
     idPedidoCancelado = _str("idPedidoCancelado")
@@ -278,12 +288,12 @@ class DetEvento(Model):
     xCorrecao = _str("xCorrecao")
     xCondUso = _str("xCondUso")
     dhEmi = _str("dhEmi")
-    tpNF = _int("tpNF")
+    tpNF = _enum("tpNF", _enums.TpNF)
     IE = _str("IE")
     vNF = _float("vNF")
     vICMS = _float("vICMS")
     vST = _float("vST")
-    tpAutorizacao = _int("tpAutorizacao")
+    tpAutorizacao = _enum("tpAutorizacao", _enums.TpAutorizacao)
     dhEntrega = _str("dhEntrega")
     nDoc = _str("nDoc")
     xNome = _str("xNome")
@@ -294,7 +304,7 @@ class DetEvento(Model):
     nProtEvento = _str("nProtEvento")
     dhTentativaEntrega = _str("dhTentativaEntrega")
     nTentativa = _int("nTentativa")
-    tpMotivo = _int("tpMotivo")
+    tpMotivo = _enum("tpMotivo", _enums.TpMotivo)
     xJustMotivo = _str("xJustMotivo")
     hashTentativaEntrega = _str("hashTentativaEntrega")
     dhHashTentativaEntrega = _str("dhHashTentativaEntrega")
@@ -311,7 +321,7 @@ class DetEventoRTC(Model):
     gPgto: _Child[PagamentoVinculadoEvento] = _Child("gPgto", "PagamentoVinculadoEvento")
     indAceitacao = _int("indAceitacao")
     dPrevEntrega = _str("dPrevEntrega")
-    tpEventoAut = _int("tpEventoAut")
+    tpEventoAut = _enum("tpEventoAut", _enums.TpEvento)
 
 class DetExport(Model):
     __slots__ = ()
@@ -321,15 +331,15 @@ class DetExport(Model):
 class DetPag(Model):
     __slots__ = ()
     card: _Child[Card] = _Child("card", "Card")
-    indPag = _int("indPag")
-    tPag = _int("tPag")
+    indPag = _enum("indPag", _enums.IndPag)
+    tPag = _enum("tPag", _enums.TPag)
     vPag = _float("vPag")
     xPag = _str("xPag")
     dPag = _str("dPag")
     CNPJPag = _str("CNPJPag")
-    UFPag = _int("UFPag")
+    UFPag = _enum("UFPag", _enums.UF)
     CNPJReceb = _str("CNPJReceb")
-    UFReceb = _int("UFReceb")
+    UFReceb = _enum("UFReceb", _enums.UF)
 
 class DfeReferenciado(Model):
     __slots__ = ()
@@ -344,13 +354,39 @@ class Di(Model):
     xLocDesemb = _str("xLocDesemb")
     UFDesemb = _str("UFDesemb")
     dDesemb = _str("dDesemb")
-    tpViaTransp = _int("tpViaTransp")
+    tpViaTransp = _enum("tpViaTransp", _enums.TpViaTransp)
     vAFRMM = _float("vAFRMM")
-    tpIntermedio = _int("tpIntermedio")
+    tpIntermedio = _enum("tpIntermedio", _enums.TpIntermedio)
     CNPJ = _str("CNPJ")
     CPF = _str("CPF")
     UFTerceiro = _str("UFTerceiro")
     cExportador = _str("cExportador")
+
+class DistDFeInt(Model):
+    __slots__ = ()
+    distNSU: _Child[DistNSU] = _Child("distNSU", "DistNSU")
+    consNSU: _Child[ConsNSU] = _Child("consNSU", "ConsNSU")
+    consChNFe: _Child[ConsChNFe] = _Child("consChNFe", "ConsChNFe")
+    versao = _str("versao")
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
+    cUFAutor = _str("cUFAutor")
+    CNPJ = _str("CNPJ")
+    CPF = _str("CPF")
+
+class DistNSU(Model):
+    __slots__ = ()
+    ultNSU = _str("ultNSU")
+
+class DocZip(Model):
+    __slots__ = ()
+    resNFe: _Child[ResNFe] = _Child("resNFe", "ResNFe")
+    resEvento: _Child[ResEvento] = _Child("resEvento", "ResEvento")
+    procEventoNFe: _Child[ProcEventoNFe] = _Child("procEventoNFe", "ProcEventoNFe")
+    procNFe: _Child[Nfe] = _Child("procNFe", "Nfe")
+    NSU = _str("NSU")
+    schema = _str("schema")
+    zip = _str("zip")
+    xml = _str("xml")
 
 class Dup(Model):
     __slots__ = ()
@@ -369,7 +405,7 @@ class Emit(Model):
     IEST = _str("IEST")
     IM = _str("IM")
     CNAE = _str("CNAE")
-    CRT = _int("CRT")
+    CRT = _enum("CRT", _enums.Crt)
     ISUFEmit = _str("ISUFEmit")
 
 class Encerrante(Model):
@@ -471,7 +507,7 @@ class ForDia(Model):
 
 class GALCZFMCBS(Model):
     __slots__ = ()
-    tpALCZFMCBS = _int("tpALCZFMCBS")
+    tpALCZFMCBS = _enum("tpALCZFMCBS", _enums.TpALCZFMCBS)
     nProcSuframa = _str("nProcSuframa")
     pAliqEfetRegCBS = _float("pAliqEfetRegCBS")
     vTribRegCBS = _float("vTribRegCBS")
@@ -548,9 +584,10 @@ class GCBSpBioDiferenca(Model):
 
 class GCompraGov(Model):
     __slots__ = ()
-    tpEnteGov = _int("tpEnteGov")
+    tpEnteGov = _enum("tpEnteGov", _enums.TpEnteGov)
     pRedutor = _float("pRedutor")
-    tpOperGov = _int("tpOperGov")
+    tpOperGov = _enum("tpOperGov", _enums.TpOperGov)
+    refDFeAnt = _list("refDFeAnt")
 
 class GConsumo(Model):
     __slots__ = ()
@@ -608,7 +645,7 @@ class GCredPres(Model):
 class GCredPresIBSZFM(Model):
     __slots__ = ()
     competApur = _str("competApur")
-    tpCredPresIBSZFM = _int("tpCredPresIBSZFM")
+    tpCredPresIBSZFM = _enum("tpCredPresIBSZFM", _enums.TpCredPresIBSZFM)
     vCredPresIBSZFM = _float("vCredPresIBSZFM")
 
 class GCredPresOper(Model):
@@ -774,6 +811,7 @@ class GMonoTot(Model):
 
 class GPagAntecipado(Model):
     __slots__ = ()
+    refNFe = _list("refNFe")
 
 class GPerecimento(Model):
     __slots__ = ()
@@ -830,7 +868,7 @@ class IbsCbs(Model):
     gCredPresIBSZFM: _Child[GCredPresIBSZFM] = _Child("gCredPresIBSZFM", "GCredPresIBSZFM")
     CST = _str("CST")
     cClassTrib = _str("cClassTrib")
-    indDoacao = _int("indDoacao")
+    indDoacao = _enum("indDoacao", _enums.IndDoacao)
 
 class IbsCbsTot(Model):
     __slots__ = ()
@@ -842,17 +880,17 @@ class IbsCbsTot(Model):
 
 class Icms(Model):
     __slots__ = ()
-    orig = _int("orig")
-    CST = _int("CST")
-    CSOSN = _int("CSOSN")
-    modBC = _int("modBC")
+    orig = _enum("orig", _enums.Orig)
+    CST = _enum("CST", _enums.CstICMS)
+    CSOSN = _enum("CSOSN", _enums.CsosnICMS)
+    modBC = _enum("modBC", _enums.ModBC)
     vBC = _float("vBC")
     pICMS = _float("pICMS")
     vICMS = _float("vICMS")
     pFCP = _float("pFCP")
     vFCP = _float("vFCP")
     vBCFCP = _float("vBCFCP")
-    modBCST = _int("modBCST")
+    modBCST = _enum("modBCST", _enums.ModBCST)
     pMVAST = _float("pMVAST")
     pRedBCST = _float("pRedBCST")
     vBCST = _float("vBCST")
@@ -862,7 +900,7 @@ class Icms(Model):
     pFCPST = _float("pFCPST")
     vFCPST = _float("vFCPST")
     vICMSDeson = _float("vICMSDeson")
-    motDesICMS = _int("motDesICMS")
+    motDesICMS = _enum("motDesICMS", _enums.MotDesICMS)
     vICMSOp = _float("vICMSOp")
     pDif = _float("pDif")
     vICMSDif = _float("vICMSDif")
@@ -886,7 +924,7 @@ class Icms(Model):
     pCredSN = _float("pCredSN")
     vCredICMSSN = _float("vCredICMSSN")
     vICMSSTDeson = _float("vICMSSTDeson")
-    motDesICMSST = _int("motDesICMSST")
+    motDesICMSST = _enum("motDesICMSST", _enums.MotDesICMS)
     pFCPDif = _float("pFCPDif")
     vFCPDif = _float("vFCPDif")
     vFCPEfet = _float("vFCPEfet")
@@ -897,13 +935,13 @@ class Icms(Model):
     adRemICMSReten = _float("adRemICMSReten")
     vICMSMonoReten = _float("vICMSMonoReten")
     pRedAdRem = _float("pRedAdRem")
-    motRedAdRem = _int("motRedAdRem")
+    motRedAdRem = _enum("motRedAdRem", _enums.MotRedAdRem)
     vICMSMonoOp = _float("vICMSMonoOp")
     vICMSMonoDif = _float("vICMSMonoDif")
     qBCMonoRet = _float("qBCMonoRet")
     adRemICMSRet = _float("adRemICMSRet")
     vICMSMonoRet = _float("vICMSMonoRet")
-    indDeduzDeson = _int("indDeduzDeson")
+    indDeduzDeson = _enum("indDeduzDeson", _enums.IndDeduzDeson)
 
 class IcmsTot(Model):
     __slots__ = ()
@@ -957,28 +995,28 @@ class Ide(Model):
     cUF = _int("cUF")
     cNF = _int("cNF")
     natOp = _str("natOp")
-    mod = _int("mod")
+    mod = _enum("mod", _enums.ModeloDF)
     serie = _int("serie")
     nNF = _int("nNF")
     dhEmi = _str("dhEmi")
     dhSaiEnt = _str("dhSaiEnt")
     dPrevEntrega = _str("dPrevEntrega")
-    tpNF = _int("tpNF")
-    idDest = _int("idDest")
+    tpNF = _enum("tpNF", _enums.TpNF)
+    idDest = _enum("idDest", _enums.IdDest)
     cMunFG = _int("cMunFG")
     cMunFGIBS = _int("cMunFGIBS")
-    tpImp = _int("tpImp")
-    tpEmis = _int("tpEmis")
+    tpImp = _enum("tpImp", _enums.TpImp)
+    tpEmis = _enum("tpEmis", _enums.TpEmis)
     cDV = _str("cDV")
-    tpAmb = _int("tpAmb")
-    finNFe = _int("finNFe")
-    tpNFDebito = _int("tpNFDebito")
-    tpNFCredito = _int("tpNFCredito")
-    indFinal = _int("indFinal")
-    indPres = _int("indPres")
-    indIntermed = _int("indIntermed")
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
+    finNFe = _enum("finNFe", _enums.FinNFe)
+    tpNFDebito = _enum("tpNFDebito", _enums.TpNFDebito)
+    tpNFCredito = _enum("tpNFCredito", _enums.TpNFCredito)
+    indFinal = _enum("indFinal", _enums.IndFinal)
+    indPres = _enum("indPres", _enums.IndPres)
+    indIntermed = _enum("indIntermed", _enums.IndIntermed)
     cIndOp = _str("cIndOp")
-    procEmi = _int("procEmi")
+    procEmi = _enum("procEmi", _enums.ProcEmi)
     verProc = _str("verProc")
     dhCont = _str("dhCont")
     xJust = _str("xJust")
@@ -1023,25 +1061,25 @@ class InfEvento(Model):
     detEvento: _Child[DetEvento] = _Child("detEvento", "DetEvento")
     Id = _str("Id")
     cOrgao = _int("cOrgao")
-    tpAmb = _int("tpAmb")
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
     CNPJ = _str("CNPJ")
     CPF = _str("CPF")
     chNFe = _str("chNFe")
     dhEvento = _str("dhEvento")
-    tpEvento = _int("tpEvento")
+    tpEvento = _enum("tpEvento", _enums.TpEvento)
     nSeqEvento = _int("nSeqEvento")
     verEvento = _str("verEvento")
 
 class InfEventoRet(Model):
     __slots__ = ()
     Id = _str("Id")
-    tpAmb = _int("tpAmb")
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
     verAplic = _str("verAplic")
     cOrgao = _int("cOrgao")
     cStat = _int("cStat")
     xMotivo = _str("xMotivo")
     chNFe = _str("chNFe")
-    tpEvento = _int("tpEvento")
+    tpEvento = _enum("tpEvento", _enums.TpEvento)
     xEvento = _str("xEvento")
     nSeqEvento = _int("nSeqEvento")
     cOrgaoAutor = _int("cOrgaoAutor")
@@ -1066,12 +1104,12 @@ class InfInut(Model):
     XMLAssinado = _str("XMLAssinado", write=False)
     XML = _str("XML", write=False)
     Id = _str("Id")
-    tpAmb = _int("tpAmb")
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
     xServ = _str("xServ")
     cUF = _int("cUF")
     ano = _int("ano")
     CNPJ = _str("CNPJ")
-    mod = _int("mod")
+    mod = _enum("mod", _enums.ModeloDF)
     serie = _int("serie")
     nNFIni = _int("nNFIni")
     nNFFin = _int("nNFFin")
@@ -1132,7 +1170,7 @@ class Ipi(Model):
     cSelo = _str("cSelo")
     qSelo = _int("qSelo")
     cEnq = _str("cEnq")
-    CST = _int("CST")
+    CST = _enum("CST", _enums.CstIPI)
     vBC = _float("vBC")
     pIPI = _float("pIPI")
     qUnid = _float("qUnid")
@@ -1166,12 +1204,12 @@ class IssQN(Model):
     vDescIncond = _float("vDescIncond")
     vDescCond = _float("vDescCond")
     vISSRet = _float("vISSRet")
-    indISS = _int("indISS")
+    indISS = _enum("indISS", _enums.IndISS)
     cServico = _str("cServico")
     cMun = _int("cMun")
     cPais = _int("cPais")
     nProcesso = _str("nProcesso")
-    indIncentivo = _int("indIncentivo")
+    indIncentivo = _enum("indIncentivo", _enums.IndIncentivo)
 
 class IssQNtot(Model):
     __slots__ = ()
@@ -1186,7 +1224,7 @@ class IssQNtot(Model):
     vDescIncond = _float("vDescIncond")
     vDescCond = _float("vDescCond")
     vISSRet = _float("vISSRet")
-    cRegTrib = _int("cRegTrib")
+    cRegTrib = _enum("cRegTrib", _enums.CRegTrib)
 
 class ItemCreditoPresumidoEvento(Model):
     __slots__ = ()
@@ -1212,6 +1250,10 @@ class Lacres(Model):
     __slots__ = ()
     nLacre = _str("nLacre")
 
+class LoteDistDFeInt(Model):
+    __slots__ = ()
+    docZip: _Collection[DocZip] = _Collection("docZip", "DocZip")
+
 class Med(Model):
     __slots__ = ()
     cProdANVISA = _str("cProdANVISA")
@@ -1229,6 +1271,8 @@ class NFRef(Model):
 
 class NFeDistribuicaoDFe(Model):
     __slots__ = ()
+    distDFeInt: _Child[DistDFeInt] = _Child("distDFeInt", "DistDFeInt")
+    retDistDFeInt: _Child[RetDistDFeInt] = _Child("retDistDFeInt", "RetDistDFeInt")
     error = _str("error", write=False)
 
 class Nfe(Model):
@@ -1266,7 +1310,7 @@ class ObsItem(Model):
 
 class OrigComb(Model):
     __slots__ = ()
-    indImport = _int("indImport")
+    indImport = _enum("indImport", _enums.IndImport)
     cUFOrig = _int("cUFOrig")
     pOrig = _float("pOrig")
 
@@ -1284,7 +1328,7 @@ class PagamentoVinculadoEvento(Model):
 
 class Pis(Model):
     __slots__ = ()
-    CST = _int("CST")
+    CST = _enum("CST", _enums.CstPIS)
     vBC = _float("vBC")
     pPIS = _float("pPIS")
     vPIS = _float("vPIS")
@@ -1298,7 +1342,7 @@ class PisST(Model):
     qBCProd = _float("qBCProd")
     vAliqProd = _float("vAliqProd")
     vPIS = _float("vPIS")
-    indSomaPISST = _int("indSomaPISST")
+    indSomaPISST = _enum("indSomaPISST", _enums.IndTot)
 
 class ProcEventoNFe(Model):
     __slots__ = ()
@@ -1309,8 +1353,8 @@ class ProcEventoNFe(Model):
 class ProcRef(Model):
     __slots__ = ()
     nProc = _str("nProc")
-    indProc = _int("indProc")
-    tpAto = _int("tpAto")
+    indProc = _enum("indProc", _enums.IndProc)
+    tpAto = _enum("tpAto", _enums.TpAto)
 
 class Prod(Model):
     __slots__ = ()
@@ -1344,13 +1388,13 @@ class Prod(Model):
     vSeg = _float("vSeg")
     vDesc = _float("vDesc")
     vOutro = _float("vOutro")
-    indTot = _int("indTot")
+    indTot = _enum("indTot", _enums.IndTot)
     CEST = _str("CEST")
-    indEscala = _int("indEscala")
+    indEscala = _enum("indEscala", _enums.IndEscala)
     CNPJFab = _str("CNPJFab")
     cBenef = _str("cBenef")
-    tpCredPresIBSZFM = _int("tpCredPresIBSZFM")
-    indBemMovelUsado = _int("indBemMovelUsado")
+    tpCredPresIBSZFM = _enum("tpCredPresIBSZFM", _enums.TpCredPresIBSZFM)
+    indBemMovelUsado = _enum("indBemMovelUsado", _enums.IndBemMovelUsado)
     xPed = _str("xPed")
     nItemPed = _int("nItemPed")
     nFCI = _str("nFCI")
@@ -1399,6 +1443,36 @@ class RefNFP(Model):
     serie = _int("serie")
     nNF = _int("nNF")
 
+class ResEvento(Model):
+    __slots__ = ()
+    versao = _str("versao")
+    cOrgao = _int("cOrgao")
+    CNPJ = _str("CNPJ")
+    CPF = _str("CPF")
+    chNFe = _str("chNFe")
+    dhEvento = _str("dhEvento")
+    tpEvento = _int("tpEvento")
+    nSeqEvento = _int("nSeqEvento")
+    xEvento = _str("xEvento")
+    dhRecbto = _str("dhRecbto")
+    nProt = _str("nProt")
+
+class ResNFe(Model):
+    __slots__ = ()
+    versao = _str("versao")
+    chNFe = _str("chNFe")
+    CNPJ = _str("CNPJ")
+    CPF = _str("CPF")
+    xNome = _str("xNome")
+    IE = _str("IE")
+    dhEmi = _str("dhEmi")
+    tpNF = _int("tpNF")
+    vNF = _float("vNF")
+    digVal = _str("digVal")
+    dhRecbto = _str("dhRecbto")
+    nProt = _str("nProt")
+    cSitNFe = _int("cSitNFe")
+
 class RespCancPedido(Model):
     __slots__ = ()
     statCancPedido = _int("statCancPedido")
@@ -1419,7 +1493,7 @@ class RetConsReciNFe(Model):
     __slots__ = ()
     protNFe: _Collection[ProtNFe] = _Collection("protNFe", "ProtNFe")
     versao = _str("versao")
-    tpAmb = _int("tpAmb")
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
     verAplic = _str("verAplic")
     nRec = _str("nRec")
     cStat = _int("cStat")
@@ -1435,7 +1509,7 @@ class RetConsSitNFe(Model):
     retCancNFe: _Child[RetCancNFe] = _Child("retCancNFe", "RetCancNFe")
     procEventoNFe: _Collection[ProcEventoNFe] = _Collection("procEventoNFe", "ProcEventoNFe")
     versao = _str("versao")
-    tpAmb = _int("tpAmb")
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
     verAplic = _str("verAplic")
     cStat = _int("cStat")
     xMotivo = _str("xMotivo")
@@ -1447,7 +1521,7 @@ class RetConsSitNFe(Model):
 class RetConsStatServ(Model):
     __slots__ = ()
     versao = _str("versao")
-    tpAmb = _int("tpAmb")
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
     verAplic = _str("verAplic")
     cStat = _int("cStat")
     xMotivo = _str("xMotivo")
@@ -1457,11 +1531,23 @@ class RetConsStatServ(Model):
     dhRetorno = _str("dhRetorno")
     xObs = _str("xObs")
 
+class RetDistDFeInt(Model):
+    __slots__ = ()
+    loteDistDFeInt: _Child[LoteDistDFeInt] = _Child("loteDistDFeInt", "LoteDistDFeInt")
+    versao = _str("versao")
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
+    verAplic = _str("verAplic")
+    cStat = _int("cStat")
+    xMotivo = _str("xMotivo")
+    dhResp = _str("dhResp")
+    ultNSU = _str("ultNSU")
+    maxNSU = _str("maxNSU")
+
 class RetEnvEvento(Model):
     __slots__ = ()
     retEvento: _Collection[RetEvento] = _Collection("retEvento", "RetEvento")
     versao = _str("versao")
-    tpAmb = _int("tpAmb")
+    tpAmb = _enum("tpAmb", _enums.TpAmb)
     idLote = _int("idLote")
     verAplic = _str("verAplic")
     cOrgao = _int("cOrgao")
@@ -1482,13 +1568,13 @@ class RetEventoCancNFe(Model):
     XMLLote = _str("XMLLote", write=False)
     versao = _str("versao", write=False)
     Id = _str("Id", write=False)
-    tpAmb = _int("tpAmb", write=False)
+    tpAmb = _enum("tpAmb", _enums.TpAmb, write=False)
     verAplic = _str("verAplic", write=False)
     cOrgao = _int("cOrgao", write=False)
     cStat = _int("cStat", write=False)
     xMotivo = _str("xMotivo", write=False)
     chNFe = _str("chNFe", write=False)
-    tpEvento = _int("tpEvento", write=False)
+    tpEvento = _enum("tpEvento", _enums.TpEvento, write=False)
     xEvento = _str("xEvento", write=False)
     nSeqEvento = _int("nSeqEvento", write=False)
     cOrgaoAutor = _int("cOrgaoAutor", write=False)
@@ -1573,7 +1659,7 @@ class Transp(Model):
     veicTransp: _Child[VeicTransp] = _Child("veicTransp", "VeicTransp")
     reboque: _Collection[Reboque] = _Collection("reboque", "Reboque")
     vol: _Collection[Vol] = _Collection("vol", "Vol")
-    modFrete = _int("modFrete")
+    modFrete = _enum("modFrete", _enums.ModFrete)
     vagao = _str("vagao")
     balsa = _str("balsa")
 
@@ -1589,7 +1675,7 @@ class Transporta(Model):
 
 class VeicProd(Model):
     __slots__ = ()
-    tpOp = _int("tpOp")
+    tpOp = _enum("tpOp", _enums.TpOp)
     chassi = _str("chassi")
     cCor = _str("cCor")
     xCor = _str("xCor")
@@ -1608,11 +1694,11 @@ class VeicProd(Model):
     tpVeic = _str("tpVeic")
     espVeic = _str("espVeic")
     VIN = _str("VIN")
-    condVeic = _int("condVeic")
+    condVeic = _enum("condVeic", _enums.CondVeic)
     cMod = _str("cMod")
     cCorDENATRAN = _str("cCorDENATRAN")
     lota = _int("lota")
-    tpRest = _int("tpRest")
+    tpRest = _enum("tpRest", _enums.TpRest)
 
 class VeicTransp(Model):
     __slots__ = ()
@@ -1630,4 +1716,4 @@ class Vol(Model):
     pesoL = _float("pesoL")
     pesoB = _float("pesoB")
 
-__all__ = ['Adi', 'Agropecuario', 'Arma', 'ArquivosNF', 'AutXML', 'AutXMLAtor', 'Avulsa', 'Cana', 'CancNFe', 'Card', 'Certificado', 'Cide', 'Cobr', 'Cofins', 'CofinsST', 'Comb', 'Compra', 'ConfWebServices', 'ConfigNFe', 'ConsSitNFe', 'CppNFe', 'CreditoPresumidoEvento', 'Deduc', 'Defensivo', 'Dest', 'DestEPEC', 'Det', 'DetEvento', 'DetEventoRTC', 'DetExport', 'DetPag', 'DfeReferenciado', 'Di', 'Dup', 'Emit', 'Encerrante', 'EnderDest', 'EnderEmit', 'Entrega', 'EnvEvento', 'EventoNotaFiscal', 'ExportInd', 'Exporta', 'Fat', 'ForDia', 'GALCZFMCBS', 'GAjusteCompet', 'GCBS', 'GCBSMonoAdRem', 'GCBSMonoAdValorem', 'GCBSMonoPadraoAdRem', 'GCBSMonoPadraoAdValorem', 'GCBSMonoRet', 'GCBSMonoRetenAdRem', 'GCBSMonoRetenAdValorem', 'GCBSTot', 'GCBSpBioDiferenca', 'GCompraGov', 'GConsumo', 'GConsumoComb', 'GControleEstoqueComb', 'GControleEstoqueConsumo', 'GControleEstoqueImobilizacao', 'GControleEstoqueNaoFornecido', 'GControleEstoquePerecimento', 'GCred', 'GCredPres', 'GCredPresIBSZFM', 'GCredPresOper', 'GCredito', 'GDevTrib', 'GDif', 'GEstornoCred', 'GEstornoCredTot', 'GIBSCBS', 'GIBSCBSMono', 'GIBSMonoAdRem', 'GIBSMonoAdValorem', 'GIBSMonoPadraoAdRem', 'GIBSMonoPadraoAdValorem', 'GIBSMonoRet', 'GIBSMonoRetenAdRem', 'GIBSMonoRetenAdValorem', 'GIBSMun', 'GIBSMunTot', 'GIBSTot', 'GIBSUF', 'GIBSUFTot', 'GIBSpBioDiferenca', 'GImobilizacao', 'GItemNaoFornecido', 'GMonoTot', 'GPagAntecipado', 'GPerecimento', 'GRed', 'GTransfCred', 'GTribCompraGov', 'GTribRegular', 'GuiaTransito', 'IbsCbs', 'IbsCbsTot', 'Icms', 'IcmsTot', 'IcmsUFDest', 'Ide', 'Ii', 'Imposto', 'ImpostoDevol', 'InfAdic', 'InfEvento', 'InfEventoRet', 'InfIntermed', 'InfInut', 'InfNFe', 'InfNFeSupl', 'InfRespTec', 'InutNFe', 'Ipi', 'Is', 'IsTot', 'IssQN', 'IssQNtot', 'ItemCreditoPresumidoEvento', 'ItemPedProrrog', 'ItemRespPedido', 'Lacres', 'Med', 'NFRef', 'NFeDistribuicaoDFe', 'Nfe', 'NotaFiscal', 'ObsCont', 'ObsFisco', 'ObsItem', 'OrigComb', 'Pag', 'PagamentoVinculadoEvento', 'Pis', 'PisST', 'ProcEventoNFe', 'ProcRef', 'Prod', 'ProtNFe', 'Rastro', 'Reboque', 'RefECF', 'RefNF', 'RefNFP', 'RespCancPedido', 'RespPedido', 'RetCancNFe', 'RetConsReciNFe', 'RetConsSitNFe', 'RetConsStatServ', 'RetEnvEvento', 'RetEvento', 'RetEventoCancNFe', 'RetInutNFe', 'RetTransp', 'RetTrib', 'Retirada', 'StatusServico', 'TEvento', 'Total', 'Transp', 'Transporta', 'VeicProd', 'VeicTransp', 'Vol']
+__all__ = ['Adi', 'Agropecuario', 'Arma', 'ArquivosNF', 'AutXML', 'AutXMLAtor', 'Avulsa', 'Cana', 'CancNFe', 'Card', 'Certificado', 'Cide', 'Cobr', 'Cofins', 'CofinsST', 'Comb', 'Compra', 'ConfWebServices', 'ConfigNFe', 'ConsChNFe', 'ConsNSU', 'ConsSitNFe', 'CppNFe', 'CreditoPresumidoEvento', 'Deduc', 'Defensivo', 'Dest', 'DestEPEC', 'Det', 'DetEvento', 'DetEventoRTC', 'DetExport', 'DetPag', 'DfeReferenciado', 'Di', 'DistDFeInt', 'DistNSU', 'DocZip', 'Dup', 'Emit', 'Encerrante', 'EnderDest', 'EnderEmit', 'Entrega', 'EnvEvento', 'EventoNotaFiscal', 'ExportInd', 'Exporta', 'Fat', 'ForDia', 'GALCZFMCBS', 'GAjusteCompet', 'GCBS', 'GCBSMonoAdRem', 'GCBSMonoAdValorem', 'GCBSMonoPadraoAdRem', 'GCBSMonoPadraoAdValorem', 'GCBSMonoRet', 'GCBSMonoRetenAdRem', 'GCBSMonoRetenAdValorem', 'GCBSTot', 'GCBSpBioDiferenca', 'GCompraGov', 'GConsumo', 'GConsumoComb', 'GControleEstoqueComb', 'GControleEstoqueConsumo', 'GControleEstoqueImobilizacao', 'GControleEstoqueNaoFornecido', 'GControleEstoquePerecimento', 'GCred', 'GCredPres', 'GCredPresIBSZFM', 'GCredPresOper', 'GCredito', 'GDevTrib', 'GDif', 'GEstornoCred', 'GEstornoCredTot', 'GIBSCBS', 'GIBSCBSMono', 'GIBSMonoAdRem', 'GIBSMonoAdValorem', 'GIBSMonoPadraoAdRem', 'GIBSMonoPadraoAdValorem', 'GIBSMonoRet', 'GIBSMonoRetenAdRem', 'GIBSMonoRetenAdValorem', 'GIBSMun', 'GIBSMunTot', 'GIBSTot', 'GIBSUF', 'GIBSUFTot', 'GIBSpBioDiferenca', 'GImobilizacao', 'GItemNaoFornecido', 'GMonoTot', 'GPagAntecipado', 'GPerecimento', 'GRed', 'GTransfCred', 'GTribCompraGov', 'GTribRegular', 'GuiaTransito', 'IbsCbs', 'IbsCbsTot', 'Icms', 'IcmsTot', 'IcmsUFDest', 'Ide', 'Ii', 'Imposto', 'ImpostoDevol', 'InfAdic', 'InfEvento', 'InfEventoRet', 'InfIntermed', 'InfInut', 'InfNFe', 'InfNFeSupl', 'InfRespTec', 'InutNFe', 'Ipi', 'Is', 'IsTot', 'IssQN', 'IssQNtot', 'ItemCreditoPresumidoEvento', 'ItemPedProrrog', 'ItemRespPedido', 'Lacres', 'LoteDistDFeInt', 'Med', 'NFRef', 'NFeDistribuicaoDFe', 'Nfe', 'NotaFiscal', 'ObsCont', 'ObsFisco', 'ObsItem', 'OrigComb', 'Pag', 'PagamentoVinculadoEvento', 'Pis', 'PisST', 'ProcEventoNFe', 'ProcRef', 'Prod', 'ProtNFe', 'Rastro', 'Reboque', 'RefECF', 'RefNF', 'RefNFP', 'ResEvento', 'ResNFe', 'RespCancPedido', 'RespPedido', 'RetCancNFe', 'RetConsReciNFe', 'RetConsSitNFe', 'RetConsStatServ', 'RetDistDFeInt', 'RetEnvEvento', 'RetEvento', 'RetEventoCancNFe', 'RetInutNFe', 'RetTransp', 'RetTrib', 'Retirada', 'StatusServico', 'TEvento', 'Total', 'Transp', 'Transporta', 'VeicProd', 'VeicTransp', 'Vol']

@@ -12,9 +12,10 @@ Exemplo::
         print(nota.XMLOriginal)
 
 Os nomes de objetos e campos seguem a CppNFe, inclusive a capitalização.
+Os enums ficam em ``crossnfe.enums`` (``IntEnum`` com os códigos internos do C++).
 """
 from ._native import CrossNFeError, Items, Model, Node, Session, library_path
-from . import models
+from . import enums, models
 
-__version__ = "0.1.0"
-__all__ = ["CrossNFeError", "Items", "Model", "Node", "Session", "library_path", "models", "__version__"]
+__version__ = "0.2.0"
+__all__ = ["CrossNFeError", "Items", "Model", "Node", "Session", "enums", "library_path", "models", "__version__"]

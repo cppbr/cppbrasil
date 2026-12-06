@@ -59,13 +59,14 @@ export CROSSNFE_LIBRARY=/caminho/libcrossnfe.so
 
 ```python
 from crossnfe import CrossNFeError, Session
+from crossnfe.enums import ModeloDF, TpAmb, VersaoNF
 
 with Session() as session:
     root = session.root
     cfg = root.configuracoes
-    cfg.ModeloDF = 55
-    cfg.VersaoNF = 0            # VersaoNF::v400 (código do enum, não 400)
-    cfg.webservices.tpAmb = 2   # homologação
+    cfg.ModeloDF = ModeloDF.NFe
+    cfg.VersaoNF = VersaoNF.v400   # código interno 0, não 400
+    cfg.webservices.tpAmb = TpAmb.Homologacao
 
     nota = root.notafiscal.NFe.add()
     det = nota.infNFe.det.add()

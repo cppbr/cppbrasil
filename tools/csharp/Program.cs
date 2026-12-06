@@ -67,11 +67,11 @@ internal static class Program
 
     static void Configurar(ConfigNFe cfg, Dictionary<string,string> c, bool assinar)
     {
-        cfg.ModeloDF = 55;
-        cfg.VersaoNF = 0; // Enum interno VersaoNF.v400 = 0, não 400!
-        cfg.TipoEmissao = 1;
-        cfg.indicadorSincrono = 1;
-        cfg.webservices.tpAmb = 2; // Homologação fixa neste exemplo.
+        cfg.ModeloDF = ModeloDF.NFe;
+        cfg.VersaoNF = VersaoNF.v400;
+        cfg.TipoEmissao = TpEmis.Normal;
+        cfg.indicadorSincrono = IndSinc.Sim;
+        cfg.webservices.tpAmb = TpAmb.Homologacao; // Homologação fixa neste exemplo.
         cfg.arquivos.salvar = false; // O exemplo salva explicitamente os XMLs.
         if (!assinar) return;
         string schemas = Environment.GetEnvironmentVariable("CROSSNFE_SCHEMAS") ?? throw new ArgumentException("Defina CROSSNFE_SCHEMAS");
@@ -89,21 +89,21 @@ internal static class Program
         ide.cUF = 35;
         ide.cNF = 12345678; // Fixo apenas para reproduzir o exemplo; gere outro em uma emissão real.
         ide.natOp = "VENDA DE MERCADORIA";
-        ide.mod = 55;
+        ide.mod = ModeloDF.NFe;
         ide.serie = Inteiro(c,"serie");
         ide.nNF = Inteiro(c,"numero");
         ide.dhEmi = Valor(c,"dataEmissao"); // ISO 8601 com fuso explícito.
-        ide.tpNF = 1;
-        ide.idDest = 1;
+        ide.tpNF = TpNF.Saida;
+        ide.idDest = IdDest.Interna;
         ide.cMunFG = 3509502;
-        ide.tpImp = 1;
-        ide.tpEmis = 1;
-        ide.tpAmb = 2;
-        ide.finNFe = 1;
-        ide.indFinal = 1;
-        ide.indPres = 1;
-        ide.indIntermed = 0;
-        ide.procEmi = 0;
+        ide.tpImp = TpImp.Retrato;
+        ide.tpEmis = TpEmis.Normal;
+        ide.tpAmb = TpAmb.Homologacao;
+        ide.finNFe = FinNFe.Normal;
+        ide.indFinal = IndFinal.ConsumidorFinal;
+        ide.indPres = IndPres.Presencial;
+        ide.indIntermed = IndIntermed.SemIntermediador;
+        ide.procEmi = ProcEmi.AplicativoContribuinte;
         ide.verProc = "CrossNFe exemplo 0.1";
 
         var emitente = inf.emite;
@@ -111,7 +111,7 @@ internal static class Program
         emitente.IE = Valor(c,"emitente.ie");
         emitente.xNome = Valor(c,"emitente.nome");
         emitente.xFant = "EMITENTE DE TESTE";
-        emitente.CRT = 3;
+        emitente.CRT = Crt.RegimeNormal;
         var endereco = emitente.enderEmit;
         endereco.xLgr = "RUA DE TESTE";
         endereco.nro = 100;
@@ -127,7 +127,7 @@ internal static class Program
         var dest = inf.dest;
         dest.CPF = "12345678909";
         dest.xNome = "NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL";
-        dest.indIEDest = 9;
+        dest.indIEDest = IndIEDest.NaoContribuinte;
         var entrega = dest.enderDest;
         entrega.xLgr = "RUA DO DESTINATARIO";
         entrega.nro = 200;
@@ -142,9 +142,9 @@ internal static class Program
         AdicionarItem(inf, "001", "PRODUTO DE TESTE A", 2m, 50m);
         AdicionarItem(inf, "002", "PRODUTO DE TESTE B", 1m, 25m);
         PreencherTotais(inf);
-        inf.transp.modFrete = 9;
+        inf.transp.modFrete = ModFrete.SemFrete;
         var pagamento = inf.pag.detPag.Add();
-        pagamento.tPag = 1;
+        pagamento.tPag = TPag.Dinheiro;
         pagamento.vPag = inf.total.ICMSTot.vNF;
         inf.infAdic.infCpl = "EXEMPLO DIDATICO SEM VALOR FISCAL. NAO TRANSMITIDO.";
     }
@@ -173,16 +173,16 @@ internal static class Program
         prod.uTrib = "UN";
         prod.qTrib = (double)quantidade;
         prod.vUnTrib = (double)unitario;
-        prod.indTot = 1;
+        prod.indTot = IndTot.CompoeTotalNF;
         var imposto = det.imposto;
-        imposto.ICMS.orig = 0;
-        imposto.ICMS.CST = 0; // Enum interno CstICMS.ICMS00 = 0.
-        imposto.ICMS.modBC = 3;
+        imposto.ICMS.orig = Orig.Nacional;
+        imposto.ICMS.CST = CstICMS.ICMS00;
+        imposto.ICMS.modBC = ModBC.ValorOperacao;
         imposto.ICMS.vBC = (double)valor;
         imposto.ICMS.pICMS = 18;
         imposto.ICMS.vICMS = (double)icms;
-        imposto.PIS.CST = 49;
-        imposto.COFINS.CST = 49;
+        imposto.PIS.CST = CstPIS.PIS49;
+        imposto.COFINS.CST = CstCOFINS.COFINS49;
         // Cenário RTC didático reproduzido do exemplo C++ do núcleo, não parametrização fiscal.
         imposto.IBSCBS.CST = "000";
         imposto.IBSCBS.cClassTrib = "000001";
@@ -200,9 +200,8 @@ internal static class Program
     static void PreencherTotais(InfNFe inf)
     {
         decimal produtos=0, icms=0, baseRtc=0, ibs=0, cbs=0;
-        for (int i=0; i<inf.det.Count; i++)
+        foreach (var item in inf.det)
         {
-            var item = inf.det[i];
             produtos += (decimal)item.prod.vProd;
             icms += (decimal)item.imposto.ICMS.vICMS;
             var rtc = item.imposto.IBSCBS.gIBSCBS;
@@ -232,3 +231,4 @@ internal static class Program
             throw new InvalidOperationException("Falha na conferência do XML relido");
     }
 }
+
