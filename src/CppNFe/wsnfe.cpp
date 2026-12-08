@@ -176,19 +176,68 @@ bool WSNFe::send(const int &numLote, const QByteArray &xml, const QString &verLa
     QXmlStreamReader notas(QByteArray("<lote>") + xml + "</lote>");
     int quantidade = 0;
     bool temNFCe = this->confgNFe->get_ModeloDF() == ModeloDF::NFCe;
+    bool temSemIE = false;
+    bool temComIE = false;
+    bool dentroNFe = false;
+    bool notaNFCe = false;
+    bool notaTemIE = false;
     while (!notas.atEnd())
     {
         notas.readNext();
+        if (notas.isEndElement() && notas.name() == QStringLiteral("NFe") && dentroNFe)
+        {
+            dentroNFe = false;
+            // NT 2026.007: só a NF-e (modelo 55) sem emit/IE vai para a SVRS. A NFC-e sem IE
+            // segue para a UF e quem decide a rejeição (RV C17-42, que deixa de valer em 2033)
+            // é a SEFAZ, não a lib.
+            if (!notaNFCe)
+            {
+                if (notaTemIE)
+                    temComIE = true;
+                else
+                    temSemIE = true;
+            }
+            continue;
+        }
         if (!notas.isStartElement())
             continue;
         if (notas.name() == QStringLiteral("NFe"))
+        {
             ++quantidade;
+            dentroNFe = true;
+            notaNFCe = this->confgNFe->get_ModeloDF() == ModeloDF::NFCe;
+            notaTemIE = false;
+        }
         else if (notas.name() == QStringLiteral("ide"))
         {
             while (notas.readNextStartElement())
             {
                 if (notas.name() == QStringLiteral("mod"))
-                    temNFCe |= notas.readElementText() == QStringLiteral("65");
+                {
+                    const QString mod = notas.readElementText().trimmed();
+                    if (mod == QStringLiteral("65"))
+                    {
+                        notaNFCe = true;
+                        temNFCe = true;
+                    }
+                    else if (mod == QStringLiteral("55"))
+                    {
+                        notaNFCe = false;
+                    }
+                }
+                else
+                    notas.skipCurrentElement();
+            }
+        }
+        else if (notas.name() == QStringLiteral("emit"))
+        {
+            while (notas.readNextStartElement())
+            {
+                if (notas.name() == QStringLiteral("IE"))
+                {
+                    if (!notas.readElementText().trimmed().isEmpty())
+                        notaTemIE = true;
+                }
                 else
                     notas.skipCurrentElement();
             }
@@ -201,14 +250,25 @@ bool WSNFe::send(const int &numLote, const QByteArray &xml, const QString &verLa
         return false;
     }
 
+    if (!notas.hasError() && temSemIE && temComIE)
+    {
+        set_error(QStringLiteral("Envie NF-e de contribuinte exclusivo do IBS/CBS (sem IE) em lote separado das demais notas."));
+        return false;
+    }
+
     IndSinc indSinc = this->confgNFe->get_indicadorSincrono();
     if (!notas.hasError() && quantidade == 1)
         indSinc = IndSinc::Sim;
 
+    // NT 2026.007 (RV C17-11): NF-e sem emit/IE é autorizada somente na SVRS.
+    QString servidor;
+    if (!notas.hasError() && temSemIE)
+        servidor = QStringLiteral("SVRS");
+
     //versão do layout
     set_verLayout(verLayout);
     StatusRetorno _ret = StatusRetorno::EmProcessamento;
-    QString _url = get_urlServidorWS(WebServicesNF::NFeAutorizacao);
+    QString _url = get_urlServidorWS(WebServicesNF::NFeAutorizacao, servidor);
     //se não for informado quantas tentativas, o padrão será ao menos 2
     int _tentativas = this->confgNFe->webservices->get_tentativas();
     if (_tentativas <= 0)
@@ -248,7 +308,7 @@ bool WSNFe::send(const int &numLote, const QByteArray &xml, const QString &verLa
                             //aguarda o timeout para fazer a consulta do lote
                             if (timeout(_timeout))
                             {
-                                _url = get_urlServidorWS(WebServicesNF::NFeRetAutorizacao);
+                                _url = get_urlServidorWS(WebServicesNF::NFeRetAutorizacao, servidor);
                                 //enviando mensagem
                                 emit wsChange(WebServicesNF::NFeRetAutorizacao);
                                 this->m_msgRetorno.clear();
@@ -1037,11 +1097,11 @@ WSConsultaProtocolo::WSConsultaProtocolo(ConfigNFe *confgNFe, CppCrypto *crypto,
 
 }
 
-bool WSConsultaProtocolo::send(const QByteArray &xml, const QString &verLayout)
+bool WSConsultaProtocolo::send(const QByteArray &xml, const QString &verLayout, const QString &servidor)
 {
     set_verLayout(verLayout);
     StatusRetorno _ret = StatusRetorno::EmProcessamento;
-    QString _url = get_urlServidorWS(WebServicesNF::NFeConsultaProtocolo);
+    QString _url = get_urlServidorWS(WebServicesNF::NFeConsultaProtocolo, servidor);
     //gera xml do lote na var m_msgEnvio
     if (gerarXML(xml))
     {

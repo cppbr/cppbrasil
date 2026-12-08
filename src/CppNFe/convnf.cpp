@@ -20,6 +20,7 @@ limitations under the License.
 
 #include "convnf.h"
 #include "tevento.h"
+#include "notafiscal.h"
 
 ConvNF::ConvNF()
 {
@@ -1076,6 +1077,28 @@ bool ConvNF::usaAutorizadorDaNota(const InfEvento &inf)
     return inf.get_tpEvento() == TpEvento::VinculacaoPagamento ||
            (inf.get_tpEvento() == TpEvento::CancelamentoEvento &&
             inf.detEvento->rtc->get_tpEventoAut() == TpEvento::VinculacaoPagamento);
+}
+
+bool ConvNF::chaveAdmiteContribExclusivoIBSCBS(const QString &chNFe)
+{
+    if (chNFe.size() != 44 || chNFe.mid(20, 2) != QStringLiteral("55"))
+        return false;
+    const int serie = chNFe.mid(22, 3).toInt();
+    return serie < 890 || serie > 919;
+}
+
+bool ConvNF::nfeCarregadaSemIEEmitente(const NotaFiscal *notafiscal, const QString &chNFe)
+{
+    if (!notafiscal || !notafiscal->NFe || chNFe.isEmpty())
+        return false;
+    for (const Nfe *nota : *notafiscal->NFe)
+    {
+        if (!nota || !nota->infNFe || !nota->infNFe->emite)
+            continue;
+        if (nota->infNFe->get_Id().endsWith(chNFe))
+            return nota->infNFe->emite->get_IE().trimmed().isEmpty();
+    }
+    return false;
 }
 
 int ConvNF::orgaoEventoEntrega(TpEvento tipo)

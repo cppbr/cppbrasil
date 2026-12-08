@@ -432,7 +432,8 @@ void XmlWrite::get_emit()
         this->m_xmlw->writeTextElement("fone", _enderEmit->get_fone());
     this->m_xmlw->writeEndElement();//fechamento grupo enderEmit
 
-    this->m_xmlw->writeTextElement("IE", _emit->get_IE());
+    if (!_emit->get_IE().isEmpty())
+        this->m_xmlw->writeTextElement("IE", _emit->get_IE());
     if (!_emit->get_IEST().isEmpty())
         this->m_xmlw->writeTextElement("IEST", _emit->get_IEST());
 

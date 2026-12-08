@@ -24,6 +24,7 @@ limitations under the License.
 #include <CppBase/convdf.h>
 
 class InfEvento;
+class NotaFiscal;
 
 //TIPOS NFe e NFCe
 
@@ -393,6 +394,12 @@ public:
     static QString descricaoManifestacao(TpEvento tipo);
     static QString descricaoEventoRTC(TpEvento tipo);
     static bool usaAutorizadorDaNota(const InfEvento &inf);
+    // NT 2026.007: a chave é de NF-e (modelo 55) fora da faixa de série 890-919,
+    // única situação em que o emitente pode ser contribuinte exclusivo do IBS/CBS.
+    static bool chaveAdmiteContribExclusivoIBSCBS(const QString &chNFe);
+    // NT 2026.007: a NF-e com a chave informada está carregada em notafiscal e não tem emit/IE.
+    // Sem a nota carregada, retorna false: a lib não tem como saber.
+    static bool nfeCarregadaSemIEEmitente(const NotaFiscal *notafiscal, const QString &chNFe);
     static int orgaoEventoEntrega(TpEvento tipo);
     static QString descricaoEventoEntrega(TpEvento tipo);
     static TpEvento strToTpEvento(const QString &value);

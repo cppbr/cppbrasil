@@ -26,6 +26,12 @@ public:
     QString get_versao() const;
     void set_versao(const QString &versao);
     QString get_error() const;
+    // NT 2026.007: informa que a NF-e consultada é de contribuinte exclusivo do IBS/CBS
+    // (emitida sem emit/IE), autorizada somente na SVRS. Quando a nota está carregada em
+    // notafiscal, a lib detecta isso sozinha; use isto quando ela não estiver carregada.
+    // Vale para as próximas consultas até clear().
+    bool get_contribuinteExclusivoIBSCBS() const;
+    void set_contribuinteExclusivoIBSCBS(const bool &contribuinteExclusivoIBSCBS);
 
     std::unique_ptr<RetConsSitNFe> retorno;
 
@@ -42,6 +48,7 @@ private:
     QString m_xml;
     QString m_versao;
     QString m_chNFe;
+    bool m_contribuinteExclusivoIBSCBS = false;
     bool gerarXML(const QString &chNFe);
     bool validarEvento();
     void tratarRetorno(const bool &salvarXMLNota = false, const bool &vincularEvento = false);

@@ -18,6 +18,7 @@ void ConsSitNFe::clear()
     this->m_xml.clear();
     this->m_versao.clear();
     this->m_chNFe.clear();
+    this->m_contribuinteExclusivoIBSCBS = false;
 }
 
 bool ConsSitNFe::consultar(const QString &chNFe, const bool &salvarXMLNota, const bool &vincularEvento)
@@ -38,8 +39,17 @@ bool ConsSitNFe::consultar(const QString &chNFe, const bool &salvarXMLNota, cons
             connect(_ws.get(), &WSConsultaProtocolo::wsChange, this, &ConsSitNFe::wsChange);
             connect(_ws.get(), &WSConsultaProtocolo::errorOccurred, this, &ConsSitNFe::onError);
 
+            // NT 2026.007: NF-e sem emit/IE é autorizada somente na SVRS, então só lá é encontrada.
+            const QString _chave = chNFe.trimmed();
+            QString _servidor;
+            if (ConvNF::chaveAdmiteContribExclusivoIBSCBS(_chave) &&
+                (this->m_contribuinteExclusivoIBSCBS ||
+                 ConvNF::nfeCarregadaSemIEEmitente(this->notafiscal, _chave)))
+                _servidor = QStringLiteral("SVRS");
+
             _ret = _ws->send(this->m_xml.toLocal8Bit(),
-                                  ConvNF::versaoLayout(WebServicesNF::NFeConsultaProtocolo));
+                                  ConvNF::versaoLayout(WebServicesNF::NFeConsultaProtocolo),
+                                  _servidor);
 
             if (_ret)
               tratarRetorno(salvarXMLNota, vincularEvento);
@@ -70,6 +80,16 @@ void ConsSitNFe::set_versao(const QString &versao)
 QString ConsSitNFe::get_error() const
 {
     return this->m_error;
+}
+
+bool ConsSitNFe::get_contribuinteExclusivoIBSCBS() const
+{
+    return this->m_contribuinteExclusivoIBSCBS;
+}
+
+void ConsSitNFe::set_contribuinteExclusivoIBSCBS(const bool &contribuinteExclusivoIBSCBS)
+{
+    this->m_contribuinteExclusivoIBSCBS = contribuinteExclusivoIBSCBS;
 }
 
 void ConsSitNFe::onError(const QString &error)

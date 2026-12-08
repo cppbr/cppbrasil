@@ -48,6 +48,12 @@ public:
     QString get_versao() const;
     void set_versao(const QString &versao);
     QString get_error() const;
+    // NT 2026.007 (RV 1P10-40): informa que as NF-e dos eventos do lote são de contribuinte
+    // exclusivo do IBS/CBS (emitidas sem emit/IE). Os eventos de autoria do emitente dessas
+    // notas vão para a SVRS. Quando a nota está carregada em notafiscal, a lib detecta isso
+    // sozinha; use isto quando ela não estiver carregada. Vale até clear().
+    bool get_contribuinteExclusivoIBSCBS() const;
+    void set_contribuinteExclusivoIBSCBS(const bool &contribuinteExclusivoIBSCBS);
 
     std::unique_ptr<Container<TEvento>> evento;
     std::unique_ptr<RetEnvEvento> retorno;
@@ -65,6 +71,8 @@ private:
     QString m_error;
     QString m_xml;
     QString m_versao;
+    bool m_contribuinteExclusivoIBSCBS = false;
+    bool eventoContribExclusivoIBSCBS(const InfEvento &inf) const;
     bool assinarEvento(const QString &evento, const QString &uri, QString &output);
     bool gerarXML(const int &idLote);
     void updateEvento(int &index);

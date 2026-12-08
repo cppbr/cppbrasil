@@ -38,6 +38,36 @@ void EnvEvento::clear()
     this->m_error.clear();
     this->m_xml.clear();
     this->m_versao.clear();
+    this->m_contribuinteExclusivoIBSCBS = false;
+}
+
+bool EnvEvento::get_contribuinteExclusivoIBSCBS() const
+{
+    return this->m_contribuinteExclusivoIBSCBS;
+}
+
+void EnvEvento::set_contribuinteExclusivoIBSCBS(const bool &contribuinteExclusivoIBSCBS)
+{
+    this->m_contribuinteExclusivoIBSCBS = contribuinteExclusivoIBSCBS;
+}
+
+// NT 2026.007, RV 1P10-40: evento cujo autor é o emitente da NF-e (CNPJ/CPF do autor igual ao
+// da chave) e a NF-e não tem emit/IE. A série 890-919 (NF-e avulsa) fica de fora.
+bool EnvEvento::eventoContribExclusivoIBSCBS(const InfEvento &inf) const
+{
+    const QString chave = inf.get_chNFe().trimmed();
+    if (!ConvNF::chaveAdmiteContribExclusivoIBSCBS(chave))
+        return false;
+    const QString emitenteChave = chave.mid(6, 14);
+    const QString cnpj = inf.get_CNPJ().trimmed();
+    const QString cpf = inf.get_CPF().trimmed();
+    const bool autorEmitente =
+        (!cnpj.isEmpty() && cnpj.compare(emitenteChave, Qt::CaseInsensitive) == 0) ||
+        (!cpf.isEmpty() && cpf.rightJustified(14, QLatin1Char('0')) == emitenteChave);
+    if (!autorEmitente)
+        return false;
+    return this->m_contribuinteExclusivoIBSCBS ||
+           ConvNF::nfeCarregadaSemIEEmitente(this->notafiscal, chave);
 }
 
 bool EnvEvento::enviarEvento(const int &idLote)
@@ -435,11 +465,25 @@ bool EnvEvento::get_servidorEvento(QString &servidor)
     servidor.clear();
     if (!evento->isEmpty())
     {
+        // NT 2026.007 (RV 1P10-40): o lote vai para um único servidor, então os eventos do
+        // emitente sem IE (SVRS) não podem ir junto com os demais.
+        int exclusivos = 0;
+        for (const TEvento *item : *evento)
+            if (eventoContribExclusivoIBSCBS(*item->infEvento))
+                ++exclusivos;
+        if (exclusivos > 0 && exclusivos != evento->count())
+        {
+            m_error = "Envie eventos de NF-e de contribuinte exclusivo do IBS/CBS (sem IE do emitente) "
+                      "em lote separado dos demais eventos.";
+            return false;
+        }
+        const bool ehContribExclusivoIBSCBS = exclusivos > 0;
+
         const TpEvento primeiro = evento->value(0)->infEvento->get_tpEvento();
         const auto &inf = *evento->value(0)->infEvento;
         if (!ConvNF::descricaoEventoRTC(primeiro).isEmpty())
         {
-            if (!ConvNF::usaAutorizadorDaNota(inf))
+            if (!ConvNF::usaAutorizadorDaNota(inf) || ehContribExclusivoIBSCBS)
                 servidor = "SVRS";
             return true;
         }
@@ -519,6 +563,8 @@ bool EnvEvento::get_servidorEvento(QString &servidor)
                 servidor = "SVRS";
             return true;
         }
+        if (ehContribExclusivoIBSCBS)
+            servidor = "SVRS";
     }
     return true;
 }

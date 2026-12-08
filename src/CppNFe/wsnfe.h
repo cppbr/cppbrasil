@@ -137,7 +137,7 @@ class CPPNFE_EXPORT WSConsultaProtocolo : public WSNFeBase
 {
 public:
     WSConsultaProtocolo(ConfigNFe* confgNFe, CppCrypto* crypto, RetConsSitNFe *retorno);
-    bool send(const QByteArray &xml, const QString &verLayout);
+    bool send(const QByteArray &xml, const QString &verLayout, const QString &servidor = QString());
 
 private:
     RetConsSitNFe* retorno;
