@@ -99,6 +99,8 @@ public:
     void set_tpCredPresIBSZFM(const TpCredPresIBSZFM &tpCredPresIBSZFM);
     IndBemMovelUsado get_indBemMovelUsado() const;
     void set_indBemMovelUsado(const IndBemMovelUsado &indBemMovelUsado);
+    CAtivSN get_cAtivSN() const;
+    void set_cAtivSN(const CAtivSN &cAtivSN);
     QString get_xPed() const;
     void set_xPed(const QString &xPed);
     int get_nItemPed() const;
@@ -147,6 +149,7 @@ private:
     QString m_cBenef;
     TpCredPresIBSZFM m_tpCredPresIBSZFM = TpCredPresIBSZFM::None; //I05k
     IndBemMovelUsado m_indBemMovelUsado = IndBemMovelUsado::None; //I17c
+    CAtivSN m_cAtivSN = CAtivSN::None; //I17d
     //abaixo de detExpor
     QString m_xPed;
     int m_nItemPed;

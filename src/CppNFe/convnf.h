@@ -80,6 +80,10 @@ enum class TpCredPresIBSZFM {None = -1, SemCreditoPresumido = 0, BensConsumoFina
                              BensCapital = 2, BensIntermediarios = 3, BensInformatica = 4};
 //indBemMovelUsado - Indicador de fornecimento de bem móvel usado (NT 2025.002)
 enum class IndBemMovelUsado {None = -1, BemMovelUsado = 1};
+//cAtivSN - Código de atividade do Simples Nacional (NT 2026.005)
+enum class CAtivSN {None = -1, RevendaIndustrializacaoAnexoI = 1, BensMateriaisSemICMSAnexoI = 2,
+                    IndustrializacaoZFMAnexoII = 3, BensMateriaisZFMSemICMSAnexoII = 4,
+                    OperacaoNaoTributavel = 90};
 //indDoacao - Indicador de doação (NT 2025.002)
 enum class IndDoacao {None = -1, Doacao = 1};
 //tpALCZFMCBS - Tipo de aplicação da alíquota zero da CBS em ALC/ZFM (NT 2025.002)
@@ -99,6 +103,10 @@ enum class ProcEmi {None = -1, AplicativoContribuinte = 0, AvulsaFisco = 1,
 
 //CRT - Código de Regime Tributário
 enum class Crt {None = -1, SimplesNacional = 1, SimplesExcesso = 2, RegimeNormal = 3, SimplesMEI = 4};
+//tpRegimeIBSCBS - Tipo de regime de apuração do IBS e da CBS (NT 2026.005)
+//1 = CRT 1 ou 2 com opção pelo regime regular; 2 a 4 = CRT 3 com opção pendente pelo Simples Nacional.
+enum class TpRegimeIBSCBS {None = -1, SimplesRegimeRegular = 1, PendenteSimplesNacional = 2,
+                           PendenteSimplesExcesso = 3, PendenteSimplesRegimeRegular = 4};
 
 //indIEDest - Indicador da IE do Destinatário
 enum class IndIEDest {None = -1, ContribuinteICMS = 1, ContribuinteIsento = 2, NaoContribuinte = 9};
@@ -264,7 +272,13 @@ enum class TpEvento {None = -1, CartaCorrecao = 110110, Cancelamento = 110111,
                      CreditoCombustivel = 211140,
                      CreditoAtividadeAdquirente = 211150,
                      ManifestacaoTransferenciaIBS = 212110,
-                     ManifestacaoTransferenciaCBS = 212120};
+                     ManifestacaoTransferenciaCBS = 212120,
+                     TributacaoSimplesNacional = 412140}; //gerado pelo Fisco (NT 2026.005)
+
+//tpRBSN - Tipo de receita bruta do Simples Nacional, evento 412140 (NT 2026.005)
+enum class TpRBSN {None = -1, NaoReceitaBruta = 0, Interna = 1, InternaSemCalculo = 2,
+                   ExportacaoDireta = 3, ExportacaoIndireta = 4, InternaExportacao = 5,
+                   FornecimentoIncompativel = 9};
 
 //tpAutor - Tipo de autor do evento
 //obs: 3-EmpresaTerceiros, serve para terceiros como no caso de evento Ator Interessado. 3=Empresa Transportadora.
@@ -318,6 +332,12 @@ public:
     static TpCredPresIBSZFM strToTpCredPresIBSZFM(const QString &value);
     static QString indBemMovelUsadoToStr(const IndBemMovelUsado &value);
     static IndBemMovelUsado strToIndBemMovelUsado(const QString &value);
+    static QString cAtivSNToStr(const CAtivSN &value);
+    static CAtivSN strToCAtivSN(const QString &value);
+    static QString tpRegimeIBSCBSToStr(const TpRegimeIBSCBS &value);
+    static TpRegimeIBSCBS strToTpRegimeIBSCBS(const QString &value);
+    static QString tpRBSNToStr(const TpRBSN &value);
+    static TpRBSN strToTpRBSN(const QString &value);
     static QString indDoacaoToStr(const IndDoacao &value);
     static IndDoacao strToIndDoacao(const QString &value);
     static QString tpALCZFMCBSToStr(const TpALCZFMCBS &value);

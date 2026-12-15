@@ -446,6 +446,8 @@ void XmlWrite::get_emit()
             this->m_xmlw->writeTextElement("CNAE", _emit->get_CNAE());
     }
     this->m_xmlw->writeTextElement("CRT", ConvNF::crtToStr(_emit->get_CRT()));
+    if (_emit->get_tpRegimeIBSCBS() != TpRegimeIBSCBS::None) //C21a
+        this->m_xmlw->writeTextElement("tpRegimeIBSCBS", ConvNF::tpRegimeIBSCBSToStr(_emit->get_tpRegimeIBSCBS()));
     if (!_emit->get_ISUFEmit().isEmpty()) //C22
         this->m_xmlw->writeTextElement("ISUFEmit", _emit->get_ISUFEmit());
 
@@ -775,6 +777,8 @@ void XmlWrite::get_prod(const int &i)
     this->m_xmlw->writeTextElement("indTot", ConvNF::indTotToStr(_prod->get_indTot()));
     if (_prod->get_indBemMovelUsado() != IndBemMovelUsado::None) //I17c
         this->m_xmlw->writeTextElement("indBemMovelUsado", ConvNF::indBemMovelUsadoToStr(_prod->get_indBemMovelUsado()));
+    if (_prod->get_cAtivSN() != CAtivSN::None) //I17d
+        this->m_xmlw->writeTextElement("cAtivSN", ConvNF::cAtivSNToStr(_prod->get_cAtivSN()));
 
     //DI - I18 - container 0-100
     if (_prod->DI->count() > 0)
@@ -2783,6 +2787,24 @@ void XmlWrite::get_IBSCBS(const int &i)
         this->m_xmlw->writeEndElement();
     }
 
+    if (!_ibscbs->gTribSN->isEmpty())
+    {   //gTribSN - UB115a
+        const GTribSN *_sn = _ibscbs->gTribSN.get();
+        this->m_xmlw->writeStartElement("gTribSN");
+        if (!_sn->gIBSSN->isEmpty())
+        {
+            this->m_xmlw->writeStartElement("gIBSSN"); //UB115b
+            this->m_xmlw->writeTextElement("pIBSSN", dec4(_sn->gIBSSN->get_pIBSSN()));
+            this->m_xmlw->writeTextElement("vIBSSN", dec2(_sn->gIBSSN->get_vIBSSN()));
+            this->m_xmlw->writeEndElement();
+        }
+        this->m_xmlw->writeStartElement("gCBSSN"); //UB115e, obrigatório no grupo
+        this->m_xmlw->writeTextElement("pCBSSN", dec4(_sn->gCBSSN->get_pCBSSN()));
+        this->m_xmlw->writeTextElement("vCBSSN", dec2(_sn->gCBSSN->get_vCBSSN()));
+        this->m_xmlw->writeEndElement();
+        this->m_xmlw->writeEndElement();
+    }
+
     if (!_ibscbs->gEstornoCred->isEmpty())
     {   //gEstornoCred - UB116
         this->m_xmlw->writeStartElement("gEstornoCred");
@@ -3072,7 +3094,8 @@ void XmlWrite::get_gCredPres(const QString &grupo, const GCredPres &gCredPres)
 void XmlWrite::get_ISTot_IBSCBSTot()
 {
     //os grupos de totais acompanham os grupos informados nos itens
-    bool temIS = false, temIBSCBS = false, temGIBSCBS = false, temMono = false, temEstorno = false;
+    bool temIS = false, temIBSCBS = false, temGIBSCBS = false, temMono = false, temEstorno = false,
+         temTribSN = false;
     for (const auto *_det : *this->m_infNFe->det)
     {
         const Imposto *_imposto = _det->imposto.get();
@@ -3084,6 +3107,7 @@ void XmlWrite::get_ISTot_IBSCBSTot()
         temGIBSCBS = temGIBSCBS || !_ibscbs->gIBSCBS->isEmpty() || !_ibscbs->gCredPresOper->isEmpty();
         temMono = temMono || !_ibscbs->gIBSCBSMono->isEmpty();
         temEstorno = temEstorno || !_ibscbs->gEstornoCred->isEmpty();
+        temTribSN = temTribSN || !_ibscbs->gTribSN->isEmpty();
     }
 
     const Total *_total = this->m_infNFe->total.get();
@@ -3148,6 +3172,13 @@ void XmlWrite::get_ISTot_IBSCBSTot()
             this->m_xmlw->writeStartElement("gEstornoCred");
             this->m_xmlw->writeTextElement("vIBSEstCred", dec2(_tot->gEstornoCred->get_vIBSEstCred()));
             this->m_xmlw->writeTextElement("vCBSEstCred", dec2(_tot->gEstornoCred->get_vCBSEstCred()));
+            this->m_xmlw->writeEndElement();
+        }
+        if (temTribSN || !_tot->gTribSN->isEmpty())
+        {   //gTribSN - W59h
+            this->m_xmlw->writeStartElement("gTribSN");
+            this->m_xmlw->writeTextElement("vIBSSN", dec2(_tot->gTribSN->get_vIBSSN()));
+            this->m_xmlw->writeTextElement("vCBSSN", dec2(_tot->gTribSN->get_vCBSSN()));
             this->m_xmlw->writeEndElement();
         }
         this->m_xmlw->writeEndElement();//fechamento grupo IBSCBSTot

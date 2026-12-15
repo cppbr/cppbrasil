@@ -620,6 +620,92 @@ void GAjusteCompet::set_vCBS(const double &vCBS)
     m_vCBS = vCBS;
 }
 
+void GIBSSN::clear()
+{
+    m_pIBSSN = 0.0;
+    m_vIBSSN = 0.0;
+    m_informado = false;
+}
+
+bool GIBSSN::isEmpty() const
+{
+    return !m_informado;
+}
+
+double GIBSSN::get_pIBSSN() const
+{
+    return m_pIBSSN;
+}
+
+void GIBSSN::set_pIBSSN(const double &pIBSSN)
+{
+    m_pIBSSN = pIBSSN;
+    m_informado = true;
+}
+
+double GIBSSN::get_vIBSSN() const
+{
+    return m_vIBSSN;
+}
+
+void GIBSSN::set_vIBSSN(const double &vIBSSN)
+{
+    m_vIBSSN = vIBSSN;
+    m_informado = true;
+}
+
+void GCBSSN::clear()
+{
+    m_pCBSSN = 0.0;
+    m_vCBSSN = 0.0;
+    m_informado = false;
+}
+
+bool GCBSSN::isEmpty() const
+{
+    return !m_informado;
+}
+
+double GCBSSN::get_pCBSSN() const
+{
+    return m_pCBSSN;
+}
+
+void GCBSSN::set_pCBSSN(const double &pCBSSN)
+{
+    m_pCBSSN = pCBSSN;
+    m_informado = true;
+}
+
+double GCBSSN::get_vCBSSN() const
+{
+    return m_vCBSSN;
+}
+
+void GCBSSN::set_vCBSSN(const double &vCBSSN)
+{
+    m_vCBSSN = vCBSSN;
+    m_informado = true;
+}
+
+GTribSN::GTribSN():
+    gIBSSN(new GIBSSN),
+    gCBSSN(new GCBSSN)
+{
+}
+
+void GTribSN::clear()
+{
+    gIBSSN->clear();
+    gCBSSN->clear();
+}
+
+bool GTribSN::isEmpty() const
+{
+    return gIBSSN->isEmpty() &&
+           gCBSSN->isEmpty();
+}
+
 void GEstornoCred::clear()
 {
     m_vIBSEstCred = 0.0;
@@ -787,6 +873,7 @@ IbsCbs::IbsCbs():
     gIBSCBSMono(new GIBSCBSMono),
     gTransfCred(new GTransfCred),
     gAjusteCompet(new GAjusteCompet),
+    gTribSN(new GTribSN),
     gEstornoCred(new GEstornoCred),
     gCredPresOper(new GCredPresOper),
     gCredPresIBSZFM(new GCredPresIBSZFM)
@@ -802,6 +889,7 @@ void IbsCbs::clear()
     gIBSCBSMono->clear();
     gTransfCred->clear();
     gAjusteCompet->clear();
+    gTribSN->clear();
     gEstornoCred->clear();
     gCredPresOper->clear();
     gCredPresIBSZFM->clear();
@@ -816,6 +904,7 @@ bool IbsCbs::isEmpty() const
            gIBSCBSMono->isEmpty() &&
            gTransfCred->isEmpty() &&
            gAjusteCompet->isEmpty() &&
+           gTribSN->isEmpty() &&
            gEstornoCred->isEmpty() &&
            gCredPresOper->isEmpty() &&
            gCredPresIBSZFM->isEmpty();

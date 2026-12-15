@@ -51,6 +51,8 @@ public:
     void set_CNAE(const QString &CNAE);
     Crt get_CRT() const;
     void set_CRT(const Crt &CRT);
+    TpRegimeIBSCBS get_tpRegimeIBSCBS() const;
+    void set_tpRegimeIBSCBS(const TpRegimeIBSCBS &tpRegimeIBSCBS);
     QString get_ISUFEmit() const;
     void set_ISUFEmit(const QString &ISUFEmit);
 
@@ -66,6 +68,7 @@ private:
     QString m_IM;
     QString m_CNAE;
     Crt m_CRT;
+    TpRegimeIBSCBS m_tpRegimeIBSCBS = TpRegimeIBSCBS::None; //C21a
     QString m_ISUFEmit; //C22
 };
 

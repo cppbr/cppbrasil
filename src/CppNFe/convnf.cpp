@@ -338,6 +338,60 @@ IndBemMovelUsado ConvNF::strToIndBemMovelUsado(const QString &value)
         return IndBemMovelUsado::None;
 }
 
+QString ConvNF::cAtivSNToStr(const CAtivSN &value)
+{
+    if (value == CAtivSN::None)
+        return QString();
+    else
+        return QString::number(static_cast<int>(value)).rightJustified(2, '0');
+}
+
+CAtivSN ConvNF::strToCAtivSN(const QString &value)
+{
+    QList<QString> _r = {"01","02","03","04","90"};
+    int _i = _r.indexOf(value);
+    if (_i == -1 || value.isEmpty())
+        return CAtivSN::None;
+    else
+        return static_cast<CAtivSN>(_r[_i].toInt());
+}
+
+QString ConvNF::tpRegimeIBSCBSToStr(const TpRegimeIBSCBS &value)
+{
+    if (value == TpRegimeIBSCBS::None)
+        return QString();
+    else
+        return QString::number(static_cast<int>(value));
+}
+
+TpRegimeIBSCBS ConvNF::strToTpRegimeIBSCBS(const QString &value)
+{
+    QList<QString> _r = {"1","2","3","4"};
+    int _i = _r.indexOf(value);
+    if (_i == -1 || value.isEmpty())
+        return TpRegimeIBSCBS::None;
+    else
+        return static_cast<TpRegimeIBSCBS>(_r[_i].toInt());
+}
+
+QString ConvNF::tpRBSNToStr(const TpRBSN &value)
+{
+    if (value == TpRBSN::None)
+        return QString();
+    else
+        return QString::number(static_cast<int>(value));
+}
+
+TpRBSN ConvNF::strToTpRBSN(const QString &value)
+{
+    QList<QString> _r = {"0","1","2","3","4","5","9"};
+    int _i = _r.indexOf(value);
+    if (_i == -1 || value.isEmpty())
+        return TpRBSN::None;
+    else
+        return static_cast<TpRBSN>(_r[_i].toInt());
+}
+
 QString ConvNF::indDoacaoToStr(const IndDoacao &value)
 {
     if (value == IndDoacao::None)
@@ -1028,7 +1082,8 @@ TpEvento ConvNF::strToTpEvento(const QString &value)
                          "110193", "110750", "110751", "111500", "111501", "111502", "111503",
                          "411500", "411501", "411502", "411503", "110150", "210200", "210210", "210220", "210240",
                          "110001", "110300", "112110", "112120", "112130", "112140", "112150",
-                         "211110", "211124", "211128", "211130", "211140", "211150", "212110", "212120"};
+                         "211110", "211124", "211128", "211130", "211140", "211150", "212110", "212120",
+                         "412140"};
     int _i = _r.indexOf(value);
     if (_i == -1 || value.isEmpty())
         return TpEvento::None;

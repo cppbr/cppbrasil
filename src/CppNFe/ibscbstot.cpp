@@ -361,11 +361,44 @@ void GEstornoCredTot::set_vCBSEstCred(const double &vCBSEstCred)
     m_vCBSEstCred = vCBSEstCred;
 }
 
+void GTribSNTot::clear()
+{
+    m_vIBSSN = 0.0;
+    m_vCBSSN = 0.0;
+}
+
+bool GTribSNTot::isEmpty() const
+{
+    return qFuzzyIsNull(m_vIBSSN) &&
+           qFuzzyIsNull(m_vCBSSN);
+}
+
+double GTribSNTot::get_vIBSSN() const
+{
+    return m_vIBSSN;
+}
+
+void GTribSNTot::set_vIBSSN(const double &vIBSSN)
+{
+    m_vIBSSN = vIBSSN;
+}
+
+double GTribSNTot::get_vCBSSN() const
+{
+    return m_vCBSSN;
+}
+
+void GTribSNTot::set_vCBSSN(const double &vCBSSN)
+{
+    m_vCBSSN = vCBSSN;
+}
+
 IbsCbsTot::IbsCbsTot():
     gIBS(new GIBSTot),
     gCBS(new GCBSTot),
     gMono(new GMonoTot),
-    gEstornoCred(new GEstornoCredTot)
+    gEstornoCred(new GEstornoCredTot),
+    gTribSN(new GTribSNTot)
 {
 }
 
@@ -376,6 +409,7 @@ void IbsCbsTot::clear()
     gCBS->clear();
     gMono->clear();
     gEstornoCred->clear();
+    gTribSN->clear();
 }
 
 bool IbsCbsTot::isEmpty() const
@@ -384,7 +418,8 @@ bool IbsCbsTot::isEmpty() const
            gIBS->isEmpty() &&
            gCBS->isEmpty() &&
            gMono->isEmpty() &&
-           gEstornoCred->isEmpty();
+           gEstornoCred->isEmpty() &&
+           gTribSN->isEmpty();
 }
 
 double IbsCbsTot::get_vBCIBSCBS() const

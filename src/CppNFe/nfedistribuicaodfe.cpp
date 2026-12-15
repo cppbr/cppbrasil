@@ -113,6 +113,21 @@ void lerResumoEvento(QXmlStreamReader &xml, ResEvento &res)
     res.set_nProt(campos.value("nProt"));
 }
 
+void lerTributacaoSN(QXmlStreamReader &xml, DetEvento &det)
+{   //evento 412140, gerado pelo Fisco
+    while (xml.readNextStartElement())
+    {
+        if (det.rtc->lerTributacaoSN(xml))
+            continue;
+        const QString nome = xml.name().toString();
+        const QString valor = xml.readElementText(QXmlStreamReader::SkipChildElements);
+        if (nome == QStringLiteral("descEvento")) det.set_descEvento(valor);
+        else if (nome == QStringLiteral("cOrgaoAutor")) det.set_cOrgaoAutor(valor.toInt());
+        else if (nome == QStringLiteral("tpAutor")) det.set_tpAutor(ConvNF::strToTpAutor(valor));
+        else if (nome == QStringLiteral("verAplic")) det.set_verAplic(valor);
+    }
+}
+
 void lerInfEvento(QXmlStreamReader &xml, InfEvento &inf)
 {
     inf.set_Id(xml.attributes().value("Id").toString());
@@ -122,13 +137,18 @@ void lerInfEvento(QXmlStreamReader &xml, InfEvento &inf)
         const QString nome = xml.name().toString();
         if (elemento(xml, QStringLiteral("detEvento")))
         {
+            const auto tipo = ConvNF::strToTpEvento(campos.value("tpEvento"));
+            if (tipo == TpEvento::TributacaoSimplesNacional)
+            {
+                lerTributacaoSN(xml, *inf.detEvento);
+                continue;
+            }
             const auto det = lerCampos(xml);
             inf.detEvento->set_descEvento(det.value("descEvento"));
             inf.detEvento->set_nProt(det.value("nProt"));
             inf.detEvento->set_xJust(det.value("xJust"));
             inf.detEvento->set_xCorrecao(det.value("xCorrecao"));
             inf.detEvento->set_xCondUso(det.value("xCondUso"));
-            const auto tipo = ConvNF::strToTpEvento(campos.value("tpEvento"));
             if (ConvNF::orgaoEventoEntrega(tipo))
             {
                 auto &entrega = *inf.detEvento;

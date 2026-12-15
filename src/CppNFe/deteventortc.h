@@ -22,6 +22,7 @@ limitations under the License.
 
 #include <memory>
 #include <QDate>
+#include <QXmlStreamReader>
 #include <CppBase/container.h>
 #include <CppNFe/convnf.h>
 
@@ -310,6 +311,67 @@ private:
     QString m_CNPJBasePSP;
 };
 
+//-----------------------------------------------------
+// Evento 412140 - Tributação do Simples Nacional. Gerado pelo Fisco, somente leitura.
+
+class CPPNFE_EXPORT GTribItemSN
+{
+public:
+    void clear();
+    int get_nItem() const;
+    void set_nItem(const int &nItem);
+    double get_vRBSNitem() const;
+    void set_vRBSNitem(const double &vRBSNitem);
+    TpRBSN get_tpRBSN() const;
+    void set_tpRBSN(const TpRBSN &tpRBSN);
+    double get_pIBSSN() const;
+    void set_pIBSSN(const double &pIBSSN);
+    double get_vIBSSN() const;
+    void set_vIBSSN(const double &vIBSSN);
+    double get_pCBSSN() const;
+    void set_pCBSSN(const double &pCBSSN);
+    double get_vCBSSN() const;
+    void set_vCBSSN(const double &vCBSSN);
+    double get_vIBSPendSusp() const;
+    void set_vIBSPendSusp(const double &vIBSPendSusp);
+    double get_vCBSPendSusp() const;
+    void set_vCBSPendSusp(const double &vCBSPendSusp);
+
+private:
+    int m_nItem = 0;
+    double m_vRBSNitem = 0.0;
+    TpRBSN m_tpRBSN = TpRBSN::None;
+    double m_pIBSSN = 0.0;
+    double m_vIBSSN = 0.0;
+    double m_pCBSSN = 0.0;
+    double m_vCBSSN = 0.0;
+    double m_vIBSPendSusp = 0.0;
+    double m_vCBSPendSusp = 0.0;
+};
+
+class CPPNFE_EXPORT GTotalSN
+{
+public:
+    void clear();
+    double get_vRBSNtot() const;
+    void set_vRBSNtot(const double &vRBSNtot);
+    double get_vIBSSNtot() const;
+    void set_vIBSSNtot(const double &vIBSSNtot);
+    double get_vIBSSNtotPendSusp() const;
+    void set_vIBSSNtotPendSusp(const double &vIBSSNtotPendSusp);
+    double get_vCBSSNtot() const;
+    void set_vCBSSNtot(const double &vCBSSNtot);
+    double get_vCBSSNtotPendSusp() const;
+    void set_vCBSSNtotPendSusp(const double &vCBSSNtotPendSusp);
+
+private:
+    double m_vRBSNtot = 0.0;
+    double m_vIBSSNtot = 0.0;
+    double m_vIBSSNtotPendSusp = 0.0;
+    double m_vCBSSNtot = 0.0;
+    double m_vCBSSNtotPendSusp = 0.0;
+};
+
 class CPPNFE_EXPORT DetEventoRTC
 {
 public:
@@ -321,6 +383,8 @@ public:
     void set_dPrevEntrega(const QDate &valor);
     TpEvento get_tpEventoAut() const;
     void set_tpEventoAut(TpEvento valor);
+    // Lê gTribItemSN ou gTotalSN na posição atual; false se o elemento não for um deles.
+    bool lerTributacaoSN(QXmlStreamReader &xml);
 
     std::unique_ptr<Container<GConsumo>> gConsumo;                   // 112120
     std::unique_ptr<Container<GPerecimento>> gPerecimento;           // 112130 e 211124
@@ -330,6 +394,8 @@ public:
     std::unique_ptr<Container<GCredito>> gCredito;                   // 211150
     std::unique_ptr<Container<ItemCreditoPresumidoEvento>> gCredPresOper;
     std::unique_ptr<PagamentoVinculadoEvento> gPgto;
+    std::unique_ptr<Container<GTribItemSN>> gTribItemSN;             // 412140
+    std::unique_ptr<GTotalSN> gTotalSN;                              // 412140
 
 private:
     int m_indAceitacao = -1;

@@ -282,6 +282,54 @@ private:
     double m_vCBS = 0.0;
 };
 
+//Nos grupos do Simples Nacional o zero é um valor válido (ex.: pIBSSN em compra da União),
+//por isso o grupo é informado quando algum campo recebe valor, inclusive zero.
+//UB115b - gIBSSN - Composição do valor do IBS para o Simples Nacional
+class CPPNFE_EXPORT GIBSSN
+{
+public:
+    void clear();
+    bool isEmpty() const;
+    double get_pIBSSN() const;
+    void set_pIBSSN(const double &pIBSSN);
+    double get_vIBSSN() const;
+    void set_vIBSSN(const double &vIBSSN);
+
+private:
+    double m_pIBSSN = 0.0;
+    double m_vIBSSN = 0.0;
+    bool m_informado = false;
+};
+
+//UB115e - gCBSSN - Composição do valor da CBS para o Simples Nacional
+class CPPNFE_EXPORT GCBSSN
+{
+public:
+    void clear();
+    bool isEmpty() const;
+    double get_pCBSSN() const;
+    void set_pCBSSN(const double &pCBSSN);
+    double get_vCBSSN() const;
+    void set_vCBSSN(const double &vCBSSN);
+
+private:
+    double m_pCBSSN = 0.0;
+    double m_vCBSSN = 0.0;
+    bool m_informado = false;
+};
+
+//UB115a - gTribSN - Composição do valor do IBS e da CBS para o Simples Nacional
+//gIBSSN é opcional; gCBSSN é gerado sempre que gTribSN for informado.
+class CPPNFE_EXPORT GTribSN
+{
+public:
+    GTribSN();
+    void clear();
+    bool isEmpty() const;
+    std::unique_ptr<GIBSSN> gIBSSN;
+    std::unique_ptr<GCBSSN> gCBSSN;
+};
+
 //UB116 - gEstornoCred - Estorno de crédito
 class CPPNFE_EXPORT GEstornoCred
 {
@@ -372,6 +420,7 @@ public:
     std::unique_ptr<GIBSCBSMono> gIBSCBSMono;
     std::unique_ptr<GTransfCred> gTransfCred;
     std::unique_ptr<GAjusteCompet> gAjusteCompet;
+    std::unique_ptr<GTribSN> gTribSN;
     std::unique_ptr<GEstornoCred> gEstornoCred;
     std::unique_ptr<GCredPresOper> gCredPresOper;
     std::unique_ptr<GCredPresIBSZFM> gCredPresIBSZFM;

@@ -167,6 +167,22 @@ private:
     double m_vCBSEstCred = 0.0;
 };
 
+//W59h - gTribSN - Totais da composição do IBS e da CBS para o Simples Nacional
+class CPPNFE_EXPORT GTribSNTot
+{
+public:
+    void clear();
+    bool isEmpty() const;
+    double get_vIBSSN() const;
+    void set_vIBSSN(const double &vIBSSN);
+    double get_vCBSSN() const;
+    void set_vCBSSN(const double &vCBSSN);
+
+private:
+    double m_vIBSSN = 0.0;
+    double m_vCBSSN = 0.0;
+};
+
 //W34 - IBSCBSTot - Totais da NF-e com IBS e CBS
 class CPPNFE_EXPORT IbsCbsTot
 {
@@ -180,6 +196,7 @@ public:
     std::unique_ptr<GCBSTot> gCBS;
     std::unique_ptr<GMonoTot> gMono;
     std::unique_ptr<GEstornoCredTot> gEstornoCred;
+    std::unique_ptr<GTribSNTot> gTribSN;
 
 private:
     double m_vBCIBSCBS = 0.0;

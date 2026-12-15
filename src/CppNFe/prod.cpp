@@ -63,6 +63,7 @@ void Prod::clear()
     this->m_cBenef.clear();
     this->m_tpCredPresIBSZFM = TpCredPresIBSZFM::None;
     this->m_indBemMovelUsado = IndBemMovelUsado::None;
+    this->m_cAtivSN = CAtivSN::None;
     this->m_xPed.clear();
     this->m_nItemPed = 0;
     this->m_nFCI.clear();
@@ -347,6 +348,16 @@ QString Prod::get_cBenef() const
 void Prod::set_cBenef(const QString &cBenef)
 {
     this->m_cBenef = cBenef;
+}
+
+CAtivSN Prod::get_cAtivSN() const
+{
+    return this->m_cAtivSN;
+}
+
+void Prod::set_cAtivSN(const CAtivSN &cAtivSN)
+{
+    this->m_cAtivSN = cAtivSN;
 }
 
 QString Prod::get_xPed() const

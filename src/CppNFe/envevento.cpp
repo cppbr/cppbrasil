@@ -204,6 +204,11 @@ bool EnvEvento::gerarXML(const int &idLote)
             m_error = "Eventos 411500 a 411503 são exclusivos do Fisco e não podem ser enviados pelo contribuinte.";
             return false;
         }
+        if (item->infEvento->get_tpEvento() == TpEvento::TributacaoSimplesNacional)
+        {
+            m_error = "O evento 412140 é gerado pelo Fisco e não pode ser enviado pelo contribuinte.";
+            return false;
+        }
         prorrogacao = prorrogacao || (tipo >= 111500 && tipo <= 111503);
         if (item->infEvento->get_tpEvento() == TpEvento::EPEC)
             ++epec;

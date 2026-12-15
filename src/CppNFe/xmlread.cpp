@@ -504,6 +504,39 @@ void lerGCredPres(QXmlStreamReader &xml, GCredPres &grupo)
     }
 }
 
+void lerGTribSN(QXmlStreamReader &xml, GTribSN &grupo)
+{   //UB115a
+    while (xml.readNextStartElement())
+    {
+        if (xml.name() == QStringLiteral("gIBSSN"))
+        {
+            while (xml.readNextStartElement())
+            {
+                if (xml.name() == QStringLiteral("pIBSSN"))
+                    grupo.gIBSSN->set_pIBSSN(lerDouble(xml));
+                else if (xml.name() == QStringLiteral("vIBSSN"))
+                    grupo.gIBSSN->set_vIBSSN(lerDouble(xml));
+                else
+                    xml.skipCurrentElement();
+            }
+        }
+        else if (xml.name() == QStringLiteral("gCBSSN"))
+        {
+            while (xml.readNextStartElement())
+            {
+                if (xml.name() == QStringLiteral("pCBSSN"))
+                    grupo.gCBSSN->set_pCBSSN(lerDouble(xml));
+                else if (xml.name() == QStringLiteral("vCBSSN"))
+                    grupo.gCBSSN->set_vCBSSN(lerDouble(xml));
+                else
+                    xml.skipCurrentElement();
+            }
+        }
+        else
+            xml.skipCurrentElement();
+    }
+}
+
 void lerIBSCBS(QXmlStreamReader &xml, IbsCbs &grupo)
 {   //UB12
     while (xml.readNextStartElement())
@@ -544,6 +577,8 @@ void lerIBSCBS(QXmlStreamReader &xml, IbsCbs &grupo)
                     xml.skipCurrentElement();
             }
         }
+        else if (xml.name() == QStringLiteral("gTribSN"))
+            lerGTribSN(xml, *grupo.gTribSN);
         else if (xml.name() == QStringLiteral("gEstornoCred"))
         {
             while (xml.readNextStartElement())
@@ -689,6 +724,18 @@ void lerIBSCBSTot(QXmlStreamReader &xml, IbsCbsTot &grupo)
                     mono.set_vIBSMonoRet(lerDouble(xml));
                 else if (xml.name() == QStringLiteral("vCBSMonoRet"))
                     mono.set_vCBSMonoRet(lerDouble(xml));
+                else
+                    xml.skipCurrentElement();
+            }
+        }
+        else if (xml.name() == QStringLiteral("gTribSN"))
+        {
+            while (xml.readNextStartElement())
+            {
+                if (xml.name() == QStringLiteral("vIBSSN"))
+                    grupo.gTribSN->set_vIBSSN(lerDouble(xml));
+                else if (xml.name() == QStringLiteral("vCBSSN"))
+                    grupo.gTribSN->set_vCBSSN(lerDouble(xml));
                 else
                     xml.skipCurrentElement();
             }
@@ -1302,6 +1349,12 @@ void XmlRead::set_emite(QXmlStreamReader &xml) const
             _valor = xml.readElementText();
             if (!_valor.isEmpty())
                nota->infNFe->emite->set_CRT(ConvNF::strToCrt(_valor));
+        }
+        if (xml.name() == QStringLiteral("tpRegimeIBSCBS")) //C21a
+        {
+            _valor = xml.readElementText();
+            if (!_valor.isEmpty())
+               nota->infNFe->emite->set_tpRegimeIBSCBS(ConvNF::strToTpRegimeIBSCBS(_valor));
         }
         if (xml.name() == QStringLiteral("ISUFEmit")) //C22
         {
@@ -2078,6 +2131,12 @@ void XmlRead::set_prod(QXmlStreamReader &xml) const
             _valor = xml.readElementText();
             if (!_valor.isEmpty())
                nota->infNFe->det->obj->prod->set_indTot(ConvNF::strToIndTot(_valor));
+        }
+        if (xml.name() == QStringLiteral("cAtivSN")) //I17d
+        {
+            _valor = xml.readElementText();
+            if (!_valor.isEmpty())
+               nota->infNFe->det->obj->prod->set_cAtivSN(ConvNF::strToCAtivSN(_valor));
         }
         if (xml.name() == QStringLiteral("indBemMovelUsado")) //I17c
         {

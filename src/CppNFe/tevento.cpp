@@ -1073,6 +1073,11 @@ void TEvento::gerarXML()
         m_error = "Eventos 411500 a 411503 são exclusivos do Fisco; use lerXMLProrrogacao para importar a resposta.";
         return;
     }
+    if (tipo == TpEvento::TributacaoSimplesNacional)
+    {
+        m_error = "O evento 412140 é gerado exclusivamente pelo Fisco.";
+        return;
+    }
     if ((pedidoProrrogacao(tipo) || cancelProrrogacao(tipo)) && !validarDadosProrrogacao())
         return;
     const QString descricaoManifestacao = ConvNF::descricaoManifestacao(tipo);

@@ -614,6 +614,74 @@ void PagamentoVinculadoEvento::set_CNPJReceb(const QString &valor) { m_CNPJReceb
 QString PagamentoVinculadoEvento::get_CNPJBasePSP() const { return m_CNPJBasePSP; }
 void PagamentoVinculadoEvento::set_CNPJBasePSP(const QString &valor) { m_CNPJBasePSP = valor; }
 
+//------------------------------------------------------------------------
+// GTribItemSN e GTotalSN (412140)
+//------------------------------------------------------------------------
+
+void GTribItemSN::clear()
+{
+    m_nItem = 0;
+    m_vRBSNitem = 0.0;
+    m_tpRBSN = TpRBSN::None;
+    m_pIBSSN = 0.0;
+    m_vIBSSN = 0.0;
+    m_pCBSSN = 0.0;
+    m_vCBSSN = 0.0;
+    m_vIBSPendSusp = 0.0;
+    m_vCBSPendSusp = 0.0;
+}
+
+int GTribItemSN::get_nItem() const { return m_nItem; }
+void GTribItemSN::set_nItem(const int &nItem) { m_nItem = nItem; }
+
+double GTribItemSN::get_vRBSNitem() const { return m_vRBSNitem; }
+void GTribItemSN::set_vRBSNitem(const double &vRBSNitem) { m_vRBSNitem = vRBSNitem; }
+
+TpRBSN GTribItemSN::get_tpRBSN() const { return m_tpRBSN; }
+void GTribItemSN::set_tpRBSN(const TpRBSN &tpRBSN) { m_tpRBSN = tpRBSN; }
+
+double GTribItemSN::get_pIBSSN() const { return m_pIBSSN; }
+void GTribItemSN::set_pIBSSN(const double &pIBSSN) { m_pIBSSN = pIBSSN; }
+
+double GTribItemSN::get_vIBSSN() const { return m_vIBSSN; }
+void GTribItemSN::set_vIBSSN(const double &vIBSSN) { m_vIBSSN = vIBSSN; }
+
+double GTribItemSN::get_pCBSSN() const { return m_pCBSSN; }
+void GTribItemSN::set_pCBSSN(const double &pCBSSN) { m_pCBSSN = pCBSSN; }
+
+double GTribItemSN::get_vCBSSN() const { return m_vCBSSN; }
+void GTribItemSN::set_vCBSSN(const double &vCBSSN) { m_vCBSSN = vCBSSN; }
+
+double GTribItemSN::get_vIBSPendSusp() const { return m_vIBSPendSusp; }
+void GTribItemSN::set_vIBSPendSusp(const double &vIBSPendSusp) { m_vIBSPendSusp = vIBSPendSusp; }
+
+double GTribItemSN::get_vCBSPendSusp() const { return m_vCBSPendSusp; }
+void GTribItemSN::set_vCBSPendSusp(const double &vCBSPendSusp) { m_vCBSPendSusp = vCBSPendSusp; }
+
+void GTotalSN::clear()
+{
+    m_vRBSNtot = 0.0;
+    m_vIBSSNtot = 0.0;
+    m_vIBSSNtotPendSusp = 0.0;
+    m_vCBSSNtot = 0.0;
+    m_vCBSSNtotPendSusp = 0.0;
+}
+
+double GTotalSN::get_vRBSNtot() const { return m_vRBSNtot; }
+void GTotalSN::set_vRBSNtot(const double &vRBSNtot) { m_vRBSNtot = vRBSNtot; }
+
+double GTotalSN::get_vIBSSNtot() const { return m_vIBSSNtot; }
+void GTotalSN::set_vIBSSNtot(const double &vIBSSNtot) { m_vIBSSNtot = vIBSSNtot; }
+
+double GTotalSN::get_vIBSSNtotPendSusp() const { return m_vIBSSNtotPendSusp; }
+void GTotalSN::set_vIBSSNtotPendSusp(const double &vIBSSNtotPendSusp) { m_vIBSSNtotPendSusp = vIBSSNtotPendSusp; }
+
+double GTotalSN::get_vCBSSNtot() const { return m_vCBSSNtot; }
+void GTotalSN::set_vCBSSNtot(const double &vCBSSNtot) { m_vCBSSNtot = vCBSSNtot; }
+
+double GTotalSN::get_vCBSSNtotPendSusp() const { return m_vCBSSNtotPendSusp; }
+void GTotalSN::set_vCBSSNtotPendSusp(const double &vCBSSNtotPendSusp) { m_vCBSSNtotPendSusp = vCBSSNtotPendSusp; }
+
 DetEventoRTC::DetEventoRTC()
     : gConsumo(std::make_unique<Container<GConsumo>>()),
       gPerecimento(std::make_unique<Container<GPerecimento>>()),
@@ -622,7 +690,9 @@ DetEventoRTC::DetEventoRTC()
       gConsumoComb(std::make_unique<Container<GConsumoComb>>()),
       gCredito(std::make_unique<Container<GCredito>>()),
       gCredPresOper(std::make_unique<Container<ItemCreditoPresumidoEvento>>()),
-      gPgto(std::make_unique<PagamentoVinculadoEvento>())
+      gPgto(std::make_unique<PagamentoVinculadoEvento>()),
+      gTribItemSN(std::make_unique<Container<GTribItemSN>>()),
+      gTotalSN(std::make_unique<GTotalSN>())
 {
 }
 
@@ -639,6 +709,8 @@ void DetEventoRTC::clear()
     gCredito->clear();
     gCredPresOper->clear();
     gPgto->clear();
+    gTribItemSN->clear();
+    gTotalSN->clear();
 }
 
 int DetEventoRTC::get_indAceitacao() const { return m_indAceitacao; }
@@ -649,3 +721,44 @@ void DetEventoRTC::set_dPrevEntrega(const QDate &valor) { m_dPrevEntrega = valor
 
 TpEvento DetEventoRTC::get_tpEventoAut() const { return m_tpEventoAut; }
 void DetEventoRTC::set_tpEventoAut(TpEvento valor) { m_tpEventoAut = valor; }
+
+bool DetEventoRTC::lerTributacaoSN(QXmlStreamReader &xml)
+{
+    if (!xml.isStartElement())
+        return false;
+    if (xml.name() == QStringLiteral("gTribItemSN"))
+    {
+        GTribItemSN &item = *gTribItemSN->obj;
+        item.set_nItem(xml.attributes().value("nItem").toInt());
+        while (xml.readNextStartElement())
+        {
+            const QString nome = xml.name().toString();
+            const QString valor = xml.readElementText(QXmlStreamReader::SkipChildElements);
+            if (nome == QStringLiteral("vRBSNitem")) item.set_vRBSNitem(valor.toDouble());
+            else if (nome == QStringLiteral("tpRBSN")) item.set_tpRBSN(ConvNF::strToTpRBSN(valor));
+            else if (nome == QStringLiteral("pIBSSN")) item.set_pIBSSN(valor.toDouble());
+            else if (nome == QStringLiteral("vIBSSN")) item.set_vIBSSN(valor.toDouble());
+            else if (nome == QStringLiteral("pCBSSN")) item.set_pCBSSN(valor.toDouble());
+            else if (nome == QStringLiteral("vCBSSN")) item.set_vCBSSN(valor.toDouble());
+            else if (nome == QStringLiteral("vIBSPendSusp")) item.set_vIBSPendSusp(valor.toDouble());
+            else if (nome == QStringLiteral("vCBSPendSusp")) item.set_vCBSPendSusp(valor.toDouble());
+        }
+        gTribItemSN->add();
+        return true;
+    }
+    if (xml.name() == QStringLiteral("gTotalSN"))
+    {
+        while (xml.readNextStartElement())
+        {
+            const QString nome = xml.name().toString();
+            const QString valor = xml.readElementText(QXmlStreamReader::SkipChildElements);
+            if (nome == QStringLiteral("vRBSNtot")) gTotalSN->set_vRBSNtot(valor.toDouble());
+            else if (nome == QStringLiteral("vIBSSNtot")) gTotalSN->set_vIBSSNtot(valor.toDouble());
+            else if (nome == QStringLiteral("vIBSSNtotPendSusp")) gTotalSN->set_vIBSSNtotPendSusp(valor.toDouble());
+            else if (nome == QStringLiteral("vCBSSNtot")) gTotalSN->set_vCBSSNtot(valor.toDouble());
+            else if (nome == QStringLiteral("vCBSSNtotPendSusp")) gTotalSN->set_vCBSSNtotPendSusp(valor.toDouble());
+        }
+        return true;
+    }
+    return false;
+}
