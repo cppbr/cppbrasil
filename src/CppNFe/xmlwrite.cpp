@@ -2030,7 +2030,9 @@ void XmlWrite::get_COFINSST(const int &i)
 void XmlWrite::get_ISSQN(const int &i)
 {   //ISSQN - U01
     IssQN *_issqn = this->m_infNFe->det->value(i)->imposto->ISSQN.get();
-    if (this->m_infNFe->det->value(i)->imposto->ICMS->get_CST() == CstICMS::None &&
+    //item sem ICMS e sem ISSQN é válido para contribuinte exclusivo do IBS/CBS (NT 2026.007, RV B25-90)
+    if (!_issqn->isEmpty() &&
+        this->m_infNFe->det->value(i)->imposto->ICMS->get_CST() == CstICMS::None &&
         this->m_infNFe->det->value(i)->imposto->ICMS->get_CSOSN() == CsosnICMS::None)
     {
         this->m_xmlw->writeStartElement("ISSQN");//abertura grupo ISSQN

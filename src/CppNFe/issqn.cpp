@@ -50,6 +50,26 @@ void IssQN::clear()
     this->m_indIncentivo = IndIncentivo::None;
 }
 
+bool IssQN::isEmpty() const
+{
+    return qFuzzyIsNull(this->m_vBC) &&
+           qFuzzyIsNull(this->m_vAliq) &&
+           qFuzzyIsNull(this->m_vISSQN) &&
+           this->m_cMunFG == 0 &&
+           this->m_cListServ.isEmpty() &&
+           qFuzzyIsNull(this->m_vDeducao) &&
+           qFuzzyIsNull(this->m_vOutro) &&
+           qFuzzyIsNull(this->m_vDescIncond) &&
+           qFuzzyIsNull(this->m_vDescCond) &&
+           qFuzzyIsNull(this->m_vISSRet) &&
+           this->m_indISS == IndISS::None &&
+           this->m_cServico.isEmpty() &&
+           this->m_cMun == 0 &&
+           this->m_cPais == 0 &&
+           this->m_nProcesso.isEmpty() &&
+           this->m_indIncentivo == IndIncentivo::None;
+}
+
 double IssQN::get_vBC() const
 {
     return this->m_vBC;

@@ -31,6 +31,7 @@ public:
     IssQN();
     ~IssQN();
     void clear();
+    bool isEmpty() const;
     double get_vBC() const;
     void set_vBC(const double &vBC);
     double get_vAliq() const;
