@@ -23,6 +23,7 @@ limitations under the License.
 Prod::Prod(): DI(new Container<Di>), detExport(new Container<DetExport>),
     rastro(new Container<Rastro>), veicProd(new VeicProd), med(new Med),
     arma(new Container<Arma>), comb(new Comb), gCred(new Container<GCred>),
+    identProd(new IdentProd),
     m_nItem(0), m_qCom(0.0), m_vUnCom(0.0), m_vProd(0.0), m_qTrib(0.0),
     m_vUnTrib(0.0), m_vFrete(0.0), m_vSeg(0.0), m_vDesc(0.0), m_vOutro(0.0),
     m_indTot(IndTot::None), m_indEscala(IndEscala::None),
@@ -43,6 +44,7 @@ void Prod::clear()
     this->m_NCM.clear();
     this->m_NVE.clear();
     this->m_EXTIPI.clear();
+    this->m_nDPI.clear();
     this->m_CFOP.clear();
     this->m_uCom.clear();
     this->m_qCom = 0.0;
@@ -78,6 +80,7 @@ void Prod::clear()
     this->arma->clear();
     this->comb->clear();
     this->gCred->clear();
+    this->identProd->clear();
 }
 
 int Prod::get_nItem() const
@@ -418,4 +421,14 @@ IndBemMovelUsado Prod::get_indBemMovelUsado() const
 void Prod::set_indBemMovelUsado(const IndBemMovelUsado &indBemMovelUsado)
 {
     this->m_indBemMovelUsado = indBemMovelUsado;
+}
+
+QString Prod::get_nDPI() const
+{
+    return this->m_nDPI;
+}
+
+void Prod::set_nDPI(const QString &nDPI)
+{
+    this->m_nDPI = nDPI;
 }

@@ -73,6 +73,7 @@ private:
     void get_ide();
     void get_NFref();
     void get_emit();
+    void get_gIdentificacaoAdicional(const GIdentificacaoAdicional &grupo);
     void get_avulsa();
     void get_dest();
     void get_retirada();

@@ -50,12 +50,54 @@ void lerGCompraGov(QXmlStreamReader &xml, GCompraGov &grupo)
     }
 }
 
+void lerGIdentificacaoAdicional(QXmlStreamReader &xml, GIdentificacaoAdicional &grupo)
+{   //C23 / E21
+    while (xml.readNextStartElement())
+    {
+        if (xml.name() == QStringLiteral("CPFAdicional"))
+            grupo.set_CPFAdicional(xml.readElementText());
+        else if (xml.name() == QStringLiteral("CNPJAdicional"))
+            grupo.set_CNPJAdicional(xml.readElementText());
+        else
+            xml.skipCurrentElement();
+    }
+}
+
+void lerGContranotaPR(QXmlStreamReader &xml, GContranotaPR &grupo)
+{   //C26
+    while (xml.readNextStartElement())
+    {
+        if (xml.name() == QStringLiteral("cIndOpCN"))
+            grupo.set_cIndOpCN(ConvNF::strToCIndOpCN(xml.readElementText()));
+        else
+            xml.skipCurrentElement();
+    }
+}
+
+void lerIdentProd(QXmlStreamReader &xml, IdentProd &grupo)
+{   //LC01
+    while (xml.readNextStartElement())
+    {
+        if (xml.name() == QStringLiteral("tpIdentProd"))
+            grupo.set_tpIdentProd(ConvNF::strToTpIdentProd(xml.readElementText()));
+        else if (xml.name() == QStringLiteral("cIdentProd"))
+            grupo.add_cIdentProd(xml.readElementText());
+        else if (xml.name() == QStringLiteral("indAutomotor"))
+            grupo.set_indAutomotor(ConvNF::strToIndAutomotor(xml.readElementText()));
+        else
+            xml.skipCurrentElement();
+    }
+}
+
+//BC01 (refNFe direto no grupo) e VD01 (cada refNFe dentro de gRefNFe)
 void lerGPagAntecipado(QXmlStreamReader &xml, GPagAntecipado &grupo)
-{   //BC01
+{
     while (xml.readNextStartElement())
     {
         if (xml.name() == QStringLiteral("refNFe"))
             grupo.add_refNFe(xml.readElementText());
+        else if (xml.name() == QStringLiteral("gRefNFe")) //VD02
+            lerGPagAntecipado(xml, grupo);
         else
             xml.skipCurrentElement();
     }
@@ -69,6 +111,8 @@ void lerDFeReferenciado(QXmlStreamReader &xml, DfeReferenciado &grupo)
             grupo.set_chaveAcesso(xml.readElementText());
         else if (xml.name() == QStringLiteral("nItem"))
             grupo.set_nItem(xml.readElementText().toInt());
+        else if (xml.name() == QStringLiteral("indRefPerda"))
+            grupo.set_indRefPerda(ConvNF::strToIndRefPerda(xml.readElementText()));
         else
             xml.skipCurrentElement();
     }
@@ -152,6 +196,18 @@ void lerGIBSCBS(QXmlStreamReader &xml, GIBSCBS &grupo)
             grupo.set_vBC(lerDouble(xml));
         else if (xml.name() == QStringLiteral("vIBS"))
             grupo.set_vIBS(lerDouble(xml));
+        else if (xml.name() == QStringLiteral("gRedBC")) //UB16a
+        {
+            while (xml.readNextStartElement())
+            {
+                if (xml.name() == QStringLiteral("vRedBCIBS"))
+                    grupo.gRedBC->set_vRedBCIBS(lerDouble(xml));
+                else if (xml.name() == QStringLiteral("vRedBCCBS"))
+                    grupo.gRedBC->set_vRedBCCBS(lerDouble(xml));
+                else
+                    xml.skipCurrentElement();
+            }
+        }
         else if (xml.name() == QStringLiteral("gIBSUF"))
         {
             GIBSUF &uf = *grupo.gIBSUF;
@@ -191,6 +247,8 @@ void lerGIBSCBS(QXmlStreamReader &xml, GIBSCBS &grupo)
                     continue;
                 if (xml.name() == QStringLiteral("pCBS"))
                     cbs.set_pCBS(lerDouble(xml));
+                else if (xml.name() == QStringLiteral("indTransicao408")) //UB56a
+                    cbs.set_indTransicao408(ConvNF::strToIndTransicao408(xml.readElementText()));
                 else if (xml.name() == QStringLiteral("vCBS"))
                     cbs.set_vCBS(lerDouble(xml));
                 else if (xml.name() == QStringLiteral("gALCZFMCBS"))
@@ -555,7 +613,9 @@ void lerIBSCBS(QXmlStreamReader &xml, IbsCbs &grupo)
         {
             while (xml.readNextStartElement())
             {
-                if (xml.name() == QStringLiteral("vIBS"))
+                if (xml.name() == QStringLiteral("competApur"))
+                    grupo.gTransfCred->set_competApur(lerCompetencia(xml));
+                else if (xml.name() == QStringLiteral("vIBS"))
                     grupo.gTransfCred->set_vIBS(lerDouble(xml));
                 else if (xml.name() == QStringLiteral("vCBS"))
                     grupo.gTransfCred->set_vCBS(lerDouble(xml));
@@ -587,6 +647,8 @@ void lerIBSCBS(QXmlStreamReader &xml, IbsCbs &grupo)
                     grupo.gEstornoCred->set_vIBSEstCred(lerDouble(xml));
                 else if (xml.name() == QStringLiteral("vCBSEstCred"))
                     grupo.gEstornoCred->set_vCBSEstCred(lerDouble(xml));
+                else if (xml.name() == QStringLiteral("dPerda")) //UB118a
+                    grupo.gEstornoCred->set_dPerda(QDate::fromString(xml.readElementText(), Qt::ISODate));
                 else
                     xml.skipCurrentElement();
             }
@@ -600,6 +662,8 @@ void lerIBSCBS(QXmlStreamReader &xml, IbsCbs &grupo)
                     cp.set_vBCCredPres(lerDouble(xml));
                 else if (xml.name() == QStringLiteral("cCredPres"))
                     cp.set_cCredPres(xml.readElementText());
+                else if (xml.name() == QStringLiteral("xDecPag")) //UB122a
+                    cp.set_xDecPag(xml.readElementText());
                 else if (xml.name() == QStringLiteral("gIBSCredPres"))
                     lerGCredPres(xml, *cp.gIBSCredPres);
                 else if (xml.name() == QStringLiteral("gCBSCredPres"))
@@ -1362,6 +1426,10 @@ void XmlRead::set_emite(QXmlStreamReader &xml) const
             if (!_valor.isEmpty())
                nota->infNFe->emite->set_ISUFEmit(_valor);
         }
+        if (xml.isStartElement() && xml.name() == QStringLiteral("gIdentificacaoAdicional")) //C23
+            lerGIdentificacaoAdicional(xml, *nota->infNFe->emite->gIdentificacaoAdicional);
+        if (xml.isStartElement() && xml.name() == QStringLiteral("gContranotaPR")) //C26
+            lerGContranotaPR(xml, *nota->infNFe->emite->gContranotaPR);
 
         xml.readNext();
     }
@@ -1584,6 +1652,14 @@ void XmlRead::set_dest(QXmlStreamReader &xml) const
             if (!_valor.isEmpty())
                nota->infNFe->dest->set_email(_valor);
         }
+        if (xml.name() == QStringLiteral("cCIBObra")) //E20
+        {
+            _valor = xml.readElementText();
+            if (!_valor.isEmpty())
+               nota->infNFe->dest->set_cCIBObra(_valor);
+        }
+        if (xml.isStartElement() && xml.name() == QStringLiteral("gIdentificacaoAdicional")) //E21
+            lerGIdentificacaoAdicional(xml, *nota->infNFe->dest->gIdentificacaoAdicional);
 
         xml.readNext();
     }
@@ -1953,7 +2029,13 @@ void XmlRead::set_det(QXmlStreamReader &xml) const
         }
         //Grupo VC. Referenciamento de item de outro DF-e
         if (xml.isStartElement() && xml.name() == QStringLiteral("DFeReferenciado")) //VC01
-            lerDFeReferenciado(xml, *nota->infNFe->det->obj->DFeReferenciado);
+        {
+            lerDFeReferenciado(xml, *nota->infNFe->det->obj->DFeReferenciado->obj);
+            nota->infNFe->det->obj->DFeReferenciado->add();
+        }
+        //Grupo VD. Notas de antecipação de pagamento
+        if (xml.isStartElement() && xml.name() == QStringLiteral("gPagAntecipado")) //VD01
+            lerGPagAntecipado(xml, *nota->infNFe->det->obj->gPagAntecipado);
 
         xml.readNext();
     }
@@ -2041,6 +2123,12 @@ void XmlRead::set_prod(QXmlStreamReader &xml) const
             _valor = xml.readElementText();
             if (!_valor.isEmpty())
                nota->infNFe->det->obj->prod->set_EXTIPI(_valor);
+        }
+        if (xml.name() == QStringLiteral("nDPI")) //I07
+        {
+            _valor = xml.readElementText();
+            if (!_valor.isEmpty())
+               nota->infNFe->det->obj->prod->set_nDPI(_valor);
         }
         if (xml.name() == QStringLiteral("CFOP")) //I08
         {
@@ -2202,6 +2290,10 @@ void XmlRead::set_prod(QXmlStreamReader &xml) const
             if (!_valor.isEmpty())
                nota->infNFe->det->obj->prod->set_nRECOPI(_valor);
         }
+
+        //Grupo LC. Identificação do Produto
+        if (xml.isStartElement() && xml.name() == QStringLiteral("identProd")) //LC01
+            lerIdentProd(xml, *nota->infNFe->det->obj->prod->identProd);
 
         xml.readNext();
     }

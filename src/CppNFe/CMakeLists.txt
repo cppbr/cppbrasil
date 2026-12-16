@@ -144,6 +144,12 @@ add_library(CppNFe SHARED
     origcomb.cpp
     pagantecipado.h
     pagantecipado.cpp
+    identificacaoadicional.h
+    identificacaoadicional.cpp
+    contranotapr.h
+    contranotapr.cpp
+    identprod.h
+    identprod.cpp
     pag.h
     pag.cpp
     pis.h

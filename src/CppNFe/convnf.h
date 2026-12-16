@@ -62,7 +62,8 @@ enum class FinNFe {None = -1, Normal = 1, Complementar = 2, Ajuste = 3, Devoluca
 //tpNFDebito - Tipo de Nota de Débito (NT 2025.002)
 enum class TpNFDebito {None = -1, TransfCreditoCooperativa = 1, AnulacaoCreditoSaidasImunesIsentas = 2,
                        DebitoNotasNaoProcessadas = 3, MultaJuros = 4, TransfCreditoSucessao = 5,
-                       PagamentoAntecipado = 6, PerdaEstoque = 7, DesenquadramentoSN = 8};
+                       PagamentoAntecipado = 6, PerdaEstoque = 7, DesenquadramentoSN = 8,
+                       RetornoRecusaParcialEntrega = 9};
 //tpNFCredito - Tipo de Nota de Crédito (NT 2025.002)
 enum class TpNFCredito {None = -1, MultaJuros = 1, ApropriacaoCredPresIBSZFM = 2,
                         RetornoRecusaTotalEntrega = 3, ReducaoValores = 4,
@@ -79,7 +80,19 @@ enum class TpOperGov {None = -1, FornecimentoPagamentoPosterior = 1,
 enum class TpCredPresIBSZFM {None = -1, SemCreditoPresumido = 0, BensConsumoFinal = 1,
                              BensCapital = 2, BensIntermediarios = 3, BensInformatica = 4};
 //indBemMovelUsado - Indicador de fornecimento de bem móvel usado (NT 2025.002)
-enum class IndBemMovelUsado {None = -1, BemMovelUsado = 1};
+enum class IndBemMovelUsado {None = -1, BemMovelUsado = 1, VendaBemCapital = 2, RevendaBemCapital = 3};
+//cIndOpCN - Tipo de operação da contranota de produtor rural (NT 2025.002 v1.60)
+enum class CIndOpCN {None = -1, ContranotaFixacao = 1, ContranotaSimples = 2, EntradaComplementar = 3,
+                     EntradaSemNotaProdutor = 4, EntradaNotaProdutorPosterior = 5};
+//tpIdentProd - Tipo da identificação do produto (NT 2025.002 v1.60)
+enum class TpIdentProd {None = -1, RENAVAM = 1, TIE_PRPM = 2, RAB = 3, IMEI = 4, NumeroSerie = 5,
+                        NumeracaoFabricante = 90, OutraFormaComprovacao = 91, SemControle = 99};
+//indAutomotor - Identificador de veículo automotor (NT 2025.002 v1.60)
+enum class IndAutomotor {None = -1, Nao = 0, Sim = 1};
+//indTransicao408 - Fornecimento na situação do art. 408 da LC 214/25 (NT 2025.002 v1.60)
+enum class IndTransicao408 {None = -1, Sim = 1};
+//indRefPerda - Tributo a estornar do DF-e referenciado na perda em estoque (NT 2025.002 v1.60)
+enum class IndRefPerda {None = -1, IBSCBS = 1, ICMS = 2, IBSCBSeICMS = 3};
 //cAtivSN - Código de atividade do Simples Nacional (NT 2026.005)
 enum class CAtivSN {None = -1, RevendaIndustrializacaoAnexoI = 1, BensMateriaisSemICMSAnexoI = 2,
                     IndustrializacaoZFMAnexoII = 3, BensMateriaisZFMSemICMSAnexoII = 4,
@@ -332,6 +345,16 @@ public:
     static TpCredPresIBSZFM strToTpCredPresIBSZFM(const QString &value);
     static QString indBemMovelUsadoToStr(const IndBemMovelUsado &value);
     static IndBemMovelUsado strToIndBemMovelUsado(const QString &value);
+    static QString cIndOpCNToStr(const CIndOpCN &value);
+    static CIndOpCN strToCIndOpCN(const QString &value);
+    static QString tpIdentProdToStr(const TpIdentProd &value);
+    static TpIdentProd strToTpIdentProd(const QString &value);
+    static QString indAutomotorToStr(const IndAutomotor &value);
+    static IndAutomotor strToIndAutomotor(const QString &value);
+    static QString indTransicao408ToStr(const IndTransicao408 &value);
+    static IndTransicao408 strToIndTransicao408(const QString &value);
+    static QString indRefPerdaToStr(const IndRefPerda &value);
+    static IndRefPerda strToIndRefPerda(const QString &value);
     static QString cAtivSNToStr(const CAtivSN &value);
     static CAtivSN strToCAtivSN(const QString &value);
     static QString tpRegimeIBSCBSToStr(const TpRegimeIBSCBS &value);

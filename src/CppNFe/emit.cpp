@@ -20,7 +20,8 @@ limitations under the License.
 
 #include "emit.h"
 
-Emit::Emit(): enderEmit(new EnderEmit), m_CRT(Crt::None)
+Emit::Emit(): enderEmit(new EnderEmit), gIdentificacaoAdicional(new GIdentificacaoAdicional),
+    gContranotaPR(new GContranotaPR), m_CRT(Crt::None)
 {
 }
 
@@ -44,6 +45,8 @@ void Emit::clear()
     this->m_ISUFEmit.clear();
 
     this->enderEmit->clear();
+    this->gIdentificacaoAdicional->clear();
+    this->gContranotaPR->clear();
 }
 
 QString Emit::get_CNPJ() const

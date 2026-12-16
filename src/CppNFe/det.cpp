@@ -21,7 +21,7 @@ limitations under the License.
 #include "det.h"
 
 Det::Det(): prod(new Prod), imposto(new Imposto), impostoDevol(new ImpostoDevol), obsItem(new ObsItem),
-    DFeReferenciado(new DfeReferenciado)
+    DFeReferenciado(new Container<DfeReferenciado>), gPagAntecipado(new GPagAntecipado)
 {
 }
 
@@ -39,6 +39,7 @@ void Det::clear()
     this->impostoDevol->clear();
     this->obsItem->clear();
     this->DFeReferenciado->clear();
+    this->gPagAntecipado->clear();
 }
 
 QString Det::get_infAdProd() const

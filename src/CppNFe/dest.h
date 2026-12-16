@@ -25,6 +25,7 @@ limitations under the License.
 #include <QString>
 #include <CppBase/cppbrasil_global.h>
 #include <CppNFe/enderdest.h>
+#include <CppNFe/identificacaoadicional.h>
 #include <CppNFe/convnf.h>
 
 class CPPNFE_EXPORT Dest
@@ -51,8 +52,11 @@ public:
     void set_IM(const QString &IM);
     QString get_email() const;
     void set_email(const QString &email);
+    QString get_cCIBObra() const;
+    void set_cCIBObra(const QString &cCIBObra);
 
     std::unique_ptr<EnderDest> enderDest;
+    std::unique_ptr<GIdentificacaoAdicional> gIdentificacaoAdicional; //E21
 private:
     QString m_CNPJ;
     QString m_CPF;
@@ -63,6 +67,7 @@ private:
     QString m_ISUF;
     QString m_IM;
     QString m_email;
+    QString m_cCIBObra; //E20
 };
 
 #endif // DEST_H

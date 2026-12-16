@@ -23,12 +23,14 @@ void DfeReferenciado::clear()
 {
     m_chaveAcesso.clear();
     m_nItem = 0;
+    m_indRefPerda = IndRefPerda::None;
 }
 
 bool DfeReferenciado::isEmpty() const
 {
     return m_chaveAcesso.isEmpty() &&
-           m_nItem == 0;
+           m_nItem == 0 &&
+           m_indRefPerda == IndRefPerda::None;
 }
 
 QString DfeReferenciado::get_chaveAcesso() const
@@ -49,4 +51,14 @@ int DfeReferenciado::get_nItem() const
 void DfeReferenciado::set_nItem(const int &nItem)
 {
     m_nItem = nItem;
+}
+
+IndRefPerda DfeReferenciado::get_indRefPerda() const
+{
+    return m_indRefPerda;
+}
+
+void DfeReferenciado::set_indRefPerda(const IndRefPerda &indRefPerda)
+{
+    m_indRefPerda = indRefPerda;
 }

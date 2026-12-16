@@ -277,11 +277,13 @@ void GCBS::clear()
     gDevTrib->clear();
     gRed->clear();
     gALCZFMCBS->clear();
+    m_indTransicao408 = IndTransicao408::None;
 }
 
 bool GCBS::isEmpty() const
 {
-    return qFuzzyIsNull(m_pCBS) &&
+    return m_indTransicao408 == IndTransicao408::None &&
+           qFuzzyIsNull(m_pCBS) &&
            qFuzzyIsNull(m_vCBS) &&
            gDif->isEmpty() &&
            gDevTrib->isEmpty() &&
@@ -307,6 +309,16 @@ double GCBS::get_vCBS() const
 void GCBS::set_vCBS(const double &vCBS)
 {
     m_vCBS = vCBS;
+}
+
+IndTransicao408 GCBS::get_indTransicao408() const
+{
+    return m_indTransicao408;
+}
+
+void GCBS::set_indTransicao408(const IndTransicao408 &indTransicao408)
+{
+    m_indTransicao408 = indTransicao408;
 }
 
 void GTribRegular::clear()
@@ -493,7 +505,40 @@ void GTribCompraGov::set_vTribCBS(const double &vTribCBS)
     m_vTribCBS = vTribCBS;
 }
 
+void GRedBC::clear()
+{
+    m_vRedBCIBS = 0.0;
+    m_vRedBCCBS = 0.0;
+}
+
+bool GRedBC::isEmpty() const
+{
+    return qFuzzyIsNull(m_vRedBCIBS) &&
+           qFuzzyIsNull(m_vRedBCCBS);
+}
+
+double GRedBC::get_vRedBCIBS() const
+{
+    return m_vRedBCIBS;
+}
+
+void GRedBC::set_vRedBCIBS(const double &vRedBCIBS)
+{
+    m_vRedBCIBS = vRedBCIBS;
+}
+
+double GRedBC::get_vRedBCCBS() const
+{
+    return m_vRedBCCBS;
+}
+
+void GRedBC::set_vRedBCCBS(const double &vRedBCCBS)
+{
+    m_vRedBCCBS = vRedBCCBS;
+}
+
 GIBSCBS::GIBSCBS():
+    gRedBC(new GRedBC),
     gIBSUF(new GIBSUF),
     gIBSMun(new GIBSMun),
     gCBS(new GCBS),
@@ -511,11 +556,13 @@ void GIBSCBS::clear()
     gCBS->clear();
     gTribRegular->clear();
     gTribCompraGov->clear();
+    gRedBC->clear();
 }
 
 bool GIBSCBS::isEmpty() const
 {
-    return qFuzzyIsNull(m_vBC) &&
+    return gRedBC->isEmpty() &&
+           qFuzzyIsNull(m_vBC) &&
            qFuzzyIsNull(m_vIBS) &&
            gIBSUF->isEmpty() &&
            gIBSMun->isEmpty() &&
@@ -546,14 +593,26 @@ void GIBSCBS::set_vIBS(const double &vIBS)
 
 void GTransfCred::clear()
 {
+    m_competApur = QDate();
     m_vIBS = 0.0;
     m_vCBS = 0.0;
 }
 
 bool GTransfCred::isEmpty() const
 {
-    return qFuzzyIsNull(m_vIBS) &&
+    return !m_competApur.isValid() &&
+           qFuzzyIsNull(m_vIBS) &&
            qFuzzyIsNull(m_vCBS);
+}
+
+QDate GTransfCred::get_competApur() const
+{
+    return m_competApur;
+}
+
+void GTransfCred::set_competApur(const QDate &competApur)
+{
+    m_competApur = competApur;
 }
 
 double GTransfCred::get_vIBS() const
@@ -710,11 +769,13 @@ void GEstornoCred::clear()
 {
     m_vIBSEstCred = 0.0;
     m_vCBSEstCred = 0.0;
+    m_dPerda = QDate();
 }
 
 bool GEstornoCred::isEmpty() const
 {
-    return qFuzzyIsNull(m_vIBSEstCred) &&
+    return !m_dPerda.isValid() &&
+           qFuzzyIsNull(m_vIBSEstCred) &&
            qFuzzyIsNull(m_vCBSEstCred);
 }
 
@@ -736,6 +797,16 @@ double GEstornoCred::get_vCBSEstCred() const
 void GEstornoCred::set_vCBSEstCred(const double &vCBSEstCred)
 {
     m_vCBSEstCred = vCBSEstCred;
+}
+
+QDate GEstornoCred::get_dPerda() const
+{
+    return m_dPerda;
+}
+
+void GEstornoCred::set_dPerda(const QDate &dPerda)
+{
+    m_dPerda = dPerda;
 }
 
 void GCredPres::clear()
@@ -792,6 +863,7 @@ void GCredPresOper::clear()
 {
     m_vBCCredPres = 0.0;
     m_cCredPres.clear();
+    m_xDecPag.clear();
     gIBSCredPres->clear();
     gCBSCredPres->clear();
 }
@@ -800,6 +872,7 @@ bool GCredPresOper::isEmpty() const
 {
     return qFuzzyIsNull(m_vBCCredPres) &&
            m_cCredPres.isEmpty() &&
+           m_xDecPag.isEmpty() &&
            gIBSCredPres->isEmpty() &&
            gCBSCredPres->isEmpty();
 }
@@ -822,6 +895,27 @@ QString GCredPresOper::get_cCredPres() const
 void GCredPresOper::set_cCredPres(const QString &cCredPres)
 {
     m_cCredPres = cCredPres;
+}
+
+QString GCredPresOper::get_xDecPag() const
+{
+    return m_xDecPag;
+}
+
+void GCredPresOper::set_xDecPag(const QString &xDecPag)
+{
+    m_xDecPag = xDecPag;
+}
+
+QString GCredPresOper::textoDeclaracaoPagamento()
+{
+    return QStringLiteral("Declaro, para fins de apropriação do crédito presumido solicitado, relativo à operação "
+                          "registrada no documento fiscal eletrônico: I - já ter efetuado o pagamento integral do "
+                          "valor da operação ao fornecedor, nos termos do art. 126, § 5º, II, da Lei Complementar "
+                          "nº 214, de 16 de janeiro de 2025; II - estar ciente de que a prestação de declaração "
+                          "falsa sujeita-me às penalidades administrativas e sanções penais previstas na "
+                          "legislação, sem prejuízo do estorno do crédito indevidamente apropriado com os "
+                          "acréscimos legais.");
 }
 
 void GCredPresIBSZFM::clear()

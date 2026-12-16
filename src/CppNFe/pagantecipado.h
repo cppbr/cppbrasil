@@ -26,7 +26,8 @@ limitations under the License.
 #include <CppBase/cppbrasil_global.h>
 #include <QStringList>
 
-//BC01 - Grupo de notas de antecipação de pagamento (NT 2025.002)
+//VD01 - Grupo de notas de antecipação de pagamento do item (NT 2025.002 v1.60).
+//Substitui o grupo do cabeçalho (BC01, ide->gPagAntecipado), que a SEFAZ deixará de aceitar (RV BC01-10).
 class CPPNFE_EXPORT GPagAntecipado
 {
 public:

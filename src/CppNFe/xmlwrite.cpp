@@ -450,8 +450,27 @@ void XmlWrite::get_emit()
         this->m_xmlw->writeTextElement("tpRegimeIBSCBS", ConvNF::tpRegimeIBSCBSToStr(_emit->get_tpRegimeIBSCBS()));
     if (!_emit->get_ISUFEmit().isEmpty()) //C22
         this->m_xmlw->writeTextElement("ISUFEmit", _emit->get_ISUFEmit());
+    get_gIdentificacaoAdicional(*_emit->gIdentificacaoAdicional); //C23
+    if (!_emit->gContranotaPR->isEmpty()) //C26
+    {
+        this->m_xmlw->writeStartElement("gContranotaPR");
+        this->m_xmlw->writeTextElement("cIndOpCN", ConvNF::cIndOpCNToStr(_emit->gContranotaPR->get_cIndOpCN()));
+        this->m_xmlw->writeEndElement();
+    }
 
     this->m_xmlw->writeEndElement();//fechamento grupo emit
+}
+
+void XmlWrite::get_gIdentificacaoAdicional(const GIdentificacaoAdicional &grupo)
+{   //C23 / E21 - CPF ou CNPJ, verificado em validarRTC()
+    if (grupo.isEmpty())
+        return;
+    this->m_xmlw->writeStartElement("gIdentificacaoAdicional");
+    if (!grupo.get_CPFAdicional().isEmpty())
+        this->m_xmlw->writeTextElement("CPFAdicional", grupo.get_CPFAdicional());
+    else
+        this->m_xmlw->writeTextElement("CNPJAdicional", grupo.get_CNPJAdicional());
+    this->m_xmlw->writeEndElement();
 }
 
 void XmlWrite::get_avulsa()
@@ -514,6 +533,9 @@ void XmlWrite::get_dest()
             }
             //No caso de NFC-e informar indIEDest=9 e não informar a tag IE;
             this->m_xmlw->writeTextElement("indIEDest", ConvNF::indIEDestToStr(IndIEDest::NaoContribuinte));
+            if (!_dest->get_cCIBObra().isEmpty()) //E20
+                this->m_xmlw->writeTextElement("cCIBObra", _dest->get_cCIBObra());
+            get_gIdentificacaoAdicional(*_dest->gIdentificacaoAdicional); //E21
 
             this->m_xmlw->writeEndElement();//fechamento grupo dest
         }
@@ -575,6 +597,9 @@ void XmlWrite::get_dest()
             this->m_xmlw->writeTextElement("IM", _dest->get_IM());
         if (!_dest->get_email().isEmpty())
             this->m_xmlw->writeTextElement("email", _dest->get_email());
+        if (!_dest->get_cCIBObra().isEmpty()) //E20
+            this->m_xmlw->writeTextElement("cCIBObra", _dest->get_cCIBObra());
+        get_gIdentificacaoAdicional(*_dest->gIdentificacaoAdicional); //E21
         this->m_xmlw->writeEndElement();//fechamento grupo dest
     }
 }
@@ -697,12 +722,25 @@ void XmlWrite::get_det()
         const Det *_det = this->m_infNFe->det->value(i);
         if (_det->get_vItem() > 0) //VB01
             this->m_xmlw->writeTextElement("vItem", CppUtility::doubleToStrDecimal(_det->get_vItem(), 2));
-        if (!_det->DFeReferenciado->get_chaveAcesso().isEmpty()) //VC01
+        for (const DfeReferenciado *_ref : *_det->DFeReferenciado) //VC01 - container 0-99
         {
             this->m_xmlw->writeStartElement("DFeReferenciado");
-            this->m_xmlw->writeTextElement("chaveAcesso", _det->DFeReferenciado->get_chaveAcesso());
-            if (_det->DFeReferenciado->get_nItem() > 0)
-                this->m_xmlw->writeTextElement("nItem", QString::number(_det->DFeReferenciado->get_nItem()));
+            this->m_xmlw->writeTextElement("chaveAcesso", _ref->get_chaveAcesso());
+            if (_ref->get_nItem() > 0)
+                this->m_xmlw->writeTextElement("nItem", QString::number(_ref->get_nItem()));
+            if (_ref->get_indRefPerda() != IndRefPerda::None) //VC04
+                this->m_xmlw->writeTextElement("indRefPerda", ConvNF::indRefPerdaToStr(_ref->get_indRefPerda()));
+            this->m_xmlw->writeEndElement();
+        }
+        if (!_det->gPagAntecipado->isEmpty()) //VD01
+        {
+            this->m_xmlw->writeStartElement("gPagAntecipado");
+            for (const QString &chave : _det->gPagAntecipado->get_refNFe())
+            {
+                this->m_xmlw->writeStartElement("gRefNFe"); //VD02
+                this->m_xmlw->writeTextElement("refNFe", chave);
+                this->m_xmlw->writeEndElement();
+            }
             this->m_xmlw->writeEndElement();
         }
         this->m_xmlw->writeEndElement();//fechamento grupo det
@@ -755,6 +793,8 @@ void XmlWrite::get_prod(const int &i)
         this->m_xmlw->writeTextElement("tpCredPresIBSZFM", ConvNF::tpCredPresIBSZFMToStr(_prod->get_tpCredPresIBSZFM()));
     if (!_prod->get_EXTIPI().isEmpty())
         this->m_xmlw->writeTextElement("EXTIPI", _prod->get_EXTIPI());
+    if (!_prod->get_nDPI().isEmpty()) //I07
+        this->m_xmlw->writeTextElement("nDPI", _prod->get_nDPI());
     this->m_xmlw->writeTextElement("CFOP", _prod->get_CFOP());
     this->m_xmlw->writeTextElement("uCom", _prod->get_uCom());
     this->m_xmlw->writeTextElement("qCom", CppUtility::doubleToStrDecimal(_prod->get_qCom(), 4));
@@ -1001,6 +1041,19 @@ void XmlWrite::get_prod(const int &i)
     if (!_prod->get_nRECOPI().isEmpty())
     {
         this->m_xmlw->writeTextElement("nRECOPI", _prod->get_nRECOPI());
+    }
+    //identProd - LC01
+    const IdentProd *_identProd = _prod->identProd.get();
+    if (!_identProd->isEmpty())
+    {
+        this->m_xmlw->writeStartElement("identProd");
+        if (_identProd->get_tpIdentProd() != TpIdentProd::None)
+            this->m_xmlw->writeTextElement("tpIdentProd", ConvNF::tpIdentProdToStr(_identProd->get_tpIdentProd()));
+        for (const QString &codigo : _identProd->get_cIdentProd())
+            this->m_xmlw->writeTextElement("cIdentProd", codigo);
+        if (_identProd->get_indAutomotor() != IndAutomotor::None)
+            this->m_xmlw->writeTextElement("indAutomotor", ConvNF::indAutomotorToStr(_identProd->get_indAutomotor()));
+        this->m_xmlw->writeEndElement();
     }
 
     this->m_xmlw->writeEndElement();//fechamento grupo prod
@@ -2662,6 +2715,15 @@ QString dec4(const double &valor)
 
 bool XmlWrite::validarRTC() const
 {
+    for (const auto *_adic : {this->m_infNFe->emite->gIdentificacaoAdicional.get(),
+                              this->m_infNFe->dest->gIdentificacaoAdicional.get()})
+    {
+        if (!_adic->get_CPFAdicional().isEmpty() && !_adic->get_CNPJAdicional().isEmpty())
+        {
+            qWarning() << "Informe CPFAdicional ou CNPJAdicional no grupo gIdentificacaoAdicional, não ambos.";
+            return false;
+        }
+    }
     for (int i = 0; i < this->m_infNFe->det->count(); ++i)
     {
         const Imposto *_imposto = this->m_infNFe->det->value(i)->imposto.get();
@@ -2702,6 +2764,11 @@ bool XmlWrite::validarRTC() const
         {
             qWarning() << "Item" << nItem << ": informe apenas um dos grupos AdRem ou AdValorem"
                        << "da monofasia para cada tributo.";
+            return false;
+        }
+        if (!_ibscbs->gTransfCred->isEmpty() && !_ibscbs->gTransfCred->get_competApur().isValid())
+        {
+            qWarning() << "Item" << nItem << ": informe competApur do grupo gTransfCred.";
             return false;
         }
         if (!_ibscbs->gAjusteCompet->isEmpty() && !_ibscbs->gAjusteCompet->get_competApur().isValid())
@@ -2776,6 +2843,7 @@ void XmlWrite::get_IBSCBS(const int &i)
     else if (!_ibscbs->gTransfCred->isEmpty())
     {   //gTransfCred - UB106
         this->m_xmlw->writeStartElement("gTransfCred");
+        this->m_xmlw->writeTextElement("competApur", _ibscbs->gTransfCred->get_competApur().toString("yyyy-MM")); //UB106a
         this->m_xmlw->writeTextElement("vIBS", dec2(_ibscbs->gTransfCred->get_vIBS()));
         this->m_xmlw->writeTextElement("vCBS", dec2(_ibscbs->gTransfCred->get_vCBS()));
         this->m_xmlw->writeEndElement();
@@ -2812,6 +2880,8 @@ void XmlWrite::get_IBSCBS(const int &i)
         this->m_xmlw->writeStartElement("gEstornoCred");
         this->m_xmlw->writeTextElement("vIBSEstCred", dec2(_ibscbs->gEstornoCred->get_vIBSEstCred()));
         this->m_xmlw->writeTextElement("vCBSEstCred", dec2(_ibscbs->gEstornoCred->get_vCBSEstCred()));
+        if (_ibscbs->gEstornoCred->get_dPerda().isValid()) //UB118a
+            this->m_xmlw->writeTextElement("dPerda", _ibscbs->gEstornoCred->get_dPerda().toString(Qt::ISODate));
         this->m_xmlw->writeEndElement();
     }
 
@@ -2821,6 +2891,8 @@ void XmlWrite::get_IBSCBS(const int &i)
         this->m_xmlw->writeStartElement("gCredPresOper");
         this->m_xmlw->writeTextElement("vBCCredPres", dec2(_credPres->get_vBCCredPres()));
         this->m_xmlw->writeTextElement("cCredPres", _credPres->get_cCredPres());
+        if (!_credPres->get_xDecPag().isEmpty()) //UB122a
+            this->m_xmlw->writeTextElement("xDecPag", _credPres->get_xDecPag());
         if (!_credPres->gIBSCredPres->isEmpty())
             get_gCredPres(QStringLiteral("gIBSCredPres"), *_credPres->gIBSCredPres);
         if (!_credPres->gCBSCredPres->isEmpty())
@@ -2844,6 +2916,15 @@ void XmlWrite::get_gIBSCBS(const GIBSCBS &gIBSCBS)
 {   //gIBSCBS - UB15
     this->m_xmlw->writeStartElement("gIBSCBS");
     this->m_xmlw->writeTextElement("vBC", dec2(gIBSCBS.get_vBC()));
+    if (!gIBSCBS.gRedBC->isEmpty())
+    {
+        this->m_xmlw->writeStartElement("gRedBC"); //UB16a
+        if (gIBSCBS.gRedBC->get_vRedBCIBS() > 0)
+            this->m_xmlw->writeTextElement("vRedBCIBS", dec2(gIBSCBS.gRedBC->get_vRedBCIBS()));
+        if (gIBSCBS.gRedBC->get_vRedBCCBS() > 0)
+            this->m_xmlw->writeTextElement("vRedBCCBS", dec2(gIBSCBS.gRedBC->get_vRedBCCBS()));
+        this->m_xmlw->writeEndElement();
+    }
 
     const GIBSUF *_uf = gIBSCBS.gIBSUF.get();
     this->m_xmlw->writeStartElement("gIBSUF"); //UB17
@@ -2864,6 +2945,8 @@ void XmlWrite::get_gIBSCBS(const GIBSCBS &gIBSCBS)
     const GCBS *_cbs = gIBSCBS.gCBS.get();
     this->m_xmlw->writeStartElement("gCBS"); //UB55
     this->m_xmlw->writeTextElement("pCBS", dec4(_cbs->get_pCBS()));
+    if (_cbs->get_indTransicao408() != IndTransicao408::None) //UB56a
+        this->m_xmlw->writeTextElement("indTransicao408", ConvNF::indTransicao408ToStr(_cbs->get_indTransicao408()));
     get_gDifDevTribRed(*_cbs->gDif, *_cbs->gDevTrib, *_cbs->gRed);
     if (!_cbs->gALCZFMCBS->isEmpty())
     {   //gALCZFMCBS - UB66a

@@ -24,11 +24,13 @@ limitations under the License.
 #include <memory>
 #include <QString>
 #include <CppBase/cppbrasil_global.h>
+#include <CppBase/container.h>
 #include <CppNFe/prod.h>
 #include <CppNFe/imposto.h>
 #include <CppNFe/impostodevol.h>
 #include <CppNFe/obsitem.h>
 #include <CppNFe/dfereferenciado.h>
+#include <CppNFe/pagantecipado.h>
 
 class CPPNFE_EXPORT Det
 {
@@ -45,7 +47,8 @@ public:
     std::unique_ptr<Imposto> imposto;
     std::unique_ptr<ImpostoDevol> impostoDevol;
     std::unique_ptr<ObsItem> obsItem;
-    std::unique_ptr<DfeReferenciado> DFeReferenciado; //VC01
+    std::unique_ptr<Container<DfeReferenciado>> DFeReferenciado; //VC01 - container 0-99
+    std::unique_ptr<GPagAntecipado> gPagAntecipado; //VD01
 
 private:
     QString m_infAdProd; //V01 abaixo de impostoDevol

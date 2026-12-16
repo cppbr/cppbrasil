@@ -242,7 +242,7 @@ QString ConvNF::tpNFDebitoToStr(const TpNFDebito &value)
 
 TpNFDebito ConvNF::strToTpNFDebito(const QString &value)
 {
-    QList<QString> _r = {"01","02","03","04","05","06","07","08"};
+    QList<QString> _r = {"01","02","03","04","05","06","07","08","09"};
     int _i = _r.indexOf(value);
     if (_i == -1 || value.isEmpty())
         return TpNFDebito::None;
@@ -332,10 +332,102 @@ QString ConvNF::indBemMovelUsadoToStr(const IndBemMovelUsado &value)
 
 IndBemMovelUsado ConvNF::strToIndBemMovelUsado(const QString &value)
 {
-    if (value == QStringLiteral("1"))
-        return IndBemMovelUsado::BemMovelUsado;
-    else
+    QList<QString> _r = {"1","2","3"};
+    int _i = _r.indexOf(value);
+    if (_i == -1 || value.isEmpty())
         return IndBemMovelUsado::None;
+    else
+        return static_cast<IndBemMovelUsado>(_r[_i].toInt());
+}
+
+QString ConvNF::cIndOpCNToStr(const CIndOpCN &value)
+{
+    if (value == CIndOpCN::None)
+        return QString();
+    else
+        return QString::number(static_cast<int>(value));
+}
+
+CIndOpCN ConvNF::strToCIndOpCN(const QString &value)
+{
+    QList<QString> _r = {"1","2","3","4","5"};
+    int _i = _r.indexOf(value);
+    if (_i == -1 || value.isEmpty())
+        return CIndOpCN::None;
+    else
+        return static_cast<CIndOpCN>(_r[_i].toInt());
+}
+
+QString ConvNF::tpIdentProdToStr(const TpIdentProd &value)
+{
+    if (value == TpIdentProd::None)
+        return QString();
+    else
+        return QString::number(static_cast<int>(value)).rightJustified(2, '0');
+}
+
+TpIdentProd ConvNF::strToTpIdentProd(const QString &value)
+{
+    QList<QString> _r = {"01","02","03","04","05","90","91","99"};
+    int _i = _r.indexOf(value);
+    if (_i == -1 || value.isEmpty())
+        return TpIdentProd::None;
+    else
+        return static_cast<TpIdentProd>(_r[_i].toInt());
+}
+
+QString ConvNF::indAutomotorToStr(const IndAutomotor &value)
+{
+    if (value == IndAutomotor::None)
+        return QString();
+    else
+        return QString::number(static_cast<int>(value));
+}
+
+IndAutomotor ConvNF::strToIndAutomotor(const QString &value)
+{
+    QList<QString> _r = {"0","1"};
+    int _i = _r.indexOf(value);
+    if (_i == -1 || value.isEmpty())
+        return IndAutomotor::None;
+    else
+        return static_cast<IndAutomotor>(_r[_i].toInt());
+}
+
+QString ConvNF::indTransicao408ToStr(const IndTransicao408 &value)
+{
+    if (value == IndTransicao408::None)
+        return QString();
+    else
+        return QString::number(static_cast<int>(value));
+}
+
+IndTransicao408 ConvNF::strToIndTransicao408(const QString &value)
+{
+    QList<QString> _r = {"1"};
+    int _i = _r.indexOf(value);
+    if (_i == -1 || value.isEmpty())
+        return IndTransicao408::None;
+    else
+        return static_cast<IndTransicao408>(_r[_i].toInt());
+}
+
+QString ConvNF::indRefPerdaToStr(const IndRefPerda &value)
+{
+    if (value == IndRefPerda::None)
+        return QString();
+    else
+        return QString::number(static_cast<int>(value));
+}
+
+IndRefPerda ConvNF::strToIndRefPerda(const QString &value)
+{
+    QList<QString> _r = {"1","2","3"};
+    int _i = _r.indexOf(value);
+    if (_i == -1 || value.isEmpty())
+        return IndRefPerda::None;
+    else
+        return static_cast<IndRefPerda>(_r[_i].toInt());
 }
 
 QString ConvNF::cAtivSNToStr(const CAtivSN &value)

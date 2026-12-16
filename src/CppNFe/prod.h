@@ -34,6 +34,7 @@ limitations under the License.
 #include <CppNFe/comb.h>
 #include <CppNFe/convnf.h>
 #include <CppNFe/gcred.h>
+#include <CppNFe/identprod.h>
 
 class CPPNFE_EXPORT Prod
 {
@@ -57,6 +58,8 @@ public:
     void set_NVE(const QString &NVE);
     QString get_EXTIPI() const;
     void set_EXTIPI(const QString &EXTIPI);
+    QString get_nDPI() const;
+    void set_nDPI(const QString &nDPI);
     QString get_CFOP() const;
     void set_CFOP(const QString &CFOP);
     QString get_uCom() const;
@@ -118,6 +121,7 @@ public:
     std::unique_ptr<Container<Arma>> arma;
     std::unique_ptr<Comb> comb;
     std::unique_ptr<Container<GCred>> gCred;
+    std::unique_ptr<IdentProd> identProd; //LC01
 
 private:
     int m_nItem; //pertence a tag det H01 - Número do item
@@ -128,6 +132,7 @@ private:
     QString m_NCM;
     QString m_NVE;
     QString m_EXTIPI;
+    QString m_nDPI; //I07
     QString m_CFOP;
     QString m_uCom;
     double m_qCom;

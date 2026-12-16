@@ -153,6 +153,8 @@ public:
     void set_pCBS(const double &pCBS);
     double get_vCBS() const;
     void set_vCBS(const double &vCBS);
+    IndTransicao408 get_indTransicao408() const;
+    void set_indTransicao408(const IndTransicao408 &indTransicao408);
     std::unique_ptr<GDif> gDif;
     std::unique_ptr<GDevTrib> gDevTrib;
     std::unique_ptr<GRed> gRed;
@@ -161,6 +163,7 @@ public:
 private:
     double m_pCBS = 0.0;
     double m_vCBS = 0.0;
+    IndTransicao408 m_indTransicao408 = IndTransicao408::None; //UB56a
 };
 
 //UB68 - gTribRegular - Grupo de informações da tributação regular
@@ -225,6 +228,22 @@ private:
     double m_vTribCBS = 0.0;
 };
 
+//UB16a - gRedBC - Redução da base de cálculo na venda ou revenda de bens de capital (NT 2025.002 v1.60)
+class CPPNFE_EXPORT GRedBC
+{
+public:
+    void clear();
+    bool isEmpty() const;
+    double get_vRedBCIBS() const;
+    void set_vRedBCIBS(const double &vRedBCIBS);
+    double get_vRedBCCBS() const;
+    void set_vRedBCCBS(const double &vRedBCCBS);
+
+private:
+    double m_vRedBCIBS = 0.0;
+    double m_vRedBCCBS = 0.0;
+};
+
 //UB15 - gIBSCBS - Grupo de informações do IBS e da CBS
 class CPPNFE_EXPORT GIBSCBS
 {
@@ -236,6 +255,7 @@ public:
     void set_vBC(const double &vBC);
     double get_vIBS() const;
     void set_vIBS(const double &vIBS);
+    std::unique_ptr<GRedBC> gRedBC;
     std::unique_ptr<GIBSUF> gIBSUF;
     std::unique_ptr<GIBSMun> gIBSMun;
     std::unique_ptr<GCBS> gCBS;
@@ -253,12 +273,15 @@ class CPPNFE_EXPORT GTransfCred
 public:
     void clear();
     bool isEmpty() const;
+    QDate get_competApur() const;
+    void set_competApur(const QDate &competApur); //obrigatório no grupo; gerado como AAAA-MM
     double get_vIBS() const;
     void set_vIBS(const double &vIBS);
     double get_vCBS() const;
     void set_vCBS(const double &vCBS);
 
 private:
+    QDate m_competApur; //UB106a
     double m_vIBS = 0.0;
     double m_vCBS = 0.0;
 };
@@ -340,10 +363,13 @@ public:
     void set_vIBSEstCred(const double &vIBSEstCred);
     double get_vCBSEstCred() const;
     void set_vCBSEstCred(const double &vCBSEstCred);
+    QDate get_dPerda() const;
+    void set_dPerda(const QDate &dPerda);
 
 private:
     double m_vIBSEstCred = 0.0;
     double m_vCBSEstCred = 0.0;
+    QDate m_dPerda; //UB118a
 };
 
 //gIBSCredPres / gCBSCredPres - Crédito presumido. Informar vCredPres ou vCredPresCondSus
@@ -376,12 +402,16 @@ public:
     void set_vBCCredPres(const double &vBCCredPres);
     QString get_cCredPres() const;
     void set_cCredPres(const QString &cCredPres);
+    QString get_xDecPag() const;
+    void set_xDecPag(const QString &xDecPag); //usar textoDeclaracaoPagamento()
+    static QString textoDeclaracaoPagamento(); //literal exigido pela NT e pelo XSD
     std::unique_ptr<GCredPres> gIBSCredPres;
     std::unique_ptr<GCredPres> gCBSCredPres;
 
 private:
     double m_vBCCredPres = 0.0;
     QString m_cCredPres;
+    QString m_xDecPag; //UB122a
 };
 
 //UB131 - gCredPresIBSZFM - Crédito presumido do IBS na ZFM

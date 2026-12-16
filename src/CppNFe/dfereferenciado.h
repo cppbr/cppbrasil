@@ -24,6 +24,7 @@ limitations under the License.
 #include <QString>
 #include <QtGlobal>
 #include <CppBase/cppbrasil_global.h>
+#include <CppNFe/convnf.h>
 
 //VC01 - Referenciamento de item de outro DF-e (NT 2025.002)
 class CPPNFE_EXPORT DfeReferenciado
@@ -35,10 +36,13 @@ public:
     void set_chaveAcesso(const QString &chaveAcesso);
     int get_nItem() const;
     void set_nItem(const int &nItem);
+    IndRefPerda get_indRefPerda() const;
+    void set_indRefPerda(const IndRefPerda &indRefPerda);
 
 private:
     QString m_chaveAcesso;
     int m_nItem = 0;
+    IndRefPerda m_indRefPerda = IndRefPerda::None; //VC04
 };
 
 #endif // DFEREFERENCIADO_H

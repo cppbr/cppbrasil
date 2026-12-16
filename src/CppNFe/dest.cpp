@@ -20,7 +20,8 @@ limitations under the License.
 
 #include "dest.h"
 
-Dest::Dest(): enderDest(new EnderDest), m_indIEDest(IndIEDest::None)
+Dest::Dest(): enderDest(new EnderDest), gIdentificacaoAdicional(new GIdentificacaoAdicional),
+    m_indIEDest(IndIEDest::None)
 {
 }
 
@@ -39,8 +40,10 @@ void Dest::clear()
     this->m_ISUF.clear();
     this->m_IM.clear();
     this->m_email.clear();
+    this->m_cCIBObra.clear();
 
     this->enderDest->clear();
+    this->gIdentificacaoAdicional->clear();
 }
 
 QString Dest::get_CNPJ() const
@@ -131,4 +134,14 @@ QString Dest::get_email() const
 void Dest::set_email(const QString &email)
 {
     this->m_email = email;
+}
+
+QString Dest::get_cCIBObra() const
+{
+    return this->m_cCIBObra;
+}
+
+void Dest::set_cCIBObra(const QString &cCIBObra)
+{
+    this->m_cCIBObra = cCIBObra;
 }

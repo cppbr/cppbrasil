@@ -25,6 +25,8 @@ limitations under the License.
 #include <QString>
 #include <CppBase/cppbrasil_global.h>
 #include <CppNFe/enderemit.h>
+#include <CppNFe/identificacaoadicional.h>
+#include <CppNFe/contranotapr.h>
 #include <CppNFe/convnf.h>
 
 class CPPNFE_EXPORT Emit
@@ -57,6 +59,8 @@ public:
     void set_ISUFEmit(const QString &ISUFEmit);
 
     std::unique_ptr<EnderEmit> enderEmit;
+    std::unique_ptr<GIdentificacaoAdicional> gIdentificacaoAdicional; //C23
+    std::unique_ptr<GContranotaPR> gContranotaPR; //C26
 
 private:
     QString m_CNPJ;

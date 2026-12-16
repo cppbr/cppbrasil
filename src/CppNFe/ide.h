@@ -100,7 +100,7 @@ public:
 
     std::unique_ptr<Container<NFRef>> NFref;
     std::unique_ptr<GCompraGov> gCompraGov; //BB01
-    std::unique_ptr<GPagAntecipado> gPagAntecipado; //BC01
+    std::unique_ptr<GPagAntecipado> gPagAntecipado; //BC01 - substituído por det->gPagAntecipado (VD01)
 
 private:
     int m_cUF;
