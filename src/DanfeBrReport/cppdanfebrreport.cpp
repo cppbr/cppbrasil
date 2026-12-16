@@ -24,6 +24,8 @@ limitations under the License.
 #include <QFile>
 #include <brreportcore.h>
 #include <brprinting.h>
+#include <cmath>
+#include <utility>
 
 namespace {
 
@@ -133,6 +135,212 @@ double aliquotaImpressa(const T *grupo, const double &aliquota)
     return _reducao ? grupo->gRed->get_pAliqEfet() : aliquota;
 }
 
+//----------valores comerciais
+
+//o preço é arredondado nas casas impressas, para o total conferir com o que se lê no DANFE.
+const int DEC_VLR_UNIT = 6;
+
+double arredondar(const double &v, const int &dec)
+{
+    //a folga compensa a representação binária (1,005 x 100 = 100,49999...).
+    const double _fator = std::pow(10.0, dec);
+    return std::round(v * _fator + (v < 0 ? -1e-6 : 1e-6)) / _fator;
+}
+
+double totalComercialItem(const double &qCom, const double &vUnCom)
+{
+    return arredondar(qCom * arredondar(vUnCom, DEC_VLR_UNIT), 2);
+}
+
+//----------tributos do item
+
+//uma coluna de tributos: o nome e o valor de cada linha, sempre com o mesmo número de linhas.
+struct Coluna
+{
+    QStringList rotulos;
+    QStringList valores;
+
+    void add(const QString &rotulo, const QString &valor)
+    {
+        rotulos << rotulo;
+        valores << valor;
+    }
+    void gravar(QVariantMap &registro, const QString &campo) const
+    {
+        registro.insert(QStringLiteral("prod_rot_") + campo, rotulos.join(QLatin1Char('\n')));
+        registro.insert(QStringLiteral("prod_") + campo, valores.join(QLatin1Char('\n')));
+    }
+};
+
+//as alíquotas e os valores dos tributos saem em duas colunas, esquerda e direita.
+struct Tributos
+{
+    Coluna bases;
+    Coluna aliqEsq, aliqDir;
+    Coluna valorEsq, valorDir;
+
+    void esquerda(const QString &rotulo, const QString &aliquota, const QString &valor)
+    {
+        aliqEsq.add(rotulo, aliquota);
+        valorEsq.add(rotulo, valor);
+    }
+    void direita(const QString &rotulo, const QString &aliquota, const QString &valor)
+    {
+        aliqDir.add(rotulo, aliquota);
+        valorDir.add(rotulo, valor);
+    }
+};
+
+//a alíquota ad rem é um valor por unidade de medida: sai sem o símbolo de percentual.
+QString adRem(const double &v)
+{
+    return numero(v, 2, 4);
+}
+
+QString quantidade(const double &v)
+{
+    return numero(v, 2, 4);
+}
+
+//base de cada parcela monofásica: padrão (mono), retenção (ret.) ou biocombustível (bio).
+//A base em quantidade leva "qtd.", para não ser lida como valor.
+using BasesMono = QList<QPair<QString, QString>>;
+
+//IBS e CBS com a mesma base saem em uma linha só.
+void basesMonofasicas(const BasesMono &ibs, BasesMono cbs, Coluna &bases)
+{
+    for (const auto &_b : ibs)
+    {
+        if (cbs.removeOne(_b))
+            bases.add(QStringLiteral("IBS/CBS ") + _b.first, _b.second);
+        else
+            bases.add(QStringLiteral("IBS ") + _b.first, _b.second);
+    }
+    for (const auto &_b : std::as_const(cbs))
+        bases.add(QStringLiteral("CBS ") + _b.first, _b.second);
+}
+
+//grupo gIBSCBSMono (NT 2026.010 v1.10, item 4.4): cada parcela sai com a base e a alíquota da
+//sua modalidade. Na ad rem, a base é quantidade; na ad valorem, é valor e a alíquota é percentual.
+//Os nomes nas alíquotas e nos valores são curtos para caber ao lado de valores altos no retrato.
+void tributosMonofasicos(const GIBSCBSMono *mono, Tributos &t)
+{
+    const QString _mono = QStringLiteral("mono");
+    const QString _ret = QStringLiteral("ret.");
+    const QString _monoQtd = QStringLiteral("qtd.");
+    const QString _retQtd = QStringLiteral("ret. qtd.");
+    const QString _bioQtd = QStringLiteral("bio qtd.");
+    BasesMono _ibs, _cbs;
+
+    //retido anteriormente e diferença do biocombustível: iguais nas duas modalidades.
+    const auto _ibsComum = [&](const GIBSMonoRet *ret, const GIBSpBioDiferenca *bio) {
+        if (!ret->isEmpty())
+            t.esquerda(QStringLiteral("IBS ant."), QString(), dinheiro(ret->get_vIBSMonoRet()));
+        if (!bio->isEmpty())
+        {
+            _ibs.append({_bioQtd, quantidade(bio->get_qBCBioComb())});
+            t.esquerda(QStringLiteral("IBS bio"), QString(), dinheiro(bio->get_vIBSDiferenca()));
+        }
+    };
+    const auto _cbsComum = [&](const GCBSMonoRet *ret, const GCBSpBioDiferenca *bio) {
+        if (!ret->isEmpty())
+            t.direita(QStringLiteral("CBS ant."), QString(), dinheiro(ret->get_vCBSMonoRet()));
+        if (!bio->isEmpty())
+        {
+            _cbs.append({_bioQtd, quantidade(bio->get_qBCBioComb())});
+            t.direita(QStringLiteral("CBS bio"), QString(), dinheiro(bio->get_vCBSDiferenca()));
+        }
+    };
+
+    if (!mono->gIBSMonoAdRem->isEmpty())
+    {
+        const GIBSMonoAdRem *_g = mono->gIBSMonoAdRem.get();
+        if (!_g->gMonoPadrao->isEmpty())
+        {
+            _ibs.append({_monoQtd, quantidade(_g->gMonoPadrao->get_qBCMono())});
+            t.esquerda(QStringLiteral("IBS"), adRem(_g->gMonoPadrao->get_adRemIBS()),
+                       dinheiro(_g->gMonoPadrao->get_vIBSMono()));
+        }
+        if (!_g->gMonoReten->isEmpty())
+        {
+            _ibs.append({_retQtd, quantidade(_g->gMonoReten->get_qBCMonoReten())});
+            t.esquerda(QStringLiteral("IBS ret."), adRem(_g->gMonoReten->get_adRemIBSReten()),
+                       dinheiro(_g->gMonoReten->get_vIBSMonoReten()));
+        }
+        _ibsComum(_g->gMonoRet.get(), _g->gpBioDiferenca.get());
+    }
+    if (!mono->gIBSMonoAdValorem->isEmpty())
+    {
+        const GIBSMonoAdValorem *_g = mono->gIBSMonoAdValorem.get();
+        if (!_g->gMonoPadrao->isEmpty())
+        {
+            _ibs.append({_mono, dinheiro(_g->gMonoPadrao->get_vBCMono())});
+            t.esquerda(QStringLiteral("IBS UF"), percentual(_g->gMonoPadrao->get_pAliqMonoUF()),
+                       dinheiro(_g->gMonoPadrao->get_vIBSMonoUF()));
+            t.esquerda(QStringLiteral("IBS MUN"), percentual(_g->gMonoPadrao->get_pAliqMonoMun()),
+                       dinheiro(_g->gMonoPadrao->get_vIBSMonoMun()));
+        }
+        if (!_g->gMonoReten->isEmpty())
+        {
+            _ibs.append({_ret, dinheiro(_g->gMonoReten->get_vBCMonoReten())});
+            t.esquerda(QStringLiteral("IBS ret."), percentual(_g->gMonoReten->get_pAliqMonoReten()),
+                       dinheiro(_g->gMonoReten->get_vIBSMonoReten()));
+        }
+        _ibsComum(_g->gMonoRet.get(), _g->gpBioDiferenca.get());
+    }
+    if (!mono->gCBSMonoAdRem->isEmpty())
+    {
+        const GCBSMonoAdRem *_g = mono->gCBSMonoAdRem.get();
+        if (!_g->gMonoPadrao->isEmpty())
+        {
+            _cbs.append({_monoQtd, quantidade(_g->gMonoPadrao->get_qBCMono())});
+            t.direita(QStringLiteral("CBS"), adRem(_g->gMonoPadrao->get_adRemCBS()),
+                      dinheiro(_g->gMonoPadrao->get_vCBSMono()));
+        }
+        if (!_g->gMonoReten->isEmpty())
+        {
+            _cbs.append({_retQtd, quantidade(_g->gMonoReten->get_qBCMonoReten())});
+            t.direita(QStringLiteral("CBS ret."), adRem(_g->gMonoReten->get_adRemCBSReten()),
+                      dinheiro(_g->gMonoReten->get_vCBSMonoReten()));
+        }
+        _cbsComum(_g->gMonoRet.get(), _g->gpBioDiferenca.get());
+    }
+    if (!mono->gCBSMonoAdValorem->isEmpty())
+    {
+        const GCBSMonoAdValorem *_g = mono->gCBSMonoAdValorem.get();
+        if (!_g->gMonoPadrao->isEmpty())
+        {
+            _cbs.append({_mono, dinheiro(_g->gMonoPadrao->get_vBCMono())});
+            t.direita(QStringLiteral("CBS"), percentual(_g->gMonoPadrao->get_pAliqMonoCBS()),
+                      dinheiro(_g->gMonoPadrao->get_vCBSMono()));
+        }
+        if (!_g->gMonoReten->isEmpty())
+        {
+            _cbs.append({_ret, dinheiro(_g->gMonoReten->get_vBCMonoReten())});
+            t.direita(QStringLiteral("CBS ret."), percentual(_g->gMonoReten->get_pAliqMonoReten()),
+                      dinheiro(_g->gMonoReten->get_vCBSMonoReten()));
+        }
+        _cbsComum(_g->gMonoRet.get(), _g->gpBioDiferenca.get());
+    }
+
+    basesMonofasicas(_ibs, _cbs, t.bases);
+}
+
+//modalidades do Imposto Seletivo (NT 2026.010 v1.10, item 4.5). As duas modalidades podem coexistir no
+//item: a percentual sobre o valor e a específica, por unidade tributável. O vIS é o total das duas.
+struct Seletivo
+{
+    bool adValorem = false;
+    bool adRem = false;
+
+    explicit Seletivo(const Is *is)
+    {
+        adRem = is->get_adRemIS() > 0;
+        //o vBCIS e o pIS são obrigatórios no XML: zerados, com alíquota específica, não há ad valorem.
+        adValorem = !is->get_CSTIS().isEmpty() && (!adRem || is->get_pIS() > 0);
+    }
+};
+
 template<class T>
 QVariantMap localParaRegistro(const QString &titulo, const T *local)
 {
@@ -207,6 +415,90 @@ void CppDanfeBrReport::exibirCanhoto(const bool &exibir)
     this->m_exibirCanhoto = exibir;
 }
 
+void CppDanfeBrReport::valorComercialItem(const int &nItem, const double &vUnCom)
+{
+    this->m_comercialItens.insert(nItem, vUnCom);
+}
+
+void CppDanfeBrReport::valorComercialFrete(const double &vFrete)
+{
+    this->m_comercialFrete = vFrete;
+}
+
+void CppDanfeBrReport::valorComercialSeguro(const double &vSeg)
+{
+    this->m_comercialSeguro = vSeg;
+}
+
+void CppDanfeBrReport::valorComercialDesconto(const double &vDesc)
+{
+    this->m_comercialDesconto = vDesc;
+}
+
+void CppDanfeBrReport::valorComercialOutros(const double &vOutro)
+{
+    this->m_comercialOutros = vOutro;
+}
+
+void CppDanfeBrReport::valorComercialNota(const double &vNota)
+{
+    this->m_comercialNota = vNota;
+}
+
+void CppDanfeBrReport::limparValoresComerciais()
+{
+    this->m_comercialItens.clear();
+    this->m_comercialFrete.reset();
+    this->m_comercialSeguro.reset();
+    this->m_comercialDesconto.reset();
+    this->m_comercialOutros.reset();
+    this->m_comercialNota.reset();
+}
+
+bool CppDanfeBrReport::conferirValoresComerciais()
+{
+    const InfNFe *_inf = this->m_cppnfe->notafiscal->NFe->value(this->m_recNo)->infNFe.get();
+
+    for (auto _it = this->m_comercialItens.constBegin(); _it != this->m_comercialItens.constEnd(); ++_it)
+    {
+        bool _existe = false;
+        for (int _i = 0; _i < _inf->det->count() && !_existe; ++_i)
+            _existe = _inf->det->value(_i)->prod->get_nItem() == _it.key();
+        if (!_existe)
+        {
+            this->m_erro = QStringLiteral("Valor comercial informado para o item %1, que não existe na nota.")
+                               .arg(_it.key());
+            return false;
+        }
+    }
+
+    //NT 2026.010 v1.10, item 4.11: com vNFTot no XML, o valor total impresso deve coincidir com ele.
+    const double _vNFTot = _inf->total->get_vNFTot();
+    if (this->m_comercialNota && _vNFTot > 0 && qAbs(*this->m_comercialNota - _vNFTot) >= 0.005)
+    {
+        this->m_erro = QStringLiteral("O valor comercial da nota (%1) difere do vNFTot do XML (%2).")
+                           .arg(dinheiro(*this->m_comercialNota), dinheiro(_vNFTot));
+        return false;
+    }
+    return true;
+}
+
+//vProd da nota mais a diferença dos itens com preço comercial. Os itens que não compõem
+//o total (indTot=0) ficam fora, como no vProd.
+double CppDanfeBrReport::totalComercialProdutos() const
+{
+    const InfNFe *_inf = this->m_cppnfe->notafiscal->NFe->value(this->m_recNo)->infNFe.get();
+    double _total = _inf->total->ICMSTot->get_vProd();
+    for (int _i = 0; _i < _inf->det->count(); ++_i)
+    {
+        const Prod *_prod = _inf->det->value(_i)->prod.get();
+        const auto _comercial = this->m_comercialItens.constFind(_prod->get_nItem());
+        if (_comercial != this->m_comercialItens.constEnd() && _prod->get_indTot() != IndTot::NaoCompoeTotalNF)
+            _total += totalComercialItem(_prod->get_qCom(), _comercial.value()) - _prod->get_vProd();
+    }
+    return arredondar(_total, 2);
+}
+
 QString CppDanfeBrReport::erro() const
 {
     return this->m_erro;
@@ -247,6 +539,9 @@ bool CppDanfeBrReport::preparar()
         this->m_erro = QStringLiteral("O modelo do DANFE com o BrReport atende somente a NF-e, modelo 55.");
         return false;
     }
+
+    if (!conferirValoresComerciais())
+        return false;
 
     carregarDados();
 
@@ -305,14 +600,12 @@ void CppDanfeBrReport::carregarDados()
 
         //sem o grupo no XML, as linhas do tributo ficam em branco.
         const bool _temIPI = _ipi->get_CST() != CstIPI::None;
-        const bool _temIS = !_is->get_CSTIS().isEmpty();
         const bool _temIBSCBS = !_ibscbs->get_CST().isEmpty()
                                 && (_g->get_vBC() > 0 || _g->get_vIBS() > 0 || _g->gCBS->get_vCBS() > 0
                                     || _g->gIBSUF->get_pIBSUF() > 0 || _g->gIBSMun->get_pIBSMun() > 0
                                     || _g->gCBS->get_pCBS() > 0);
 
-        QString _bICMS, _pICMS, _vICMS, _bIPI, _pIPI, _vIPI, _bIS, _pIS, _vIS;
-        QString _bIBSCBS, _pIBSUF, _vIBSUF, _pIBSMun, _vIBSMun, _pCBS, _vCBS;
+        QString _bICMS, _pICMS, _vICMS, _bIPI, _pIPI, _vIPI;
         if (_temICMS)
         {
             _bICMS = dinheiro(_icms->get_vBC());
@@ -325,22 +618,70 @@ void CppDanfeBrReport::carregarDados()
             _pIPI = percentual(_ipi->get_pIPI());
             _vIPI = dinheiro(_ipi->get_vIPI());
         }
-        if (_temIS)
-        {
-            _bIS = dinheiro(_is->get_vBCIS());
-            _pIS = percentual(_is->get_pIS());
-            _vIS = dinheiro(_is->get_vIS());
-        }
-        if (_temIBSCBS)
+
+        Tributos _t;
+        _t.bases.add(QStringLiteral("ICMS"), _bICMS);
+        _t.esquerda(QStringLiteral("ICMS"), _pICMS, _vICMS);
+        if (!_ibscbs->gIBSCBSMono->isEmpty())
+            tributosMonofasicos(_ibscbs->gIBSCBSMono.get(), _t);
+        else if (_temIBSCBS)
         {
             //com redução de alíquota ou compra governamental, imprime a alíquota efetiva.
-            _bIBSCBS = dinheiro(_g->get_vBC());
-            _pIBSUF = percentual(aliquotaImpressa(_g->gIBSUF.get(), _g->gIBSUF->get_pIBSUF()));
-            _vIBSUF = dinheiro(_g->gIBSUF->get_vIBSUF());
-            _pIBSMun = percentual(aliquotaImpressa(_g->gIBSMun.get(), _g->gIBSMun->get_pIBSMun()));
-            _vIBSMun = dinheiro(_g->gIBSMun->get_vIBSMun());
-            _pCBS = percentual(aliquotaImpressa(_g->gCBS.get(), _g->gCBS->get_pCBS()));
-            _vCBS = dinheiro(_g->gCBS->get_vCBS());
+            _t.bases.add(QStringLiteral("IBS / CBS"), dinheiro(_g->get_vBC()));
+            _t.esquerda(QStringLiteral("IBS UF"),
+                        percentual(aliquotaImpressa(_g->gIBSUF.get(), _g->gIBSUF->get_pIBSUF())),
+                        dinheiro(_g->gIBSUF->get_vIBSUF()));
+            _t.esquerda(QStringLiteral("IBS MUN"),
+                        percentual(aliquotaImpressa(_g->gIBSMun.get(), _g->gIBSMun->get_pIBSMun())),
+                        dinheiro(_g->gIBSMun->get_vIBSMun()));
+            _t.direita(QStringLiteral("CBS"),
+                       percentual(aliquotaImpressa(_g->gCBS.get(), _g->gCBS->get_pCBS())),
+                       dinheiro(_g->gCBS->get_vCBS()));
+        }
+        else
+        {
+            _t.bases.add(QStringLiteral("IBS / CBS"), QString());
+            _t.esquerda(QStringLiteral("IBS UF"), QString(), QString());
+            _t.esquerda(QStringLiteral("IBS MUN"), QString(), QString());
+            _t.direita(QStringLiteral("CBS"), QString(), QString());
+        }
+
+        //IPI antes do IS nas alíquotas e nos valores, e depois dele nas bases, como no modelo da NT.
+        _t.direita(QStringLiteral("IPI"), _pIPI, _vIPI);
+        const Seletivo _seletivo(_is);
+        if (_seletivo.adValorem || !_seletivo.adRem)
+        {
+            _t.bases.add(QStringLiteral("IS"), _seletivo.adValorem ? dinheiro(_is->get_vBCIS()) : QString());
+            _t.aliqDir.add(QStringLiteral("IS"), _seletivo.adValorem ? percentual(_is->get_pIS()) : QString());
+        }
+        if (_seletivo.adRem)
+        {
+            _t.bases.add(QStringLiteral("IS qtd."),
+                         (quantidade(_is->get_qTrib()) + QLatin1Char(' ') + _is->get_uTrib()).trimmed());
+            const QString _rotulo = _is->get_uTrib().isEmpty() ? QStringLiteral("IS/un.")
+                                                               : QStringLiteral("IS/") + _is->get_uTrib();
+            const QString _aliquota = adRem(_is->get_adRemIS());
+            //unidade e alíquota longas não cabem na mesma linha da coluna.
+            if (_rotulo.length() + _aliquota.length() > 13)
+            {
+                _t.aliqDir.add(_rotulo, QString());
+                _t.aliqDir.add(QString(), _aliquota);
+            }
+            else
+                _t.aliqDir.add(_rotulo, _aliquota);
+        }
+        _t.valorDir.add(QStringLiteral("IS"),
+                        _seletivo.adValorem || _seletivo.adRem ? dinheiro(_is->get_vIS()) : QString());
+        _t.bases.add(QStringLiteral("IPI"), _bIPI);
+
+        //preço comercial informado pela aplicação; sem ele, os valores do XML.
+        double _vUnCom = _prod->get_vUnCom();
+        double _vProd = _prod->get_vProd();
+        const auto _comercial = this->m_comercialItens.constFind(_prod->get_nItem());
+        if (_comercial != this->m_comercialItens.constEnd())
+        {
+            _vUnCom = arredondar(_comercial.value(), DEC_VLR_UNIT);
+            _vProd = totalComercialItem(_prod->get_qCom(), _comercial.value());
         }
 
         const QLatin1Char _nl('\n');
@@ -349,13 +690,13 @@ void CppDanfeBrReport::carregarDados()
         _r.insert(QStringLiteral("prod_descricao"), _descricao);
         _r.insert(QStringLiteral("prod_cst_cfop"), _cst + _nl + _prod->get_CFOP());
         _r.insert(QStringLiteral("prod_qtd"), numero(_prod->get_qCom(), 2, 4) + _nl + _prod->get_uCom());
-        _r.insert(QStringLiteral("prod_vUnCom"), numero(_prod->get_vUnCom(), 2, 6));
-        _r.insert(QStringLiteral("prod_vProd"), dinheiro(_prod->get_vProd()));
-        _r.insert(QStringLiteral("prod_bases"), _bICMS + _nl + _bIBSCBS + _nl + _bIS + _nl + _bIPI);
-        _r.insert(QStringLiteral("prod_aliq_esq"), _pICMS + _nl + _pIBSUF + _nl + _pIBSMun);
-        _r.insert(QStringLiteral("prod_aliq_dir"), _pCBS + _nl + _pIPI + _nl + _pIS);
-        _r.insert(QStringLiteral("prod_valor_esq"), _vICMS + _nl + _vIBSUF + _nl + _vIBSMun);
-        _r.insert(QStringLiteral("prod_valor_dir"), _vCBS + _nl + _vIPI + _nl + _vIS);
+        _r.insert(QStringLiteral("prod_vUnCom"), numero(_vUnCom, 2, DEC_VLR_UNIT));
+        _r.insert(QStringLiteral("prod_vProd"), dinheiro(_vProd));
+        _t.bases.gravar(_r, QStringLiteral("bases"));
+        _t.aliqEsq.gravar(_r, QStringLiteral("aliq_esq"));
+        _t.aliqDir.gravar(_r, QStringLiteral("aliq_dir"));
+        _t.valorEsq.gravar(_r, QStringLiteral("valor_esq"));
+        _t.valorDir.gravar(_r, QStringLiteral("valor_dir"));
         _itens.append(_r);
     }
     m_dsItens->setRows(_itens);
@@ -513,12 +854,15 @@ QVariantMap CppDanfeBrReport::variaveis() const
     _v.insert(QStringLiteral("dest_IE"), _dest->get_IE());
 
     //----------totais
-    _v.insert(QStringLiteral("tot_vProd"), dinheiro(_tot->get_vProd()));
-    _v.insert(QStringLiteral("tot_vFrete"), dinheiro(_tot->get_vFrete()));
-    _v.insert(QStringLiteral("tot_vSeg"), dinheiro(_tot->get_vSeg()));
-    _v.insert(QStringLiteral("tot_vDesc"), dinheiro(_tot->get_vDesc()));
-    _v.insert(QStringLiteral("tot_vOutro"), dinheiro(_tot->get_vOutro()));
-    _v.insert(QStringLiteral("tot_vNF"), dinheiro(_tot->get_vNF()));
+    //valores comerciais da aplicação, quando informados (NT 2026.010 v1.10, itens 4.10 e 4.11).
+    _v.insert(QStringLiteral("tot_vProd"), dinheiro(totalComercialProdutos()));
+    _v.insert(QStringLiteral("tot_vFrete"), dinheiro(this->m_comercialFrete.value_or(_tot->get_vFrete())));
+    _v.insert(QStringLiteral("tot_vSeg"), dinheiro(this->m_comercialSeguro.value_or(_tot->get_vSeg())));
+    _v.insert(QStringLiteral("tot_vDesc"), dinheiro(this->m_comercialDesconto.value_or(_tot->get_vDesc())));
+    _v.insert(QStringLiteral("tot_vOutro"), dinheiro(this->m_comercialOutros.value_or(_tot->get_vOutro())));
+    const double _vNFTot = _inf->total->get_vNFTot();
+    _v.insert(QStringLiteral("tot_vNF"),
+              dinheiro(_vNFTot > 0 ? _vNFTot : this->m_comercialNota.value_or(_tot->get_vNF())));
     _v.insert(QStringLiteral("tot_vBC"), dinheiro(_tot->get_vBC()));
     _v.insert(QStringLiteral("tot_vICMS"), dinheiro(_tot->get_vICMS()));
     _v.insert(QStringLiteral("tot_vBCST"), dinheiro(_tot->get_vBCST()));

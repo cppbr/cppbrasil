@@ -12,7 +12,7 @@ eletrônicos brasileiros.
 |---|---|---|
 | `CppNFe` | `CppNFe/` e `CppBase/` | Geração, leitura, assinatura, validação e transmissão de NF-e (modelo 55) e NFC-e (modelo 65). Inclui a base comum de `CppBase/`: XML (libxml2), criptografia e certificado (OpenSSL), HTTP e utilitários, compilada dentro da própria `CppNFe`. |
 | `CppDanfe` | `CppDanfe/` | Dados e regras do DANFE. Opcional. |
-| `CppDanfeBrReport` | `DanfeBrReport/` | Impressão do DANFE da NF-e com o [BrReport](https://github.com/cppbr/BrReport), no leiaute da NT 2026.010. Opcional. |
+| `CppDanfeBrReport` | `DanfeBrReport/` | Impressão do DANFE da NF-e com o [BrReport](https://github.com/cppbr/BrReport), no leiaute da NT 2026.010 v1.10. Opcional. |
 
 Consulte o histórico de commits do repositório para ver as alterações, incluindo mudanças de compatibilidade.
 
@@ -201,6 +201,23 @@ danfe.exportarPDF("danfe.pdf");        // ou print() para a visualização, impr
 
 O modelo `.brt` não acompanha a biblioteca: ele é criado e editado no `brdesigner` do BrReport. A orientação, retrato ou
 paisagem, é a do modelo informado.
+
+Ao lado das bases, das alíquotas e dos valores dos tributos do item, o modelo deve usar os campos `prod_rot_bases`,
+`prod_rot_aliq_esq`, `prod_rot_aliq_dir`, `prod_rot_valor_esq` e `prod_rot_valor_dir`, com `autoStretch` ligado. Os
+nomes mudam na tributação monofásica e no IS por unidade de medida. Modelos anteriores, com textos fixos, imprimem o
+nome errado nesses casos e precisam ser atualizados.
+
+A NT 2026.010 v1.10 pede no DANFE os valores comerciais, com IBS, CBS e IS, que ainda não têm campo no XML. A aplicação
+informa esses valores antes de imprimir; a biblioteca não os calcula e não altera a nota:
+
+```cpp
+danfe.valorComercialItem(1, 111.50);   // nItem e preço unitário com tributos; o total é qCom x preço
+danfe.valorComercialFrete(50.00);      // também valorComercialSeguro, valorComercialDesconto e valorComercialOutros
+danfe.valorComercialNota(161.50);      // valor final cobrado; deve ser igual ao vNFTot, se ele estiver no XML
+```
+
+O que não for informado sai com o valor do XML. O total da nota é o `vNFTot` e, na falta dele, o valor comercial
+informado ou o `vNF`.
 
 Os XSDs da NF-e não acompanham a biblioteca: informe a pasta deles na configuração (`ConfigNFe::arquivos`) para que a
 assinatura e a validação funcionem.
