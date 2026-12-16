@@ -286,7 +286,26 @@ enum class TpEvento {None = -1, CartaCorrecao = 110110, Cancelamento = 110111,
                      CreditoAtividadeAdquirente = 211150,
                      ManifestacaoTransferenciaIBS = 212110,
                      ManifestacaoTransferenciaCBS = 212120,
-                     TributacaoSimplesNacional = 412140}; //gerado pelo Fisco (NT 2026.005)
+                     //NT 2026.011
+                     DeclaracaoBemNaoInternalizado = 112124,
+                     InformacaoPagamentoAntecipado = 112160,
+                     EstornoCreditoPresumidoNota = 211114,
+                     EstornoCreditoPresumidoEvento = 211118,
+                     CreditoCBSDevolucao = 211122,
+                     AceiteCredito = 211134,
+                     EstornoCreditoCombustivel = 211144,
+                     EstornoCreditoAtividadeSolicitacao = 211154,
+                     EstornoCreditoAtividadeAutomatico = 211158,
+                     DeclaracaoIBSAreaIncentivada = 211170,
+                     ParticipacaoConsorcio = 211180,
+                     EstornoCreditoGenerico = 211190,
+                     //gerados pelo Fisco (NT 2026.005 e NT 2026.011)
+                     TributacaoSimplesNacional = 412140,
+                     ApresentacaoDesembaraco = 412150,
+                     ConclusaoDesembaraco = 412154};
+
+//cMotivo - Motivo do estorno de crédito, evento 211190 (NT 2026.011)
+enum class CMotivoEstorno {None = -1, ValorMaiorSemNotaReducao = 1, DestinatarioErrado = 2, Outros = 9};
 
 //tpRBSN - Tipo de receita bruta do Simples Nacional, evento 412140 (NT 2026.005)
 enum class TpRBSN {None = -1, NaoReceitaBruta = 0, Interna = 1, InternaSemCalculo = 2,
@@ -361,6 +380,8 @@ public:
     static TpRegimeIBSCBS strToTpRegimeIBSCBS(const QString &value);
     static QString tpRBSNToStr(const TpRBSN &value);
     static TpRBSN strToTpRBSN(const QString &value);
+    static QString cMotivoEstornoToStr(const CMotivoEstorno &value);
+    static CMotivoEstorno strToCMotivoEstorno(const QString &value);
     static QString indDoacaoToStr(const IndDoacao &value);
     static IndDoacao strToIndDoacao(const QString &value);
     static QString tpALCZFMCBSToStr(const TpALCZFMCBS &value);
@@ -436,6 +457,14 @@ public:
     static QString tpEventoToStr(const TpEvento &value);
     static QString descricaoManifestacao(TpEvento tipo);
     static QString descricaoEventoRTC(TpEvento tipo);
+    //Descrição vigente na data e no ambiente do evento (NT 2026.011).
+    static QString descricaoEventoRTC(const InfEvento &inf);
+    //Eventos da RTC gerados somente pelo Fisco: a lib lê, mas não gera nem envia.
+    static bool eventoRTCFisco(TpEvento tipo);
+    //Eventos da RTC que admitem NFC-e (modelo 65).
+    static bool eventoRTCAceitaNFCe(const InfEvento &inf);
+    //Evento 211122 e o seu cancelamento, autorizados no Ambiente Nacional e não na SVRS (NT 2026.011).
+    static bool eventoRTCAmbienteNacional(const InfEvento &inf);
     static bool usaAutorizadorDaNota(const InfEvento &inf);
     // NT 2026.007: a chave é de NF-e (modelo 55) fora da faixa de série 890-919,
     // única situação em que o emitente pode ser contribuinte exclusivo do IBS/CBS.

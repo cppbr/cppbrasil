@@ -34,6 +34,62 @@ bool itensValidosRTC(const Container<Item> &itens)
     return !numeros.isEmpty();
 }
 
+// Formato e dígito verificador de uma chave referenciada (RV 1348 da NT 2026.011).
+bool chaveReferenciadaValida(const QString &chave)
+{
+    static const QRegularExpression formato("^[0-9]{6}[0-9A-Z]{12}[0-9]{26}\\z");
+    return formato.match(chave).hasMatch() &&
+           CppUtility::dvModulo11(chave.left(43)) == chave.back().digitValue();
+}
+
+// Tipo do evento apontado por idEvento nos estornos que o exigem (NT 2026.011); None para os demais.
+TpEvento eventoEstornado(TpEvento tipo)
+{
+    switch (tipo)
+    {
+    case TpEvento::EstornoCreditoPresumidoEvento: return TpEvento::ApropriacaoCreditoPresumido;
+    case TpEvento::EstornoCreditoCombustivel: return TpEvento::CreditoCombustivel;
+    case TpEvento::EstornoCreditoAtividadeSolicitacao: return TpEvento::CreditoAtividadeAdquirente;
+    default: return TpEvento::None;
+    }
+}
+
+bool idEventoValido(const InfEvento &inf)
+{
+    const QString id = inf.detEvento->rtc->get_idEvento();
+    static const QRegularExpression sequencia("^[0-9]{2}\\z");
+    return id.size() == 54 && id.left(8) == "ID" + ConvNF::tpEventoToStr(eventoEstornado(inf.get_tpEvento())) &&
+           id.mid(8, 44) == inf.get_chNFe() && sequencia.match(id.right(2)).hasMatch() && id.right(2) != "00";
+}
+
+// RV 1362 a 1365 da NT 2026.011, que dependem só dos dados do próprio evento 211180.
+QString erroParticipacaoConsorcio(const Container<GPercParticipacao> &participacoes)
+{
+    QSet<int> ocorrencias, entes;
+    qint64 soma = 0; // em décimos de milésimo, para não acumular erro de ponto flutuante
+    for (const GPercParticipacao *item : participacoes)
+    {
+        const int nOcor = item->get_nOcor();
+        if (nOcor < 1 || nOcor > 6000 || ocorrencias.contains(nOcor))
+            return "Informe nOcor único de 1 a 6000 em cada percentual de participação.";
+        ocorrencias.insert(nOcor);
+        const int informados = (item->get_cUFEnteGov() != 0) + (item->get_cMunEnteGov() != 0) + (item->get_cUniao() != 0);
+        if (informados != 1 || (item->get_cUniao() != 0 && item->get_cUniao() != 91))
+            return "Informe um único ente por participação: cUFEnteGov, cMunEnteGov ou cUniao igual a 91.";
+        // UF (2 dígitos), União (91) e município (7 dígitos) não têm códigos em comum.
+        const int ente = item->get_cUFEnteGov() + item->get_cMunEnteGov() + item->get_cUniao();
+        if (entes.contains(ente))
+            return "O mesmo ente foi informado mais de uma vez nos percentuais de participação.";
+        entes.insert(ente);
+        soma += qRound64(item->get_pParticipacao() * 10000.0);
+    }
+    if (ocorrencias.isEmpty())
+        return "Informe os percentuais de participação dos entes do consórcio.";
+    if (soma != 1000000)
+        return "A soma dos percentuais de participação deve ser 100.";
+    return QString();
+}
+
 void escreverCreditoPresumido(QXmlStreamWriter &xml, const QString &tag, const CreditoPresumidoEvento *credito)
 {
     if (!credito)
@@ -74,6 +130,7 @@ void escreverDetalheRTC(QXmlStreamWriter &xml, TpEvento tipo, const DetEvento &d
         xml.writeTextElement("dPrevEntrega", rtc.get_dPrevEntrega().toString(Qt::ISODate));
         return;
     case TpEvento::AceiteDebito:
+    case TpEvento::AceiteCredito:
     case TpEvento::ManifestacaoTransferenciaIBS:
     case TpEvento::ManifestacaoTransferenciaCBS:
         xml.writeTextElement("indAceitacao", QString::number(rtc.get_indAceitacao()));
@@ -89,6 +146,8 @@ void escreverDetalheRTC(QXmlStreamWriter &xml, TpEvento tipo, const DetEvento &d
             escreverCreditoPresumido(xml, "gCBSCredPres", item->gCBSCredPres.get());
             xml.writeEndElement();
         }
+        if (!rtc.get_xDecPag().isEmpty()) //P33 (NT 2026.011)
+            xml.writeTextElement("xDecPag", rtc.get_xDecPag());
         return;
     case TpEvento::ImportacaoSemIsencao:
         for (const GConsumo *item : *rtc.gConsumo)
@@ -106,16 +165,32 @@ void escreverDetalheRTC(QXmlStreamWriter &xml, TpEvento tipo, const DetEvento &d
         return;
     case TpEvento::PerecimentoFornecedor:
     case TpEvento::PerecimentoAdquirente:
+        if (rtc.get_dPerda().isValid()) //P22a (NT 2026.011)
+            xml.writeTextElement("dPerda", rtc.get_dPerda().toString(Qt::ISODate));
         for (const GPerecimento *item : *rtc.gPerecimento)
         {
             xml.writeStartElement("gPerecimento"); //abertura do grupo gPerecimento
             xml.writeAttribute("nItem", QString::number(item->get_nItem()));
             xml.writeTextElement("vIBS", CppUtility::doubleToStrDecimal(item->get_vIBS(), 2));
             xml.writeTextElement("vCBS", CppUtility::doubleToStrDecimal(item->get_vCBS(), 2));
+            if (tipo == TpEvento::PerecimentoFornecedor && item->get_vIS() > 0) //P26a (NT 2026.011)
+                xml.writeTextElement("vIS", CppUtility::doubleToStrDecimal(item->get_vIS(), 2));
             xml.writeStartElement("gControleEstoque");
             xml.writeTextElement("qPerecimento", CppUtility::doubleToStrDecimal(item->gControleEstoque->get_qPerecimento(), 4));
             xml.writeTextElement("uPerecimento", item->gControleEstoque->get_uPerecimento());
-            if (tipo == TpEvento::PerecimentoFornecedor) // crédito a estornar, somente no 112130
+            // crédito a estornar, somente no 112130: gEstornoCred (NT 2026.011) ou vIBS/vCBS (leiaute anterior)
+            if (tipo == TpEvento::PerecimentoFornecedor && !item->gControleEstoque->gEstornoCred->isEmpty())
+            {
+                for (const GEstornoCredPerecimento *estorno : *item->gControleEstoque->gEstornoCred)
+                {
+                    xml.writeStartElement("gEstornoCred"); //abertura do grupo gEstornoCred
+                    xml.writeTextElement("refNFe", estorno->get_refNFe());
+                    xml.writeTextElement("vIBS", CppUtility::doubleToStrDecimal(estorno->get_vIBS(), 2));
+                    xml.writeTextElement("vCBS", CppUtility::doubleToStrDecimal(estorno->get_vCBS(), 2));
+                    xml.writeEndElement(); //fechamento gEstornoCred
+                }
+            }
+            else if (tipo == TpEvento::PerecimentoFornecedor)
             {
                 xml.writeTextElement("vIBS", CppUtility::doubleToStrDecimal(item->gControleEstoque->get_vIBS(), 2));
                 xml.writeTextElement("vCBS", CppUtility::doubleToStrDecimal(item->gControleEstoque->get_vCBS(), 2));
@@ -153,6 +228,9 @@ void escreverDetalheRTC(QXmlStreamWriter &xml, TpEvento tipo, const DetEvento &d
         }
         return;
     case TpEvento::CreditoCombustivel:
+    case TpEvento::EstornoCreditoCombustivel:
+        if (tipo == TpEvento::EstornoCreditoCombustivel)
+            xml.writeTextElement("idEvento", rtc.get_idEvento());
         for (const GConsumoComb *item : *rtc.gConsumoComb)
         {
             xml.writeStartElement("gConsumoComb"); //abertura do grupo gConsumoComb
@@ -167,13 +245,107 @@ void escreverDetalheRTC(QXmlStreamWriter &xml, TpEvento tipo, const DetEvento &d
         }
         return;
     case TpEvento::CreditoAtividadeAdquirente:
+    case TpEvento::EstornoCreditoAtividadeSolicitacao:
+    case TpEvento::EstornoCreditoAtividadeAutomatico:
+    case TpEvento::EstornoCreditoGenerico:
+        if (tipo == TpEvento::EstornoCreditoAtividadeSolicitacao)
+            xml.writeTextElement("idEvento", rtc.get_idEvento());
         for (const GCredito *item : *rtc.gCredito)
         {
             xml.writeStartElement("gCredito"); //abertura do grupo gCredito
             xml.writeAttribute("nItem", QString::number(item->get_nItem()));
             xml.writeTextElement("vCredIBS", CppUtility::doubleToStrDecimal(item->get_vCredIBS(), 2));
             xml.writeTextElement("vCredCBS", CppUtility::doubleToStrDecimal(item->get_vCredCBS(), 2));
+            if (tipo == TpEvento::EstornoCreditoGenerico)
+            {
+                xml.writeTextElement("cMotivo", ConvNF::cMotivoEstornoToStr(item->get_cMotivo()));
+                xml.writeTextElement("xMotivo", item->get_xMotivo());
+            }
             xml.writeEndElement(); //fechamento gCredito
+        }
+        return;
+    case TpEvento::DeclaracaoBemNaoInternalizado:
+        xml.writeTextElement("indInternalizacao", "0"); // único valor do leiaute: 0=não internalizado
+        for (const GTribRegularEvento *item : *rtc.gTribRegular)
+        {
+            xml.writeStartElement("gTribRegular"); //abertura do grupo gTribRegular
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            xml.writeTextElement("CSTReg", item->get_CSTReg());
+            xml.writeTextElement("cClassTribReg", item->get_cClassTribReg());
+            xml.writeTextElement("pAliqEfetRegIBSUF", CppUtility::doubleToStrDecimal(item->get_pAliqEfetRegIBSUF(), 4));
+            xml.writeTextElement("vTribRegIBSUF", CppUtility::doubleToStrDecimal(item->get_vTribRegIBSUF(), 2));
+            xml.writeTextElement("pAliqEfetRegIBSMun", CppUtility::doubleToStrDecimal(item->get_pAliqEfetRegIBSMun(), 4));
+            xml.writeTextElement("vTribRegIBSMun", CppUtility::doubleToStrDecimal(item->get_vTribRegIBSMun(), 2));
+            xml.writeTextElement("pAliqEfetRegCBS", CppUtility::doubleToStrDecimal(item->get_pAliqEfetRegCBS(), 4));
+            xml.writeTextElement("vTribRegCBS", CppUtility::doubleToStrDecimal(item->get_vTribRegCBS(), 2));
+            xml.writeEndElement(); //fechamento gTribRegular
+        }
+        return;
+    case TpEvento::InformacaoPagamentoAntecipado:
+        for (const GPagAntecipadoEvento *item : *rtc.gPagAntecipado)
+        {
+            xml.writeStartElement("gPagAntecipado"); //abertura do grupo gPagAntecipado
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            for (const GRefNFePagAntecipado *ref : *item->gRefNFe)
+            {
+                xml.writeStartElement("gRefNFe"); //abertura do grupo gRefNFe
+                xml.writeTextElement("refNFe", ref->get_refNFe());
+                xml.writeEndElement(); //fechamento gRefNFe
+            }
+            xml.writeEndElement(); //fechamento gPagAntecipado
+        }
+        return;
+    case TpEvento::EstornoCreditoPresumidoNota:
+    case TpEvento::EstornoCreditoPresumidoEvento:
+        if (tipo == TpEvento::EstornoCreditoPresumidoEvento)
+            xml.writeTextElement("idEvento", rtc.get_idEvento());
+        for (const GCredPresOperEstorno *item : *rtc.gCredPresOperEstorno)
+        {
+            xml.writeStartElement("gCredPresOper"); //abertura do grupo gCredPresOper
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            xml.writeTextElement("vCredPresIBS", CppUtility::doubleToStrDecimal(item->get_vCredPresIBS(), 2));
+            xml.writeTextElement("vCredPresCBS", CppUtility::doubleToStrDecimal(item->get_vCredPresCBS(), 2));
+            xml.writeEndElement(); //fechamento gCredPresOper
+        }
+        return;
+    case TpEvento::CreditoCBSDevolucao:
+        for (const GCreditoCBS *item : *rtc.gCreditoCBS)
+        {
+            xml.writeStartElement("gCreditoCBS"); //abertura do grupo gCreditoCBS
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            xml.writeTextElement("vCredCBS", CppUtility::doubleToStrDecimal(item->get_vCredCBS(), 2));
+            xml.writeEndElement(); //fechamento gCreditoCBS
+        }
+        return;
+    case TpEvento::DeclaracaoIBSAreaIncentivada:
+        xml.writeTextElement("indInternalizacao", "0"); // único valor do leiaute: 0=não internalizado
+        for (const GTribIBS *item : *rtc.gTribIBS)
+        {
+            xml.writeStartElement("gTribIBS"); //abertura do grupo gTribIBS
+            xml.writeAttribute("nItem", QString::number(item->get_nItem()));
+            xml.writeTextElement("vBC", CppUtility::doubleToStrDecimal(item->get_vBC(), 2));
+            xml.writeTextElement("CST", item->get_CST());
+            xml.writeTextElement("cClassTrib", item->get_cClassTrib());
+            xml.writeTextElement("pAliqEfetIBSUF", CppUtility::doubleToStrDecimal(item->get_pAliqEfetIBSUF(), 4));
+            xml.writeTextElement("vTribIBSUF", CppUtility::doubleToStrDecimal(item->get_vTribIBSUF(), 2));
+            xml.writeTextElement("pAliqEfetIBSMun", CppUtility::doubleToStrDecimal(item->get_pAliqEfetIBSMun(), 4));
+            xml.writeTextElement("vTribIBSMun", CppUtility::doubleToStrDecimal(item->get_vTribIBSMun(), 2));
+            xml.writeEndElement(); //fechamento gTribIBS
+        }
+        return;
+    case TpEvento::ParticipacaoConsorcio:
+        for (const GPercParticipacao *item : *rtc.gPercParticipacao)
+        {
+            xml.writeStartElement("gPercParticipacao"); //abertura do grupo gPercParticipacao
+            xml.writeAttribute("nOcor", QString::number(item->get_nOcor()));
+            if (item->get_cUFEnteGov() != 0)
+                xml.writeTextElement("cUFEnteGov", QString::number(item->get_cUFEnteGov()));
+            else if (item->get_cMunEnteGov() != 0)
+                xml.writeTextElement("cMunEnteGov", QString::number(item->get_cMunEnteGov()));
+            else
+                xml.writeTextElement("cUniao", QString::number(item->get_cUniao()));
+            xml.writeTextElement("pParticipacao", CppUtility::doubleToStrDecimal(item->get_pParticipacao(), 4));
+            xml.writeEndElement(); //fechamento gPercParticipacao
         }
         return;
     default:
@@ -191,11 +363,47 @@ bool itensEventoRTCValidos(TpEvento tipo, const DetEventoRTC &rtc)
     case TpEvento::PerecimentoAdquirente: return itensValidosRTC(*rtc.gPerecimento);
     case TpEvento::FornecimentoNaoRealizado: return itensValidosRTC(*rtc.gItemNaoFornecido);
     case TpEvento::ImobilizacaoItem: return itensValidosRTC(*rtc.gImobilizacao);
-    case TpEvento::CreditoCombustivel: return itensValidosRTC(*rtc.gConsumoComb);
-    case TpEvento::CreditoAtividadeAdquirente: return itensValidosRTC(*rtc.gCredito);
+    case TpEvento::CreditoCombustivel:
+    case TpEvento::EstornoCreditoCombustivel: return itensValidosRTC(*rtc.gConsumoComb);
+    case TpEvento::CreditoAtividadeAdquirente:
+    case TpEvento::EstornoCreditoAtividadeSolicitacao:
+    case TpEvento::EstornoCreditoAtividadeAutomatico:
+    case TpEvento::EstornoCreditoGenerico: return itensValidosRTC(*rtc.gCredito);
     case TpEvento::ApropriacaoCreditoPresumido: return itensValidosRTC(*rtc.gCredPresOper);
+    // Só se informa gTribRegular para retificar a NF-e; sem itens, o evento apenas declara a não internalização.
+    case TpEvento::DeclaracaoBemNaoInternalizado:
+        return rtc.gTribRegular->isEmpty() || itensValidosRTC(*rtc.gTribRegular);
+    case TpEvento::InformacaoPagamentoAntecipado: return itensValidosRTC(*rtc.gPagAntecipado);
+    case TpEvento::EstornoCreditoPresumidoNota:
+    case TpEvento::EstornoCreditoPresumidoEvento: return itensValidosRTC(*rtc.gCredPresOperEstorno);
+    case TpEvento::CreditoCBSDevolucao: return itensValidosRTC(*rtc.gCreditoCBS);
+    case TpEvento::DeclaracaoIBSAreaIncentivada: return itensValidosRTC(*rtc.gTribIBS);
     default: return true;
     }
+}
+
+// Verifica as chaves de NF-e citadas nos itens dos eventos 112130 e 112160.
+bool chavesReferenciadasValidas(TpEvento tipo, const DetEventoRTC &rtc)
+{
+    if (tipo == TpEvento::PerecimentoFornecedor)
+    {
+        for (const GPerecimento *item : *rtc.gPerecimento)
+            for (const GEstornoCredPerecimento *estorno : *item->gControleEstoque->gEstornoCred)
+                if (!chaveReferenciadaValida(estorno->get_refNFe()))
+                    return false;
+    }
+    else if (tipo == TpEvento::InformacaoPagamentoAntecipado)
+    {
+        for (const GPagAntecipadoEvento *item : *rtc.gPagAntecipado)
+        {
+            if (item->gRefNFe->count() < 1 || item->gRefNFe->count() > 99)
+                return false;
+            for (const GRefNFePagAntecipado *ref : *item->gRefNFe)
+                if (!chaveReferenciadaValida(ref->get_refNFe()) || ref->get_refNFe().mid(20, 2) != "55")
+                    return false;
+        }
+    }
+    return true;
 }
 
 // Destaca o detalhe com seu namespace, inclusive quando herdado do envelope.
@@ -1073,9 +1281,9 @@ void TEvento::gerarXML()
         m_error = "Eventos 411500 a 411503 são exclusivos do Fisco; use lerXMLProrrogacao para importar a resposta.";
         return;
     }
-    if (tipo == TpEvento::TributacaoSimplesNacional)
+    if (ConvNF::eventoRTCFisco(tipo))
     {
-        m_error = "O evento 412140 é gerado exclusivamente pelo Fisco.";
+        m_error = "O evento " + ConvNF::tpEventoToStr(tipo) + " é gerado exclusivamente pelo Fisco.";
         return;
     }
     if ((pedidoProrrogacao(tipo) || cancelProrrogacao(tipo)) && !validarDadosProrrogacao())
@@ -1084,7 +1292,7 @@ void TEvento::gerarXML()
     const bool manifestacao = !descricaoManifestacao.isEmpty();
     if (manifestacao && !validarDadosManifestacao())
         return;
-    const QString descricaoRTC = ConvNF::descricaoEventoRTC(tipo);
+    const QString descricaoRTC = ConvNF::descricaoEventoRTC(*infEvento);
     if (!descricaoRTC.isEmpty() && !validarDadosRTC())
         return;
     const int orgaoEntrega = ConvNF::orgaoEventoEntrega(tipo);
@@ -1407,7 +1615,7 @@ bool TEvento::validarDadosRTC()
     const QString modelo = chave.mid(20, 2);
     static const QRegularExpression formatoChave("^[0-9]{6}[0-9A-Z]{12}[0-9]{26}\\z");
     if (!formatoChave.match(chave).hasMatch() ||
-        (modelo != "55" && !(modelo == "65" && ConvNF::usaAutorizadorDaNota(inf))))
+        (modelo != "55" && !(modelo == "65" && ConvNF::eventoRTCAceitaNFCe(inf))))
         m_error = "Chave de acesso ou modelo inválido para este evento.";
     else if (CppUtility::dvModulo11(chave.left(43)) != chave.back().digitValue())
         m_error = "Informe uma chave de acesso com dígito verificador válido.";
@@ -1426,6 +1634,13 @@ bool TEvento::validarDadosRTC()
         m_error = "Informe os itens de crédito presumido com números únicos de 1 a 990.";
     else if (!itensEventoRTCValidos(tipo, rtc))
         m_error = "Informe os itens do evento com números únicos de 1 a 990.";
+    else if (eventoEstornado(tipo) != TpEvento::None && !idEventoValido(inf))
+        m_error = "idEvento deve identificar um evento " + ConvNF::tpEventoToStr(eventoEstornado(tipo)) +
+                  " da mesma NF-e: ID + tpEvento + chave + nSeqEvento com dois dígitos.";
+    else if (!chavesReferenciadasValidas(tipo, rtc))
+        m_error = "Informe chaves de acesso válidas em refNFe; no evento 112160, de 1 a 99 NF-e modelo 55 por item.";
+    else if (tipo == TpEvento::ParticipacaoConsorcio)
+        m_error = erroParticipacaoConsorcio(*rtc.gPercParticipacao);
     return m_error.isEmpty();
 }
 

@@ -204,9 +204,9 @@ bool EnvEvento::gerarXML(const int &idLote)
             m_error = "Eventos 411500 a 411503 são exclusivos do Fisco e não podem ser enviados pelo contribuinte.";
             return false;
         }
-        if (item->infEvento->get_tpEvento() == TpEvento::TributacaoSimplesNacional)
+        if (ConvNF::eventoRTCFisco(item->infEvento->get_tpEvento()))
         {
-            m_error = "O evento 412140 é gerado pelo Fisco e não pode ser enviado pelo contribuinte.";
+            m_error = "O evento " + QString::number(tipo) + " é gerado pelo Fisco e não pode ser enviado pelo contribuinte.";
             return false;
         }
         prorrogacao = prorrogacao || (tipo >= 111500 && tipo <= 111503);
@@ -256,7 +256,7 @@ bool EnvEvento::gerarXML(const int &idLote)
         const auto ambiente = config->webservices->get_tpAmb();
         const int uf = ConvNF::ufToInt(config->webservices->get_uf());
         if (modelo != ConvNF::modeloDFToStr(config->get_ModeloDF()) ||
-            (modelo != "55" && !(modelo == "65" && autorizadorDaNota)))
+            (modelo != "55" && !(modelo == "65" && ConvNF::eventoRTCAceitaNFCe(inf))))
             m_error = "A chave e o modelo configurado devem corresponder ao modelo aceito pelo evento.";
         else if (inf.get_tpAmb() != TpAmb::None && inf.get_tpAmb() != ambiente)
             m_error = "O ambiente do evento deve ser igual ao ambiente configurado.";
@@ -358,6 +358,9 @@ bool EnvEvento::gerarXML(const int &idLote)
 void EnvEvento::updateEvento(int &index)
 {
     const TpEvento tipo = evento->value(index)->infEvento->get_tpEvento();
+    //se não informou o ambiente, será o padrão de configurações
+    if (evento->value(index)->infEvento->get_tpAmb() == TpAmb::None)
+        evento->value(index)->infEvento->set_tpAmb(config->webservices->get_tpAmb());
     if (tipo == TpEvento::EPEC)
     {
         auto *inf = evento->value(index)->infEvento.get();
@@ -430,12 +433,12 @@ void EnvEvento::updateEvento(int &index)
         {
             // No cancelamento, a NT informa a UF no envelope, inclusive no envio à SVRS.
             const bool usarUF = ConvNF::usaAutorizadorDaNota(inf) || tipo == TpEvento::CancelamentoEvento;
-            inf.set_cOrgao(usarUF ? uf : 92);
+            inf.set_cOrgao(usarUF ? uf : ConvNF::eventoRTCAmbienteNacional(inf) ? 91 : 92);
         }
         if (det.get_cOrgaoAutor() == 0)
             det.set_cOrgaoAutor(uf);
         inf.set_verEvento("1.00");
-        det.set_descEvento(ConvNF::descricaoEventoRTC(tipo));
+        det.set_descEvento(ConvNF::descricaoEventoRTC(inf));
     }
     //versão
     evento->value(index)->set_versao(this->m_versao);
@@ -458,10 +461,6 @@ void EnvEvento::updateEvento(int &index)
                  + _strSeq;
 
     evento->value(index)->infEvento->set_Id(_id);
-
-    //se não informou o ambiente, será o padrão de configurações
-    if (evento->value(index)->infEvento->get_tpAmb() == TpAmb::None)
-        evento->value(index)->infEvento->set_tpAmb(config->webservices->get_tpAmb());
 }
 
 
@@ -488,7 +487,9 @@ bool EnvEvento::get_servidorEvento(QString &servidor)
         const auto &inf = *evento->value(0)->infEvento;
         if (!ConvNF::descricaoEventoRTC(primeiro).isEmpty())
         {
-            if (!ConvNF::usaAutorizadorDaNota(inf) || ehContribExclusivoIBSCBS)
+            if (ConvNF::eventoRTCAmbienteNacional(inf))
+                servidor = "AN"; // RV 1355 da NT 2026.011, mesmo com emitente sem IE
+            else if (!ConvNF::usaAutorizadorDaNota(inf) || ehContribExclusivoIBSCBS)
                 servidor = "SVRS";
             return true;
         }

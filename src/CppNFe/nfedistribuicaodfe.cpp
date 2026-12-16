@@ -113,11 +113,11 @@ void lerResumoEvento(QXmlStreamReader &xml, ResEvento &res)
     res.set_nProt(campos.value("nProt"));
 }
 
-void lerTributacaoSN(QXmlStreamReader &xml, DetEvento &det)
-{   //evento 412140, gerado pelo Fisco
+void lerDetalheFisco(QXmlStreamReader &xml, DetEvento &det)
+{   //eventos 412140, 412150 e 412154, gerados pelo Fisco
     while (xml.readNextStartElement())
     {
-        if (det.rtc->lerTributacaoSN(xml))
+        if (det.rtc->lerTributacaoSN(xml) || det.rtc->lerDesembaraco(xml))
             continue;
         const QString nome = xml.name().toString();
         const QString valor = xml.readElementText(QXmlStreamReader::SkipChildElements);
@@ -138,9 +138,9 @@ void lerInfEvento(QXmlStreamReader &xml, InfEvento &inf)
         if (elemento(xml, QStringLiteral("detEvento")))
         {
             const auto tipo = ConvNF::strToTpEvento(campos.value("tpEvento"));
-            if (tipo == TpEvento::TributacaoSimplesNacional)
+            if (ConvNF::eventoRTCFisco(tipo))
             {
-                lerTributacaoSN(xml, *inf.detEvento);
+                lerDetalheFisco(xml, *inf.detEvento);
                 continue;
             }
             const auto det = lerCampos(xml);

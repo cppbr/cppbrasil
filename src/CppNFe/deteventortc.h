@@ -69,6 +69,24 @@ private:
 //-----------------------------------------------------
 // Eventos 112130 e 211124 - Perecimento, perda, roubo ou furto durante o transporte
 
+// Crédito das aquisições a estornar, somente no evento 112130 (NT 2026.011)
+class CPPNFE_EXPORT GEstornoCredPerecimento
+{
+public:
+    void clear();
+    QString get_refNFe() const;
+    void set_refNFe(const QString &refNFe);
+    double get_vIBS() const;
+    void set_vIBS(const double &vIBS);
+    double get_vCBS() const;
+    void set_vCBS(const double &vCBS);
+
+private:
+    QString m_refNFe;
+    double m_vIBS = 0.0;
+    double m_vCBS = 0.0;
+};
+
 class CPPNFE_EXPORT GControleEstoquePerecimento
 {
 public:
@@ -80,10 +98,14 @@ public:
     QString get_uPerecimento() const;
     void set_uPerecimento(const QString &uPerecimento);
     // vIBS e vCBS: crédito a ser estornado, somente no evento 112130 (transporte contratado pelo fornecedor).
+    // A NT 2026.011 (teste 08/03/2027, produção 05/04/2027) os substitui por gEstornoCred, um por nota de
+    // aquisição. Com gEstornoCred preenchido, estes dois campos não são gerados.
     double get_vIBS() const;
     void set_vIBS(const double &vIBS);
     double get_vCBS() const;
     void set_vCBS(const double &vCBS);
+
+    std::unique_ptr<Container<GEstornoCredPerecimento>> gEstornoCred; // 112130 (NT 2026.011)
 
 private:
     double m_qPerecimento;
@@ -104,6 +126,8 @@ public:
     void set_vIBS(const double &vIBS);
     double get_vCBS() const;
     void set_vCBS(const double &vCBS);
+    double get_vIS() const;
+    void set_vIS(const double &vIS); // opcional, somente no evento 112130 (NT 2026.011)
 
     std::unique_ptr<GControleEstoquePerecimento> gControleEstoque;
 
@@ -111,6 +135,7 @@ private:
     int m_nItem;
     double m_vIBS;
     double m_vCBS;
+    double m_vIS;
 };
 
 //-----------------------------------------------------
@@ -195,6 +220,7 @@ private:
 
 //-----------------------------------------------------
 // Evento 211140 - Solicitação de Apropriação de Crédito de Combustível
+// Evento 211144 - Estorno desse crédito (NT 2026.011)
 
 class CPPNFE_EXPORT GControleEstoqueComb
 {
@@ -235,6 +261,8 @@ private:
 
 //-----------------------------------------------------
 // Evento 211150 - Apropriação de Crédito para bens e serviços que dependem de atividade do adquirente
+// Eventos 211154 e 211158 - Estorno desse crédito (NT 2026.011)
+// Evento 211190 - Estorno de Crédito (Genérico), com cMotivo e xMotivo (NT 2026.011)
 
 class CPPNFE_EXPORT GCredito
 {
@@ -248,11 +276,18 @@ public:
     void set_vCredIBS(const double &vCredIBS);
     double get_vCredCBS() const;
     void set_vCredCBS(const double &vCredCBS);
+    // cMotivo e xMotivo: somente no evento 211190.
+    CMotivoEstorno get_cMotivo() const;
+    void set_cMotivo(const CMotivoEstorno &cMotivo);
+    QString get_xMotivo() const;
+    void set_xMotivo(const QString &xMotivo);
 
 private:
     int m_nItem;
     double m_vCredIBS;
     double m_vCredCBS;
+    CMotivoEstorno m_cMotivo;
+    QString m_xMotivo;
 };
 
 //-----------------------------------------------------
@@ -309,6 +344,171 @@ private:
     QString m_tpMeioPgto;
     QString m_CNPJReceb;
     QString m_CNPJBasePSP;
+};
+
+//-----------------------------------------------------
+// Evento 112124 - Declaração de tributo de bem não internalizado em área incentivada (NT 2026.011)
+
+class CPPNFE_EXPORT GTribRegularEvento
+{
+public:
+    void clear();
+    int get_nItem() const;
+    void set_nItem(const int &nItem);
+    QString get_CSTReg() const;
+    void set_CSTReg(const QString &CSTReg);
+    QString get_cClassTribReg() const;
+    void set_cClassTribReg(const QString &cClassTribReg);
+    double get_pAliqEfetRegIBSUF() const;
+    void set_pAliqEfetRegIBSUF(const double &pAliqEfetRegIBSUF);
+    double get_vTribRegIBSUF() const;
+    void set_vTribRegIBSUF(const double &vTribRegIBSUF);
+    double get_pAliqEfetRegIBSMun() const;
+    void set_pAliqEfetRegIBSMun(const double &pAliqEfetRegIBSMun);
+    double get_vTribRegIBSMun() const;
+    void set_vTribRegIBSMun(const double &vTribRegIBSMun);
+    double get_pAliqEfetRegCBS() const;
+    void set_pAliqEfetRegCBS(const double &pAliqEfetRegCBS);
+    double get_vTribRegCBS() const;
+    void set_vTribRegCBS(const double &vTribRegCBS);
+
+private:
+    int m_nItem = 0;
+    QString m_CSTReg;
+    QString m_cClassTribReg;
+    double m_pAliqEfetRegIBSUF = 0.0;
+    double m_vTribRegIBSUF = 0.0;
+    double m_pAliqEfetRegIBSMun = 0.0;
+    double m_vTribRegIBSMun = 0.0;
+    double m_pAliqEfetRegCBS = 0.0;
+    double m_vTribRegCBS = 0.0;
+};
+
+//-----------------------------------------------------
+// Evento 112160 - Informação de Pagamento Antecipado (NT 2026.011)
+
+class CPPNFE_EXPORT GRefNFePagAntecipado
+{
+public:
+    void clear();
+    QString get_refNFe() const;
+    void set_refNFe(const QString &refNFe);
+
+private:
+    QString m_refNFe;
+};
+
+class CPPNFE_EXPORT GPagAntecipadoEvento
+{
+public:
+    GPagAntecipadoEvento();
+    void clear();
+    int get_nItem() const;
+    void set_nItem(const int &nItem);
+
+    std::unique_ptr<Container<GRefNFePagAntecipado>> gRefNFe;
+
+private:
+    int m_nItem = 0;
+};
+
+//-----------------------------------------------------
+// Eventos 211114 e 211118 - Estorno de crédito presumido, grupo gCredPresOper (NT 2026.011)
+
+class CPPNFE_EXPORT GCredPresOperEstorno
+{
+public:
+    void clear();
+    int get_nItem() const;
+    void set_nItem(const int &nItem);
+    double get_vCredPresIBS() const;
+    void set_vCredPresIBS(const double &vCredPresIBS);
+    double get_vCredPresCBS() const;
+    void set_vCredPresCBS(const double &vCredPresCBS);
+
+private:
+    int m_nItem = 0;
+    double m_vCredPresIBS = 0.0;
+    double m_vCredPresCBS = 0.0;
+};
+
+//-----------------------------------------------------
+// Evento 211122 - Crédito de CBS de bens recebidos em devolução de vendas anteriores a janeiro/2027 (NT 2026.011)
+
+class CPPNFE_EXPORT GCreditoCBS
+{
+public:
+    void clear();
+    int get_nItem() const;
+    void set_nItem(const int &nItem);
+    double get_vCredCBS() const;
+    void set_vCredCBS(const double &vCredCBS);
+
+private:
+    int m_nItem = 0;
+    double m_vCredCBS = 0.0;
+};
+
+//-----------------------------------------------------
+// Evento 211170 - Declaração de IBS incidente sobre entrada de bem em área incentivada (NT 2026.011)
+
+class CPPNFE_EXPORT GTribIBS
+{
+public:
+    void clear();
+    int get_nItem() const;
+    void set_nItem(const int &nItem);
+    double get_vBC() const;
+    void set_vBC(const double &vBC);
+    QString get_CST() const;
+    void set_CST(const QString &CST);
+    QString get_cClassTrib() const;
+    void set_cClassTrib(const QString &cClassTrib);
+    double get_pAliqEfetIBSUF() const;
+    void set_pAliqEfetIBSUF(const double &pAliqEfetIBSUF);
+    double get_vTribIBSUF() const;
+    void set_vTribIBSUF(const double &vTribIBSUF);
+    double get_pAliqEfetIBSMun() const;
+    void set_pAliqEfetIBSMun(const double &pAliqEfetIBSMun);
+    double get_vTribIBSMun() const;
+    void set_vTribIBSMun(const double &vTribIBSMun);
+
+private:
+    int m_nItem = 0;
+    double m_vBC = 0.0;
+    QString m_CST;
+    QString m_cClassTrib;
+    double m_pAliqEfetIBSUF = 0.0;
+    double m_vTribIBSUF = 0.0;
+    double m_pAliqEfetIBSMun = 0.0;
+    double m_vTribIBSMun = 0.0;
+};
+
+//-----------------------------------------------------
+// Evento 211180 - Percentuais de participação na aquisição de consórcio (NT 2026.011).
+// Informar um único ente por ocorrência: cUFEnteGov, cMunEnteGov ou cUniao (91).
+
+class CPPNFE_EXPORT GPercParticipacao
+{
+public:
+    void clear();
+    int get_nOcor() const;
+    void set_nOcor(const int &nOcor);
+    int get_cUFEnteGov() const;
+    void set_cUFEnteGov(const int &cUFEnteGov);
+    int get_cMunEnteGov() const;
+    void set_cMunEnteGov(const int &cMunEnteGov);
+    int get_cUniao() const;
+    void set_cUniao(const int &cUniao);
+    double get_pParticipacao() const;
+    void set_pParticipacao(const double &pParticipacao);
+
+private:
+    int m_nOcor = 0;
+    int m_cUFEnteGov = 0;
+    int m_cMunEnteGov = 0;
+    int m_cUniao = 0;
+    double m_pParticipacao = 0.0;
 };
 
 //-----------------------------------------------------
@@ -383,6 +583,23 @@ public:
     void set_dPrevEntrega(const QDate &valor);
     TpEvento get_tpEventoAut() const;
     void set_tpEventoAut(TpEvento valor);
+    // Data do perecimento, perda, roubo ou furto, eventos 112130 e 211124 (NT 2026.011). Só é gerada se
+    // informada: passa a ser exigida em 08/03/2027 (teste) e 05/04/2027 (produção).
+    QDate get_dPerda() const;
+    void set_dPerda(const QDate &dPerda);
+    // Id do evento a estornar, eventos 211118, 211144 e 211154: "ID" + tpEvento + chave + nSeqEvento.
+    QString get_idEvento() const;
+    void set_idEvento(const QString &idEvento);
+    // Declaração de pagamento ao fornecedor, evento 211110 (NT 2026.011). Informar somente quando a
+    // tabela cCredPres exigir (indDecPag), com o literal de textoDeclaracaoPagamento().
+    QString get_xDecPag() const;
+    void set_xDecPag(const QString &xDecPag);
+    static QString textoDeclaracaoPagamento();
+    // Observação dos eventos 412150 e 412154, gerados pelo Fisco, somente leitura (NT 2026.011).
+    QString get_xObs() const;
+    void set_xObs(const QString &xObs);
+    // Lê xObs na posição atual; false se o elemento for outro.
+    bool lerDesembaraco(QXmlStreamReader &xml);
     // Lê gTribItemSN ou gTotalSN na posição atual; false se o elemento não for um deles.
     bool lerTributacaoSN(QXmlStreamReader &xml);
 
@@ -390,17 +607,27 @@ public:
     std::unique_ptr<Container<GPerecimento>> gPerecimento;           // 112130 e 211124
     std::unique_ptr<Container<GItemNaoFornecido>> gItemNaoFornecido; // 112140
     std::unique_ptr<Container<GImobilizacao>> gImobilizacao;         // 211130
-    std::unique_ptr<Container<GConsumoComb>> gConsumoComb;           // 211140
-    std::unique_ptr<Container<GCredito>> gCredito;                   // 211150
-    std::unique_ptr<Container<ItemCreditoPresumidoEvento>> gCredPresOper;
+    std::unique_ptr<Container<GConsumoComb>> gConsumoComb;           // 211140 e 211144
+    std::unique_ptr<Container<GCredito>> gCredito;                   // 211150, 211154, 211158 e 211190
+    std::unique_ptr<Container<ItemCreditoPresumidoEvento>> gCredPresOper; // 211110
     std::unique_ptr<PagamentoVinculadoEvento> gPgto;
     std::unique_ptr<Container<GTribItemSN>> gTribItemSN;             // 412140
     std::unique_ptr<GTotalSN> gTotalSN;                              // 412140
+    std::unique_ptr<Container<GTribRegularEvento>> gTribRegular;     // 112124, opcional
+    std::unique_ptr<Container<GPagAntecipadoEvento>> gPagAntecipado; // 112160
+    std::unique_ptr<Container<GCredPresOperEstorno>> gCredPresOperEstorno; // 211114 e 211118, tag gCredPresOper
+    std::unique_ptr<Container<GCreditoCBS>> gCreditoCBS;             // 211122
+    std::unique_ptr<Container<GTribIBS>> gTribIBS;                   // 211170
+    std::unique_ptr<Container<GPercParticipacao>> gPercParticipacao; // 211180
 
 private:
     int m_indAceitacao = -1;
     QDate m_dPrevEntrega;
     TpEvento m_tpEventoAut = TpEvento::None;
+    QDate m_dPerda;
+    QString m_idEvento;
+    QString m_xDecPag;
+    QString m_xObs;
 };
 
 #endif // DETEVENTORTC_H

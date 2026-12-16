@@ -484,6 +484,24 @@ TpRBSN ConvNF::strToTpRBSN(const QString &value)
         return static_cast<TpRBSN>(_r[_i].toInt());
 }
 
+QString ConvNF::cMotivoEstornoToStr(const CMotivoEstorno &value)
+{
+    if (value == CMotivoEstorno::None)
+        return QString();
+    else
+        return QString::number(static_cast<int>(value));
+}
+
+CMotivoEstorno ConvNF::strToCMotivoEstorno(const QString &value)
+{
+    QList<QString> _r = {"1","2","9"};
+    int _i = _r.indexOf(value);
+    if (_i == -1 || value.isEmpty())
+        return CMotivoEstorno::None;
+    else
+        return static_cast<CMotivoEstorno>(_r[_i].toInt());
+}
+
 QString ConvNF::indDoacaoToStr(const IndDoacao &value)
 {
     if (value == IndDoacao::None)
@@ -1175,7 +1193,10 @@ TpEvento ConvNF::strToTpEvento(const QString &value)
                          "411500", "411501", "411502", "411503", "110150", "210200", "210210", "210220", "210240",
                          "110001", "110300", "112110", "112120", "112130", "112140", "112150",
                          "211110", "211124", "211128", "211130", "211140", "211150", "212110", "212120",
-                         "412140"};
+                         "412140",
+                         //NT 2026.011
+                         "112124", "112160", "211114", "211118", "211122", "211134", "211144", "211154",
+                         "211158", "211170", "211180", "211190", "412150", "412154"};
     int _i = _r.indexOf(value);
     if (_i == -1 || value.isEmpty())
         return TpEvento::None;
@@ -1215,8 +1236,60 @@ QString ConvNF::descricaoEventoRTC(TpEvento tipo)
     case TpEvento::CreditoAtividadeAdquirente: return QStringLiteral("Solicitação de Apropriação de Crédito para bens e serviços que dependem de atividade do adquirente");
     case TpEvento::ManifestacaoTransferenciaIBS: return QStringLiteral("Manifestação sobre Pedido de Transferência de Crédito de IBS em Operação de Sucessão");
     case TpEvento::ManifestacaoTransferenciaCBS: return QStringLiteral("Manifestação sobre Pedido de Transferência de Crédito de CBS em Operação de Sucessão");
+    //NT 2026.011
+    case TpEvento::DeclaracaoBemNaoInternalizado: return QStringLiteral("Declaração de tributo de bem não internalizado em área incentivada");
+    case TpEvento::InformacaoPagamentoAntecipado: return QStringLiteral("Informação de Pagamento Antecipado");
+    case TpEvento::EstornoCreditoPresumidoNota: return QStringLiteral("Solicitação de Estorno de Crédito presumido apropriado via nota");
+    case TpEvento::EstornoCreditoPresumidoEvento: return QStringLiteral("Solicitação de Estorno de Crédito presumido apropriado via evento");
+    case TpEvento::CreditoCBSDevolucao: return QStringLiteral("Solicitação de Apropriação de Crédito de CBS relativo a bens recebidos em devolução de vendas anteriores a janeiro/2027");
+    case TpEvento::AceiteCredito: return QStringLiteral("Aceite de crédito na apuração por emissão de nota de débito");
+    case TpEvento::EstornoCreditoCombustivel: return QStringLiteral("Solicitação de Estorno de Apropriação de Crédito de Combustível");
+    case TpEvento::EstornoCreditoAtividadeSolicitacao: return QStringLiteral("Solicitação de Estorno de Crédito para bens e serviços que dependem de atividade do adquirente (apropriado por solicitação)");
+    case TpEvento::EstornoCreditoAtividadeAutomatico: return QStringLiteral("Solicitação de Estorno de Crédito para bens e serviços que dependem de atividade do adquirente (apropriado automaticamente)");
+    case TpEvento::DeclaracaoIBSAreaIncentivada: return QStringLiteral("Declaração de IBS incidente sobre entrada de bem em área incentivada");
+    case TpEvento::ParticipacaoConsorcio: return QStringLiteral("Percentuais de participação na aquisição de consórcio");
+    case TpEvento::EstornoCreditoGenerico: return QStringLiteral("Solicitação de Estorno de Crédito (Genérico)");
     default: return {};
     }
+}
+
+QString ConvNF::descricaoEventoRTC(const InfEvento &inf)
+{
+    // A NT 2026.011 muda "em Operação de Sucessão" para "em Operações de Sucessão" nos eventos 212110 e
+    // 212120. O XSD aceita só o texto vigente: muda no teste em 08/03/2027 e na produção em 05/04/2027.
+    const TpEvento tipo = inf.get_tpEvento();
+    const QDate inicio = inf.get_tpAmb() == TpAmb::Producao ? QDate(2027, 4, 5) : QDate(2027, 3, 8);
+    if (inf.get_dhEvento().isValid() && inf.get_dhEvento().date() >= inicio)
+    {
+        if (tipo == TpEvento::ManifestacaoTransferenciaIBS)
+            return QStringLiteral("Manifestação sobre Pedido de Transferência de Crédito de IBS em Operações de Sucessão");
+        if (tipo == TpEvento::ManifestacaoTransferenciaCBS)
+            return QStringLiteral("Manifestação sobre Pedido de Transferência de Crédito de CBS em Operações de Sucessão");
+    }
+    return descricaoEventoRTC(tipo);
+}
+
+bool ConvNF::eventoRTCFisco(TpEvento tipo)
+{
+    return tipo == TpEvento::TributacaoSimplesNacional || tipo == TpEvento::ApresentacaoDesembaraco ||
+           tipo == TpEvento::ConclusaoDesembaraco;
+}
+
+bool ConvNF::eventoRTCAceitaNFCe(const InfEvento &inf)
+{
+    const TpEvento tipo = inf.get_tpEvento();
+    return usaAutorizadorDaNota(inf) || tipo == TpEvento::CreditoAtividadeAdquirente ||
+           tipo == TpEvento::EstornoCreditoAtividadeSolicitacao ||
+           tipo == TpEvento::EstornoCreditoAtividadeAutomatico ||
+           (tipo == TpEvento::CancelamentoEvento &&
+            inf.detEvento->rtc->get_tpEventoAut() == TpEvento::EstornoCreditoAtividadeAutomatico);
+}
+
+bool ConvNF::eventoRTCAmbienteNacional(const InfEvento &inf)
+{
+    return inf.get_tpEvento() == TpEvento::CreditoCBSDevolucao ||
+           (inf.get_tpEvento() == TpEvento::CancelamentoEvento &&
+            inf.detEvento->rtc->get_tpEventoAut() == TpEvento::CreditoCBSDevolucao);
 }
 
 bool ConvNF::usaAutorizadorDaNota(const InfEvento &inf)

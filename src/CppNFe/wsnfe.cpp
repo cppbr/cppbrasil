@@ -1608,6 +1608,7 @@ WSNFeBase::StatusRetorno WSConsultaProtocolo::tratarRetorno()
                                             // A leitura consome o grupo completo e preserva atributo e frações.
                                             this->retorno->procEventoNFe->obj->evento->infEvento->detEvento->lerProrrogacao(_xml);
                                             this->retorno->procEventoNFe->obj->evento->infEvento->detEvento->rtc->lerTributacaoSN(_xml);
+                                            this->retorno->procEventoNFe->obj->evento->infEvento->detEvento->rtc->lerDesembaraco(_xml);
 
                                             if(_xml.name() == QStringLiteral("autXML"))
                                             {
