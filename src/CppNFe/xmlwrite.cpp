@@ -1703,12 +1703,20 @@ void XmlWrite::get_ICMS(const int &i)
             //CSON 900
             if (_icms->get_CSOSN() == CsosnICMS::ICMSSN900)
             {
-                this->m_xmlw->writeTextElement("modBC", ConvNF::modBCToStr(_icms->get_modBC()));
-                this->m_xmlw->writeTextElement("vBC", CppUtility::doubleToStrDecimal(_icms->get_vBC(), 2));
-                if (_icms->get_pRedBC() > 0)
-                    this->m_xmlw->writeTextElement("pRedBC", CppUtility::doubleToStrDecimal(_icms->get_pRedBC(), 4));
-                this->m_xmlw->writeTextElement("pICMS", CppUtility::doubleToStrDecimal(_icms->get_pICMS(), 4));
-                this->m_xmlw->writeTextElement("vICMS", CppUtility::doubleToStrDecimal(_icms->get_vICMS(), 2));
+                //ICMS próprio: grupo opcional no XSD, gerado somente se informado
+                if (_icms->get_modBC() != ModBC::None ||
+                    _icms->get_vBC() > 0    ||
+                    _icms->get_pRedBC() > 0 ||
+                    _icms->get_pICMS() > 0  ||
+                    _icms->get_vICMS() > 0)
+                {
+                    this->m_xmlw->writeTextElement("modBC", ConvNF::modBCToStr(_icms->get_modBC()));
+                    this->m_xmlw->writeTextElement("vBC", CppUtility::doubleToStrDecimal(_icms->get_vBC(), 2));
+                    if (_icms->get_pRedBC() > 0)
+                        this->m_xmlw->writeTextElement("pRedBC", CppUtility::doubleToStrDecimal(_icms->get_pRedBC(), 4));
+                    this->m_xmlw->writeTextElement("pICMS", CppUtility::doubleToStrDecimal(_icms->get_pICMS(), 4));
+                    this->m_xmlw->writeTextElement("vICMS", CppUtility::doubleToStrDecimal(_icms->get_vICMS(), 2));
+                }
 
                 if (_icms->get_modBCST() != ModBCST::None ||
                     _icms->get_vBCST() > 0 ||
