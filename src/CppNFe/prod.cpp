@@ -40,6 +40,7 @@ void Prod::clear()
     this->m_nItem = 0;
     this->m_cProd.clear();
     this->m_cEAN.clear();
+    this->m_cBarra.clear();
     this->m_xProd.clear();
     this->m_NCM.clear();
     this->m_NVE.clear();
@@ -55,6 +56,7 @@ void Prod::clear()
     this->m_vProdLiqInformado = false;
     this->m_vProdLiq = 0.0;
     this->m_cEANTrib.clear();
+    this->m_cBarraTrib.clear();
     this->m_uTrib.clear();
     this->m_qTrib = 0.0;
     this->m_vUnTrib = 0.0;
@@ -75,7 +77,6 @@ void Prod::clear()
     this->m_nFCI.clear();
     this->m_nRECOPI.clear();
 
-    this->DI->clear();
     this->DI->clear();
     this->detExport->clear();
     this->rastro->clear();
