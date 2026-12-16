@@ -125,7 +125,8 @@ void Icms::clear()
     this->m_qBCMonoRetInformado = false;
     this->m_adRemICMSRet = 0.0;
     this->m_vICMSMonoRet = 0.0;
-
+    this->m_vICMSPrevistoInformado = false;
+    this->m_vICMSPrevisto = 0.0;
 }
 
 Orig Icms::get_orig() const
@@ -840,6 +841,22 @@ IndDeduzDeson Icms::get_indDeduzDeson() const
 void Icms::set_indDeduzDeson(const IndDeduzDeson &indDeduzDeson)
 {
     this->m_indDeduzDeson = indDeduzDeson;
+}
+
+bool Icms::has_vICMSPrevisto() const
+{
+    return this->m_vICMSPrevistoInformado;
+}
+
+double Icms::get_vICMSPrevisto() const
+{
+    return this->m_vICMSPrevisto;
+}
+
+void Icms::set_vICMSPrevisto(const double &vICMSPrevisto)
+{
+    this->m_vICMSPrevistoInformado = true;
+    this->m_vICMSPrevisto = vICMSPrevisto;
 }
 
 bool Icms::has_qBCMono() const

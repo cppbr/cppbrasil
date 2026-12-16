@@ -2160,6 +2160,18 @@ void XmlRead::set_prod(QXmlStreamReader &xml) const
             if (!_valor.isEmpty())
                nota->infNFe->det->obj->prod->set_vProd(_valor.toDouble());
         }
+        if (xml.isStartElement() && xml.name() == QStringLiteral("vUnComLiq")) //I11b
+        {
+            _valor = xml.readElementText();
+            if (!_valor.isEmpty())
+               nota->infNFe->det->obj->prod->set_vUnComLiq(_valor.toDouble());
+        }
+        if (xml.isStartElement() && xml.name() == QStringLiteral("vProdLiq")) //I11c
+        {
+            _valor = xml.readElementText();
+            if (!_valor.isEmpty())
+               nota->infNFe->det->obj->prod->set_vProdLiq(_valor.toDouble());
+        }
         if (xml.name() == QStringLiteral("cEANTrib")) //I12
         {
             _valor = xml.readElementText();
@@ -3404,6 +3416,12 @@ void XmlRead::set_ICMS(QXmlStreamReader &xml) const
             if (!_valor.isEmpty())
                 nota->infNFe->det->obj->imposto->ICMS->set_motRedAdRem(ConvNF::strToMotRedAdRem(_valor));
         }
+        if (xml.isStartElement() && xml.name() == QStringLiteral("vICMSPrevisto")) //NB02
+        {
+            _valor = xml.readElementText();
+            if (!_valor.isEmpty())
+               nota->infNFe->det->obj->imposto->ICMS->set_vICMSPrevisto(_valor.toDouble());
+        }
 
         xml.readNext();
     }
@@ -3959,8 +3977,16 @@ void XmlRead::set_obsItem(QXmlStreamReader &xml) const
 void XmlRead::set_total(QXmlStreamReader &xml) const
 {
     //W01 - total
+    QString _valor;
     while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("total")))
     {
+        if (xml.isStartElement() && xml.name() == QStringLiteral("vProdLiqTot")) //W01a
+        {
+            _valor = xml.readElementText();
+            if (!_valor.isEmpty())
+               nota->infNFe->total->set_vProdLiqTot(_valor.toDouble());
+        }
+
         if (xml.name() == QStringLiteral("ICMSTot")) //W02
           set_ICMSTot(xml);
 

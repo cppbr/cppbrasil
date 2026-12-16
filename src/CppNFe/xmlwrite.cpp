@@ -800,6 +800,11 @@ void XmlWrite::get_prod(const int &i)
     this->m_xmlw->writeTextElement("qCom", CppUtility::doubleToStrDecimal(_prod->get_qCom(), 4));
     this->m_xmlw->writeTextElement("vUnCom", CppUtility::doubleToStrDecimal(_prod->get_vUnCom(), 10));
     this->m_xmlw->writeTextElement("vProd", CppUtility::doubleToStrDecimal(_prod->get_vProd(), 2));
+    if (_prod->has_vUnComLiq() && _prod->has_vProdLiq()) //I11a
+    {
+        this->m_xmlw->writeTextElement("vUnComLiq", CppUtility::doubleToStrDecimal(_prod->get_vUnComLiq(), 10));
+        this->m_xmlw->writeTextElement("vProdLiq", CppUtility::doubleToStrDecimal(_prod->get_vProdLiq(), 2));
+    }
     this->m_xmlw->writeTextElement("cEANTrib", _prod->get_cEANTrib());
     if (!_prod->get_cBarraTrib().isEmpty())
         this->m_xmlw->writeTextElement("cBarraTrib", _prod->get_cBarraTrib());
@@ -1739,6 +1744,14 @@ void XmlWrite::get_ICMS(const int &i)
 
         this->m_xmlw->writeEndElement();//fechamento grupo ICMS
     }
+    else if (_icms->has_vICMSPrevisto())
+    {
+        this->m_xmlw->writeStartElement("ICMS");//abertura grupo ICMS
+        this->m_xmlw->writeStartElement("ICMSPrevistoPagtoAntecip"); //NB01
+        this->m_xmlw->writeTextElement("vICMSPrevisto", CppUtility::doubleToStrDecimal(_icms->get_vICMSPrevisto(), 2));
+        this->m_xmlw->writeEndElement();//fechamento grupo ICMSPrevistoPagtoAntecip
+        this->m_xmlw->writeEndElement();//fechamento grupo ICMS
+    }
 }
 
 void XmlWrite::get_ICMSUFDest(const int &i)
@@ -2086,7 +2099,8 @@ void XmlWrite::get_ISSQN(const int &i)
     //item sem ICMS e sem ISSQN é válido para contribuinte exclusivo do IBS/CBS (NT 2026.007, RV B25-90)
     if (!_issqn->isEmpty() &&
         this->m_infNFe->det->value(i)->imposto->ICMS->get_CST() == CstICMS::None &&
-        this->m_infNFe->det->value(i)->imposto->ICMS->get_CSOSN() == CsosnICMS::None)
+        this->m_infNFe->det->value(i)->imposto->ICMS->get_CSOSN() == CsosnICMS::None &&
+        !this->m_infNFe->det->value(i)->imposto->ICMS->has_vICMSPrevisto())
     {
         this->m_xmlw->writeStartElement("ISSQN");//abertura grupo ISSQN
         this->m_xmlw->writeTextElement("vBC", CppUtility::doubleToStrDecimal(_issqn->get_vBC(), 2));
@@ -2167,6 +2181,8 @@ void XmlWrite::get_total()
     RetTrib *_retTrib = this->m_infNFe->total->retTrib.get();
     //total - W01
     this->m_xmlw->writeStartElement("total");//abertura grupo total
+    if (this->m_infNFe->total->has_vProdLiqTot()) //W01a
+        this->m_xmlw->writeTextElement("vProdLiqTot", CppUtility::doubleToStrDecimal(this->m_infNFe->total->get_vProdLiqTot(), 2));
 
     //ICMSTot - W02
     this->m_xmlw->writeStartElement("ICMSTot");//abertura grupo ICMSTot
@@ -2728,6 +2744,19 @@ bool XmlWrite::validarRTC() const
     {
         const Imposto *_imposto = this->m_infNFe->det->value(i)->imposto.get();
         const int nItem = this->m_infNFe->det->value(i)->prod->get_nItem();
+        const Prod *_prod = this->m_infNFe->det->value(i)->prod.get();
+        if (_prod->has_vUnComLiq() != _prod->has_vProdLiq())
+        {
+            qWarning() << "Item" << nItem << ": informe vUnComLiq e vProdLiq juntos.";
+            return false;
+        }
+        const Icms *_icms = _imposto->ICMS.get();
+        if (_icms->has_vICMSPrevisto() &&
+            (_icms->get_CST() != CstICMS::None || _icms->get_CSOSN() != CsosnICMS::None))
+        {
+            qWarning() << "Item" << nItem << ": informe vICMSPrevisto ou CST/CSOSN do grupo ICMS, não ambos.";
+            return false;
+        }
         const Is *_is = _imposto->IS.get();
         if (_is->get_CSTIS().isEmpty() && !_is->isEmpty())
         {

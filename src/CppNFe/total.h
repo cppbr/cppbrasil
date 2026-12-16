@@ -34,6 +34,10 @@ public:
     Total();
     ~Total();
     void clear();
+    // Soma de prod/vProdLiq dos itens (NT 2026.008). O zero informado é gerado.
+    bool has_vProdLiqTot() const;
+    double get_vProdLiqTot() const;
+    void set_vProdLiqTot(const double &vProdLiqTot);
     double get_vNFTot() const;
     void set_vNFTot(const double &vNFTot);
 
@@ -44,6 +48,8 @@ public:
     std::unique_ptr<IbsCbsTot> IBSCBSTot; //W34
 
 private:
+    bool m_vProdLiqTotInformado = false;
+    double m_vProdLiqTot = 0.0; //W01a
     double m_vNFTot = 0.0; //W60
 };
 

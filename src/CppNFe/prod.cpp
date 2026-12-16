@@ -50,6 +50,10 @@ void Prod::clear()
     this->m_qCom = 0.0;
     this->m_vUnCom = 0.0;
     this->m_vProd = 0.0;
+    this->m_vUnComLiqInformado = false;
+    this->m_vUnComLiq = 0.0;
+    this->m_vProdLiqInformado = false;
+    this->m_vProdLiq = 0.0;
     this->m_cEANTrib.clear();
     this->m_uTrib.clear();
     this->m_qTrib = 0.0;
@@ -211,6 +215,38 @@ double Prod::get_vProd() const
 void Prod::set_vProd(const double &vProd)
 {
     this->m_vProd = vProd;
+}
+
+bool Prod::has_vUnComLiq() const
+{
+    return this->m_vUnComLiqInformado;
+}
+
+double Prod::get_vUnComLiq() const
+{
+    return this->m_vUnComLiq;
+}
+
+void Prod::set_vUnComLiq(const double &vUnComLiq)
+{
+    this->m_vUnComLiqInformado = true;
+    this->m_vUnComLiq = vUnComLiq;
+}
+
+bool Prod::has_vProdLiq() const
+{
+    return this->m_vProdLiqInformado;
+}
+
+double Prod::get_vProdLiq() const
+{
+    return this->m_vProdLiq;
+}
+
+void Prod::set_vProdLiq(const double &vProdLiq)
+{
+    this->m_vProdLiqInformado = true;
+    this->m_vProdLiq = vProdLiq;
 }
 
 QString Prod::get_cEANTrib() const

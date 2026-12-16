@@ -178,8 +178,14 @@ public:
     void set_vICMSMonoRet(const double &vICMSMonoRet);
     IndDeduzDeson get_indDeduzDeson() const;
     void set_indDeduzDeson(const IndDeduzDeson &indDeduzDeson);
+    // Grupo ICMSPrevistoPagtoAntecip (NT 2026.008), sem CST nem CSOSN. O zero informado é gerado.
+    bool has_vICMSPrevisto() const;
+    double get_vICMSPrevisto() const;
+    void set_vICMSPrevisto(const double &vICMSPrevisto);
 
 private:
+    bool m_vICMSPrevistoInformado = false;
+    double m_vICMSPrevisto = 0.0; //NB02
     IndDeduzDeson m_indDeduzDeson;
     Orig m_orig;
     CstICMS m_CST;

@@ -37,6 +37,24 @@ void Total::clear()
     this->ISTot->clear();
     this->IBSCBSTot->clear();
     this->m_vNFTot = 0.0;
+    this->m_vProdLiqTotInformado = false;
+    this->m_vProdLiqTot = 0.0;
+}
+
+bool Total::has_vProdLiqTot() const
+{
+    return this->m_vProdLiqTotInformado;
+}
+
+double Total::get_vProdLiqTot() const
+{
+    return this->m_vProdLiqTot;
+}
+
+void Total::set_vProdLiqTot(const double &vProdLiqTot)
+{
+    this->m_vProdLiqTotInformado = true;
+    this->m_vProdLiqTot = vProdLiqTot;
 }
 
 double Total::get_vNFTot() const

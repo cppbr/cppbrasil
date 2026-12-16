@@ -70,6 +70,13 @@ public:
     void set_vUnCom(const double &vUnCom);
     double get_vProd() const;
     void set_vProd(const double &vProd);
+    // Valores sem tributos (NT 2026.008): informar os dois. O zero informado é gerado.
+    bool has_vUnComLiq() const;
+    double get_vUnComLiq() const;
+    void set_vUnComLiq(const double &vUnComLiq);
+    bool has_vProdLiq() const;
+    double get_vProdLiq() const;
+    void set_vProdLiq(const double &vProdLiq);
     QString get_cEANTrib() const;
     void set_cEANTrib(const QString &cEANTrib);
     QString get_cBarraTrib() const;
@@ -138,6 +145,10 @@ private:
     double m_qCom;
     double m_vUnCom;
     double m_vProd;
+    bool m_vUnComLiqInformado = false;
+    double m_vUnComLiq = 0.0; //I11b
+    bool m_vProdLiqInformado = false;
+    double m_vProdLiq = 0.0; //I11c
     QString m_cEANTrib;
     QString m_cBarraTrib;
     QString m_uTrib;
