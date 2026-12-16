@@ -1598,9 +1598,12 @@ void XmlWrite::get_ICMS(const int &i)
                 cab = "ICMSSN102";
 
             this->m_xmlw->writeStartElement(cab); //abertura grupo ICMSSN101, ICMSSN102, etc->->->
-            //NT 2024.001: apenas ICMSSN102 e ICMSSN900 permitem omitir a origem para MEI.
-            const bool origemOpcional = this->m_infNFe->emite->get_CRT() == Crt::SimplesMEI &&
-                (cab == "ICMSSN102" || cab == "ICMSSN900");
+            //O XSD só permite omitir a origem em ICMSSN102 e ICMSSN900. A RV N11-10 a dispensa
+            //para MEI (NT 2024.001) e nas notas de crédito e de débito (NT 2025.002 v1.61).
+            const FinNFe finNFe = this->m_infNFe->ide->get_finNFe();
+            const bool origemOpcional = (cab == "ICMSSN102" || cab == "ICMSSN900") &&
+                (this->m_infNFe->emite->get_CRT() == Crt::SimplesMEI ||
+                 finNFe == FinNFe::NotaCredito || finNFe == FinNFe::NotaDebito);
             if (!origemOpcional || _icms->get_orig() != Orig::None)
                 this->m_xmlw->writeTextElement("orig", orig);
             this->m_xmlw->writeTextElement("CSOSN", csosn);
