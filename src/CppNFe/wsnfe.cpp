@@ -19,6 +19,7 @@ limitations under the License.
 
 
 #include "wsnfe.h"
+#include <QRegularExpression>
 
 WSNFeBase::WSNFeBase(ConfigNFe* confgNFe, CppCrypto* crypto):
     WebServices(crypto, confgNFe->webservices->get_proxy(),
@@ -811,13 +812,23 @@ WSNFeBase::StatusRetorno WSEvento::tratarRetorno()
         _schemaName = "retEnvEventoCancNFe_v" + get_verLayout() + ".xsd";
     else if (m_tpEvento == TpEvento::CancelamentoSubstituicao)
         _schemaName = "retEnvEventoCancSubst_v" + get_verLayout() + ".xsd";
-    StatusRetorno _ret = (validarXML(_schemaName, "retEnvEvento", this->m_msgRetorno) ? StatusRetorno::Processado : StatusRetorno::Erro );
+    QByteArray _xmlValidar = this->m_msgRetorno;
+    if (m_tpEvento == TpEvento::EPEC)
+    {
+        // Na rejeição 142, o retorno traz até 50 chNFePend, que o retEnvEvento não prevê. O
+        // retEnvEPEC_v1.00.xsd oficial não compila (TCOrgaoIBGE duplicado); por isso as chaves
+        // saem só da cópia validada. Chave fora do formato permanece e é recusada pelo schema.
+        static const QRegularExpression _chavePendente(
+            "<chNFePend>[0-9]{6}[0-9A-Z]{12}[0-9]{26}</chNFePend>\\s*");
+        _xmlValidar = QString::fromUtf8(m_msgRetorno).remove(_chavePendente).toUtf8();
+    }
+    StatusRetorno _ret = (validarXML(_schemaName, "retEnvEvento", _xmlValidar) ? StatusRetorno::Processado : StatusRetorno::Erro );
 
     if (_ret == StatusRetorno::Processado)
     {
         const bool preservarRetorno = !ConvNF::descricaoManifestacao(m_tpEvento).isEmpty() ||
                                       !ConvNF::descricaoEventoRTC(m_tpEvento).isEmpty() ||
-                                      ConvNF::orgaoEventoEntrega(m_tpEvento);
+                                      ConvNF::orgaoEventoEntrega(m_tpEvento) || m_tpEvento == TpEvento::EPEC;
         const QString xmlRetorno = QString::fromUtf8(m_msgRetorno);
         QXmlStreamReader _xml(xmlRetorno);
         QXmlStreamNamespaceDeclarations namespacesLote;
@@ -1049,7 +1060,7 @@ WSNFeBase::StatusRetorno WSEvento::tratarRetorno()
                             {
                                 _valor = _xml.readElementText();
                                 if (!_valor.isEmpty())
-                                    this->retorno->retEvento->obj->infEvento->set_chNFePend(_valor);
+                                    this->retorno->retEvento->obj->infEvento->add_chNFePend(_valor);
 
                                 _xmlRetEvento.writeTextElement("chNFePend", _valor);
                             }
@@ -1574,7 +1585,8 @@ WSNFeBase::StatusRetorno WSConsultaProtocolo::tratarRetorno()
                                                     {
                                                         _valor = _xml.readElementText();
                                                         if (!_valor.isEmpty())
-                                                            this->retorno->procEventoNFe->obj->evento->infEvento->detEvento->dest->set_UF(_valor.toInt());
+                                                            this->retorno->procEventoNFe->obj->evento->infEvento->detEvento->dest->set_UF(_valor == QStringLiteral("EX") ? 99 :
+                                                                                     ConvNF::ufToInt(ConvNF::strToUF(_valor)));
                                                     }
                                                     if(_xml.name() == QStringLiteral("CNPJ"))
                                                     {
@@ -1599,6 +1611,24 @@ WSNFeBase::StatusRetorno WSConsultaProtocolo::tratarRetorno()
                                                         _valor = _xml.readElementText();
                                                         if (!_valor.isEmpty())
                                                             this->retorno->procEventoNFe->obj->evento->infEvento->detEvento->dest->set_IE(_valor);
+                                                    }
+                                                    if(_xml.name() == QStringLiteral("vNF"))
+                                                    {
+                                                        _valor = _xml.readElementText();
+                                                        if (!_valor.isEmpty())
+                                                            this->retorno->procEventoNFe->obj->evento->infEvento->detEvento->set_vNF(_valor.toDouble());
+                                                    }
+                                                    if(_xml.name() == QStringLiteral("vICMS"))
+                                                    {
+                                                        _valor = _xml.readElementText();
+                                                        if (!_valor.isEmpty())
+                                                            this->retorno->procEventoNFe->obj->evento->infEvento->detEvento->set_vICMS(_valor.toDouble());
+                                                    }
+                                                    if(_xml.name() == QStringLiteral("vST"))
+                                                    {
+                                                        _valor = _xml.readElementText();
+                                                        if (!_valor.isEmpty())
+                                                            this->retorno->procEventoNFe->obj->evento->infEvento->detEvento->set_vST(_valor.toDouble());
                                                     }
                                                     _xml.readNext();
                                                     //while dest
@@ -1763,19 +1793,13 @@ WSNFeBase::StatusRetorno WSConsultaProtocolo::tratarRetorno()
                                     {
                                         _valor = _xml.readElementText();
                                         if (!_valor.isEmpty())
-                                            this->retorno->procEventoNFe->obj->retEvento->infEvento->set_chNFePend(_valor);
+                                            this->retorno->procEventoNFe->obj->retEvento->infEvento->add_chNFePend(_valor);
                                     }
                                     if(_xml.name() == QStringLiteral("dhRecbto"))
                                     {
                                         _valor = _xml.readElementText();
                                         if (!_valor.isEmpty())
                                             this->retorno->procEventoNFe->obj->retEvento->infEvento->set_dhRecbto(QDateTime::fromString(_valor, Qt::ISODate));
-                                    }
-                                    if(_xml.name() == QStringLiteral("chNFePend"))
-                                    {
-                                        _valor = _xml.readElementText();
-                                        if (!_valor.isEmpty())
-                                            this->retorno->procEventoNFe->obj->retEvento->infEvento->set_chNFePend(_valor);
                                     }
                                     if(_xml.name() == QStringLiteral("cUF"))
                                     {

@@ -698,7 +698,9 @@ void EnvEvento::tratarRetorno()
                     const bool manifestacao = !ConvNF::descricaoManifestacao(tipo).isEmpty();
                     const bool rtc = !ConvNF::descricaoEventoRTC(tipo).isEmpty();
                     const bool entrega = ConvNF::orgaoEventoEntrega(tipo) != 0;
-                    if ((manifestacao || rtc || entrega) && (_cStat == 135 || _cStat == 136))
+                    // O EPEC aceito retorna 136: a NF-e ainda não existe (MOC 7.0, 5.12.4).
+                    const bool epec = tipo == TpEvento::EPEC;
+                    if ((manifestacao || rtc || entrega || epec) && (_cStat == 135 || _cStat == 136))
                     {
                         auto *ret = retorno->retEvento->value(i);
                         const auto *enviado = evento->value(j);

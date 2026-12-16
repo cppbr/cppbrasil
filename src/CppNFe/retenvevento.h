@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QDateTime>
 #include <CppBase/cppbrasil_global.h>
 #include <CppBase/cpputility.h>
@@ -48,8 +49,9 @@ public:
     void set_dhRegEvento(const QDateTime &dhRegEvento);
     QString get_nProt() const;
     void set_nProt(const QString &nProt);
-    QString get_chNFePend() const;
-    void set_chNFePend(const QString &chNFePend);
+    QStringList get_chNFePend() const;
+    void set_chNFePend(const QStringList &chNFePend);
+    void add_chNFePend(const QString &chNFePend);
     QDateTime get_dhRecbto() const;
     void set_dhRecbto(const QDateTime &dhRecbto);
     int get_cUF() const;
@@ -71,7 +73,7 @@ private:
     QString m_emailDest;
     QDateTime m_dhRegEvento;
     QString m_nProt;
-    QString m_chNFePend;
+    QStringList m_chNFePend;
     QDateTime m_dhRecbto;
     int m_cUF;
 };

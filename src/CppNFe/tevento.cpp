@@ -1249,9 +1249,10 @@ void TEvento::assinarXML(const ConfigNFe *config)
     std::unique_ptr<CppXML> _libxml(new CppLibXml2(config->certificado->get_cryptoLib(), _schema));
 
     const TpEvento tipo = infEvento->get_tpEvento();
-    if ((!ConvNF::descricaoManifestacao(tipo).isEmpty() || ConvNF::orgaoEventoEntrega(tipo)) &&
+    const bool epec = tipo == TpEvento::EPEC;
+    if ((epec || !ConvNF::descricaoManifestacao(tipo).isEmpty() || ConvNF::orgaoEventoEntrega(tipo)) &&
         !_libxml->parseXML(extrairDetalheEvento(m_xml_original),
-                         ("e" + ConvNF::tpEventoToStr(tipo) + "_v1.00.xsd").toUtf8()))
+                         ("e" + ConvNF::tpEventoToStr(tipo) + (epec ? "NFe" : "") + "_v1.00.xsd").toUtf8()))
     {
         m_error = _libxml->get_error();
         return;
@@ -1418,11 +1419,11 @@ void TEvento::gerarXML()
         const QString ieDest = dest->get_IE().trimmed();
         if (ufDest != "EX" && !ieDest.isEmpty() && ieDest.compare("ISENTO", Qt::CaseInsensitive) != 0)
             _xmlw.writeTextElement("IE", ieDest);
-        _xmlw.writeEndElement();
-
+        // O e110140NFe_v1.00.xsd exige os totais em dest; a tabela 5-43 do MOC os mostra fora.
         _xmlw.writeTextElement("vNF", CppUtility::doubleToStrDecimal(det->get_vNF(), 2));
         _xmlw.writeTextElement("vICMS", CppUtility::doubleToStrDecimal(det->get_vICMS(), 2));
         _xmlw.writeTextElement("vST", CppUtility::doubleToStrDecimal(det->get_vST(), 2));
+        _xmlw.writeEndElement();
     }
     else if (manifestacao)
     {

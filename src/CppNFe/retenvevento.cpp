@@ -196,14 +196,19 @@ void InfEventoRet::set_nProt(const QString &nProt)
     this->m_nProt = nProt;
 }
 
-QString InfEventoRet::get_chNFePend() const
+QStringList InfEventoRet::get_chNFePend() const
 {
     return this->m_chNFePend;
 }
 
-void InfEventoRet::set_chNFePend(const QString &chNFePend)
+void InfEventoRet::set_chNFePend(const QStringList &chNFePend)
 {
     this->m_chNFePend = chNFePend;
+}
+
+void InfEventoRet::add_chNFePend(const QString &chNFePend)
+{
+    this->m_chNFePend.append(chNFePend);
 }
 
 QDateTime InfEventoRet::get_dhRecbto() const

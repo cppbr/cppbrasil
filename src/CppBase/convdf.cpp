@@ -51,7 +51,7 @@ UF ConvDF::strToUF(const QString &value)
                               28, 29, 31, 32, 33, 35, 41, 42, 43, 50, 51, 52, 53};
 
     int _i = _ir.indexOf(value);
-    return static_cast<UF>(_sr[_i]);
+    return _i < 0 ? UF::None : static_cast<UF>(_sr[_i]);
 }
 
 int ConvDF::ufToInt(const UF &value)
