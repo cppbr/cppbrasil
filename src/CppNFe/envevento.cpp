@@ -748,8 +748,7 @@ void EnvEvento::tratarRetorno()
                                 if (this->config->arquivos->get_salvar())
                                 {
                                     //O nome do arquivo deve ser o Id enviado, já que o Id retornado é o mesmo protocolo.
-                                    QString _nomeArqEvento =  evento->value(j)->infEvento->get_Id().mid(3, evento->value(j)->infEvento->get_Id().length() - 3) +
-                                                             "-procEventoNFe";
+                                    QString _nomeArqEvento = evento->value(j)->infEvento->get_Id().mid(2) + "-procEventoNFe";
                                     this->retorno->retEvento->value(i)->salvarXML(this->config->arquivos->get_caminhoEvento(), _nomeArqEvento);
                                 }
                             }
