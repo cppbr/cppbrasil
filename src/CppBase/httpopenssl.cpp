@@ -304,12 +304,12 @@ QByteArray HttpOpenSSL::getHostName(const QByteArray &host, const THost &tipo)
     if (tipo == THost::host)
     {
         _host = CppUtility::extractStr(QString(host), "//", ".br");
-        return (_host.mid(2, _host.length() - 2).toLocal8Bit());
+        return (_host.mid(2, _host.length() - 2).toUtf8());
     }
     else
     {
         _host = CppUtility::extractStr(QString(host), ".br", "");
-        return (_host.mid(3, _host.length() - 3).toLocal8Bit());
+        return (_host.mid(3, _host.length() - 3).toUtf8());
     }
 
 }

@@ -40,7 +40,7 @@ bool ConfCertificado::carregarCertificado()
 
     //at the moment only openssl
     if (this->m_cryptotype == CryptoType::OpenSSL)
-      this->m_crypto = new CppOpenSSL(this->m_caminho.toLocal8Bit(), this->m_pass.toLocal8Bit());
+      this->m_crypto = new CppOpenSSL(this->m_caminho.toUtf8(), this->m_pass.toUtf8());
 
     int _ret = this->m_crypto->load();
     //add CA after load crypto

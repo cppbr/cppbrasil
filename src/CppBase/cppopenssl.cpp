@@ -58,7 +58,7 @@ bool CppOpenSSL::insertCAcert(const QString &certPath)
     if (m_pkey == NULL)
         return false;
 
-    return insertCA(certPath.toLocal8Bit());
+    return insertCA(certPath.toUtf8());
 
 }
 
@@ -419,7 +419,7 @@ bool CppOpenSSL::hash(const HashType &hashtype, const QByteArray &input, EVP_PKE
     QByteArray _res;
 
     try{
-        QByteArray _sha(hashTypeToStr(hashtype).toLocal8Bit());
+        QByteArray _sha(hashTypeToStr(hashtype).toUtf8());
 
         _ctx = EVP_MD_CTX_new();
         if (_ctx == NULL)

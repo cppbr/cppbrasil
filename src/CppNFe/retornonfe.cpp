@@ -240,7 +240,7 @@ void ProtNFe::salvarXML(const QString &caminho, const QString &nomeArquivo)
         nome = get_chNFe() + "-nfe";
     else
         nome = nomeArquivo;
-    CppUtility::saveFile(caminho, nome, TipoArquivo::XML, m_xml.toLocal8Bit());
+    CppUtility::saveFile(caminho, nome, TipoArquivo::XML, m_xml.toUtf8());
 }
 
 

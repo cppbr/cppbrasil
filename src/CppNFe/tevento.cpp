@@ -1241,10 +1241,10 @@ void TEvento::assinarXML(const ConfigNFe *config)
     XMLReturnType _returntype = XMLReturnType::XMLSign; //retornar xml assinado
 
     _xmldoc.append(this->m_xml_original.toUtf8());
-    _schema.append(config->arquivos->get_caminhoSchema().toLocal8Bit());
+    _schema.append(config->arquivos->get_caminhoSchema().toUtf8());
     _nodedoc.append("infEvento");
     _nodesign.append("SignedInfo");
-    _uri.append(infEvento->get_Id().toLocal8Bit());
+    _uri.append(infEvento->get_Id().toUtf8());
 
     std::unique_ptr<CppXML> _libxml(new CppLibXml2(config->certificado->get_cryptoLib(), _schema));
 

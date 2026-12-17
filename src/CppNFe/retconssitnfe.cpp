@@ -177,6 +177,6 @@ void RetConsSitNFe::salvarXML(const QString &caminho, const QString &nomeArquivo
         nome = this->get_chNFe() + "-consSitNFe"; //se não informar o nome, será salvo com o chNFe
     else
         nome = nomeArquivo;
-    CppUtility::saveFile(caminho, nome, TipoArquivo::XML, this->m_xml.toLocal8Bit());
+    CppUtility::saveFile(caminho, nome, TipoArquivo::XML, this->m_xml.toUtf8());
 }
 

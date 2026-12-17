@@ -865,7 +865,7 @@ bool NFeDistribuicaoDFe::gerarXML(QByteArray &xml)
 
     if (pedido.get_versao() != QStringLiteral("1.00") && pedido.get_versao() != ConvNF::versaoLayout(servico))
         return falhar(QStringLiteral("Versão de distribuição de DF-e inválida."));
-    CppLibXml2 validador(nullptr, config->arquivos->get_caminhoSchema().toLocal8Bit());
+    CppLibXml2 validador(nullptr, config->arquivos->get_caminhoSchema().toUtf8());
     if (!validador.parseXML(mensagem, "distDFeInt_v" + pedido.get_versao().toLatin1() + ".xsd"))
         return falhar(validador.get_error());
     xml = mensagem;

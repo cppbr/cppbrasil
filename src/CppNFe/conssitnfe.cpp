@@ -47,7 +47,7 @@ bool ConsSitNFe::consultar(const QString &chNFe, const bool &salvarXMLNota, cons
                  ConvNF::nfeCarregadaSemIEEmitente(this->notafiscal, _chave)))
                 _servidor = QStringLiteral("SVRS");
 
-            _ret = _ws->send(this->m_xml.toLocal8Bit(),
+            _ret = _ws->send(this->m_xml.toUtf8(),
                                   ConvNF::versaoLayout(WebServicesNF::NFeConsultaProtocolo),
                                   _servidor);
 
@@ -116,15 +116,15 @@ bool ConsSitNFe::gerarXML(const QString &chNFe)
 bool ConsSitNFe::validarEvento()
 {
     bool _ret = true;
-    QByteArray _schemaPath(config->arquivos->get_caminhoSchema().toLocal8Bit());
+    QByteArray _schemaPath(config->arquivos->get_caminhoSchema().toUtf8());
     QByteArray _schemaName;
     _schemaName.append("consSitNFe_v");
-    _schemaName.append(this->m_versao.toLocal8Bit());
+    _schemaName.append(this->m_versao.toUtf8());
     _schemaName.append(".xsd");
     std::unique_ptr<CppXML> _libxml(new CppLibXml2(config->certificado->get_cryptoLib(), _schemaPath));
 
     this->m_error.clear(); //limpando erro
-    if (!_libxml->parseXML(this->m_xml.toLocal8Bit(), _schemaName))
+    if (!_libxml->parseXML(this->m_xml.toUtf8(), _schemaName))
     {
        this->m_error = _libxml->get_error();
         _ret = false;
@@ -142,7 +142,7 @@ void ConsSitNFe::tratarRetorno(const bool &salvarXMLNota, const bool &vincularEv
     }
 
     //atualiza e salva o xml da nota
-    QByteArray _schema = this->config->arquivos->get_caminhoSchema().toLocal8Bit();
+    QByteArray _schema = this->config->arquivos->get_caminhoSchema().toUtf8();
     std::unique_ptr<CppXML> _libxml(new CppLibXml2(this->config->certificado->get_cryptoLib(), _schema));
     QByteArray _nfeProc, _protNFe, _xml;
     int _cStat = this->retorno->get_cStat();
@@ -160,7 +160,7 @@ void ConsSitNFe::tratarRetorno(const bool &salvarXMLNota, const bool &vincularEv
                 auto *nota = this->notafiscal->NFe->value(i);
                 const auto xmlAssinado = nota->get_XMLAssinado();
                 const auto xmlNota = xmlAssinado.isEmpty() ? nota->get_XMLOriginal() : xmlAssinado;
-                _xml.append(CppUtility::extractStr(xmlNota, "<NFe xmlns", "</NFe>").toLocal8Bit());
+                _xml.append(CppUtility::extractStr(xmlNota, "<NFe xmlns", "</NFe>").toUtf8());
                 _xml.append("</a>");
                 //montando xml
                 _nfeProc = XmlWrite::get_nfeProc(this->retorno->get_versao());
@@ -191,7 +191,7 @@ void ConsSitNFe::tratarRetorno(const bool &salvarXMLNota, const bool &vincularEv
                     if (_libxml->addChildXML(_xmlDFe, _xmlNota, QByteArray("DFe")))
                     {
                         _xmlEvento.append("<a>");
-                        _xmlEvento.append(this->retorno->get_xml().toLocal8Bit());
+                        _xmlEvento.append(this->retorno->get_xml().toUtf8());
                         _xmlEvento.append("</a>");
                         if (_libxml->addChildXML(_xmlDFe, _xmlEvento, QByteArray("DFe")))
                         {

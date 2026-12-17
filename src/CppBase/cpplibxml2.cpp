@@ -118,7 +118,7 @@ std::shared_ptr<CompiledSchema> loadSchema(const QString &dir, const QString &sc
 
     std::shared_ptr<CompiledSchema> _schema(new CompiledSchema);
     xmlResetLastError();
-    _schema->doc = xmlReadFile(schemaFile.toLocal8Bit().constData(), NULL, READ_OPTIONS);
+    _schema->doc = xmlReadFile(schemaFile.toUtf8().constData(), NULL, READ_OPTIONS);
     if (_schema->doc == NULL)
         error = lastParseError();
     else
@@ -235,7 +235,7 @@ bool CppLibXml2::parseXML(const QByteArray &xml_doc, const QByteArray &schema_na
     bool _ret = true;
 
 
-    if (!CppUtility::parsePath(QString::fromLocal8Bit(m_schemapath.data(),m_schemapath.length()), _path))
+    if (!CppUtility::parsePath(QString::fromUtf8(m_schemapath.data(),m_schemapath.length()), _path))
     {
        set_error(QStringLiteral("Diretório do schema inválido ou sem permissão para leitura"));
        return false;
@@ -253,7 +253,7 @@ bool CppLibXml2::parseXML(const QByteArray &xml_doc, const QByteArray &schema_na
 
     if (_ret)
     {
-        _schema = loadSchema(_path, _path + QString::fromLocal8Bit(schema_name), _schemaError);
+        _schema = loadSchema(_path, _path + QString::fromUtf8(schema_name), _schemaError);
         if (!_schema)
         {
             set_error(QStringLiteral("Erro: Schema inválido") +
@@ -366,7 +366,7 @@ bool CppLibXml2::signXML(const QByteArray &xml_doc, const HashType &hashtype,
     }
 
 
-    _x509.append(this->cppcrypto->get_certBase64().toLocal8Bit());
+    _x509.append(this->cppcrypto->get_certBase64().toUtf8());
 
     if ((xml_doc.isEmpty()) || (node_doc.isEmpty()) || (node_sign.isEmpty()))
     {
@@ -462,7 +462,7 @@ bool CppLibXml2::signXML(const QByteArray &xml_doc, const HashType &hashtype,
         {   //retorna apenas a assinatura
             _str_xmlsign.clear();
             _str_xmlsign.append(this->get_signNode(_sha, URI, _x509, _digestvalue, _signature));
-            output.append(_str_xmlsign.toLocal8Bit());
+            output.append(_str_xmlsign.toUtf8());
         }
     }
     _digestvalue.clear();

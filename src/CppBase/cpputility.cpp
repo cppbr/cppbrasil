@@ -141,10 +141,10 @@ QString CppUtility::extractStr(const QString &str, const QString &beginStr, cons
 
 QByteArray CppUtility::extractStr(const QByteArray &str, const QByteArray &beginStr, const QByteArray &endStr)
 {
-    QString _res = extractStr(QString::fromLocal8Bit(str, str.size()),
-                              QString::fromLocal8Bit(beginStr, beginStr.size()),
-                              QString::fromLocal8Bit(endStr, endStr.size()));
-    return _res.toLocal8Bit();
+    QString _res = extractStr(QString::fromUtf8(str, str.size()),
+                              QString::fromUtf8(beginStr, beginStr.size()),
+                              QString::fromUtf8(endStr, endStr.size()));
+    return _res.toUtf8();
 
 }
 

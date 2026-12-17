@@ -156,10 +156,10 @@ bool EnvEvento::assinarEvento(const QString &evento, const QString &uri, QString
     bool _ret = true;
 
     _xmldoc.append(evento.toUtf8());
-    _schema.append(config->arquivos->get_caminhoSchema().toLocal8Bit());
+    _schema.append(config->arquivos->get_caminhoSchema().toUtf8());
     _nodedoc.append("infEvento");
     _nodesign.append("SignedInfo");
-    _uri.append(uri.toLocal8Bit());
+    _uri.append(uri.toUtf8());
 
     std::unique_ptr<CppXML> _libxml(new CppLibXml2(config->certificado->get_cryptoLib(), _schema));
 
@@ -578,7 +578,7 @@ bool EnvEvento::get_servidorEvento(QString &servidor)
 bool EnvEvento::validarEvento()
 {
     bool _ret = true;
-    QByteArray _schemaPath(config->arquivos->get_caminhoSchema().toLocal8Bit());
+    QByteArray _schemaPath(config->arquivos->get_caminhoSchema().toUtf8());
     QByteArray _schemaName;
     if (!evento->isEmpty() && evento->value(0)->infEvento->get_tpEvento() == TpEvento::ECONF)
         _schemaName.append("envEventoEConf_v");
@@ -588,7 +588,7 @@ bool EnvEvento::validarEvento()
         _schemaName.append("envEventoAtorInteressado_v");
     else
         _schemaName.append("envEvento_v");
-    _schemaName.append(this->m_versao.toLocal8Bit());
+    _schemaName.append(this->m_versao.toUtf8());
     _schemaName.append(".xsd");
     std::unique_ptr<CppXML> _libxml(new CppLibXml2(config->certificado->get_cryptoLib(), _schemaPath));
 
@@ -674,7 +674,7 @@ void EnvEvento::tratarRetorno()
         }
     }
     //atualiza e salva o xml do evento
-    QByteArray _schema = this->config->arquivos->get_caminhoSchema().toLocal8Bit();
+    QByteArray _schema = this->config->arquivos->get_caminhoSchema().toUtf8();
     std::unique_ptr<CppXML> _libxml(new CppLibXml2(this->config->certificado->get_cryptoLib(), _schema));
 
     //unindo xml assinado com o retorno do web services
@@ -724,7 +724,7 @@ void EnvEvento::tratarRetorno()
                         tipo == TpEvento::AtorInteressadoNFeTransp))
                     {
                         QByteArray _procEventoNFe, _xmlOriginal, _retEvento;
-                        _procEventoNFe.append(QString("<procEventoNFe xmlns=\"http://www.portalfiscal.inf.br/nfe\" versao =\"" + get_versao() + "\">").toLocal8Bit());
+                        _procEventoNFe.append(QString("<procEventoNFe xmlns=\"http://www.portalfiscal.inf.br/nfe\" versao =\"" + get_versao() + "\">").toUtf8());
                         _procEventoNFe.append("</procEventoNFe>");
 
                         _xmlOriginal.append("<a>");

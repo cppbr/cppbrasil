@@ -50,7 +50,7 @@ bool NotaFiscal::assinar()
             CppUtility::saveFile(this->config->arquivos->get_caminhoNF(),
                                  QString(this->NFe->value(i)->get_chNFe() + "-nfe"),
                                  TipoArquivo::XML,
-                                 this->NFe->value(i)->get_XMLAssinado().toLocal8Bit());
+                                 this->NFe->value(i)->get_XMLAssinado().toUtf8());
        }
     }
 
@@ -113,7 +113,7 @@ bool NotaFiscal::enviar(const int &numLote)
         set_error(error, 1);
     } );
 
-    bool _ret = _ws->send(numLote, _notas.toLocal8Bit(),
+    bool _ret = _ws->send(numLote, _notas.toUtf8(),
                           ConvNF::versaoNFToStr(this->config->get_VersaoNF()));
 
     if (_ret)
@@ -161,7 +161,7 @@ bool NotaFiscal::loadFromFile(const QString &caminhoArquivo)
 
 bool NotaFiscal::loadFromString(const QString &xmlString)
 {
-    QByteArray _xml(xmlString.toLocal8Bit());
+    QByteArray _xml(xmlString.toUtf8());
     if (xmlString.isEmpty())
         return false;
     else
@@ -184,7 +184,7 @@ void NotaFiscal::tratarRetorno()
     {
         QString _chNFe;
         QByteArray _nfeProc, _protNFe, _xmlOriginal, _schema;
-        _schema.append(this->config->arquivos->get_caminhoSchema().toLocal8Bit());
+        _schema.append(this->config->arquivos->get_caminhoSchema().toUtf8());
         std::unique_ptr<CppXML> _libxml(new CppLibXml2(this->config->certificado->get_cryptoLib(), _schema));
 
         for(int i = 0; i < this->retorno->protNFe->count(); ++i)
@@ -206,7 +206,7 @@ void NotaFiscal::tratarRetorno()
                     {
                         _xmlOriginal.append("<a>");
                         _xmlOriginal.append(CppUtility::extractStr(this->NFe->value(j)->get_XMLAssinado(),
-                                                                   "<NFe xmlns", "</NFe>").toLocal8Bit());
+                                                                   "<NFe xmlns", "</NFe>").toUtf8());
                         _xmlOriginal.append("</a>");
 
                         //montando xml

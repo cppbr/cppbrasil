@@ -88,13 +88,13 @@ QString WSNFeBase::get_urlServidorWS(const WebServicesNF &webServicesNF, const Q
 
 bool WSNFeBase::validarXML(const QString &schemaName, const QString &nomeGrupo, const QByteArray &xml)
 {
-    QByteArray _schemaPath(this->confgNFe->arquivos->get_caminhoSchema().toLocal8Bit());
+    QByteArray _schemaPath(this->confgNFe->arquivos->get_caminhoSchema().toUtf8());
     bool _ret = true;
     std::unique_ptr<CppXML> _libxml(new CppLibXml2(this->crypto, _schemaPath));
 
     if (nomeGrupo.isEmpty())
     {
-         _ret = _libxml->parseXML(xml, schemaName.toLocal8Bit());
+         _ret = _libxml->parseXML(xml, schemaName.toUtf8());
     }
     else
     {
@@ -104,7 +104,7 @@ bool WSNFeBase::validarXML(const QString &schemaName, const QString &nomeGrupo, 
         QByteArray _xml;
         _xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
         _xml.append(CppUtility::extractStr(QString::fromUtf8(xml), "<" + nomeGrupo, nomeGrupo + ">").toUtf8());
-        _ret = _libxml->parseXML(_xml, schemaName.toLocal8Bit());
+        _ret = _libxml->parseXML(_xml, schemaName.toUtf8());
     }
 
     if (!_ret)
@@ -152,7 +152,7 @@ void WSNFeBase::salvarLogs(const TipoArquivo &tipoArquivo, const TipoMsgLog &tip
             QString _xml;
             _xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
             _xml.append(CppUtility::extractStr(dadosLog, "<" + nomeGrupo, nomeGrupo + ">"));
-            CppUtility::saveFile(confgNFe->arquivos->get_caminhoLogs(), _file, tipoArquivo, _xml.toLocal8Bit());
+            CppUtility::saveFile(confgNFe->arquivos->get_caminhoLogs(), _file, tipoArquivo, _xml.toUtf8());
         }
     }
 }
@@ -284,7 +284,7 @@ bool WSNFe::send(const int &numLote, const QByteArray &xml, const QString &verLa
     {
         //enviando mensagem
         emit wsChange(WebServicesNF::NFeAutorizacao);
-        this->m_msgRetorno = sendMsg(_url.toLocal8Bit(), this->m_msgEnvio);
+        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio);
         //se não houver erro
         if (this->get_error().isEmpty())
         {
@@ -313,7 +313,7 @@ bool WSNFe::send(const int &numLote, const QByteArray &xml, const QString &verLa
                                 //enviando mensagem
                                 emit wsChange(WebServicesNF::NFeRetAutorizacao);
                                 this->m_msgRetorno.clear();
-                                this->m_msgRetorno = sendMsg(_url.toLocal8Bit(), this->m_msgEnvio);
+                                this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio);
                                 //se não houver erro
                                 if (this->get_error().isEmpty())
                                 {
@@ -365,7 +365,7 @@ bool WSNFe::gerarXMLlote(const int &numLote, const QByteArray &xml, IndSinc indS
     //nome do schema
     QString _schemaName = "enviNFe_v" + get_verLayout() + ".xsd";
     //validar xml com schema
-    bool _ret = validarXML(_schemaName, "", _env.toLocal8Bit());
+    bool _ret = validarXML(_schemaName, "", _env.toUtf8());
     if (_ret)
     {
         //se deseja compactar
@@ -382,7 +382,7 @@ bool WSNFe::gerarXMLlote(const int &numLote, const QByteArray &xml, IndSinc indS
             if (_env.size() > _minSize)
             {
                 QByteArray _tmp;
-                if (CppZip::compress(_env.toLocal8Bit(), _tmp))
+                if (CppZip::compress(_env.toUtf8(), _tmp))
                 {
                     _env.clear();
                     _env.append(_tmp.toBase64());
@@ -392,8 +392,8 @@ bool WSNFe::gerarXMLlote(const int &numLote, const QByteArray &xml, IndSinc indS
         }
 
         this->m_msgEnvio.clear();
-        _ret = get_soapEnvelop(_env.toLocal8Bit(), _namespace.toLocal8Bit(),
-                               _urlNamespace.toLocal8Bit(), this->m_msgEnvio);
+        _ret = get_soapEnvelop(_env.toUtf8(), _namespace.toUtf8(),
+                               _urlNamespace.toUtf8(), this->m_msgEnvio);
         //salva log
         salvarLogs(TipoArquivo::XML,TipoMsgLog::MsgEnvio ,_namespace,//"enviNFe",
                    WebServicesNF::NFeAutorizacao, this->m_msgEnvio);
@@ -424,12 +424,12 @@ bool WSNFe::gerarXMLrecibo()
     //nome do schema
     QString _schemaName = "consReciNFe_v" + get_verLayout() + ".xsd";
     //validar xml com schema
-    bool _ret = validarXML(_schemaName,"", _rec.toLocal8Bit());
+    bool _ret = validarXML(_schemaName,"", _rec.toUtf8());
     if (_ret)
     {
         this->m_msgEnvio.clear();
-        _ret = get_soapEnvelop(_rec.toLocal8Bit(), get_namespaceBase().toLocal8Bit(),
-                                    _urlBodyElement.toLocal8Bit(), this->m_msgEnvio);
+        _ret = get_soapEnvelop(_rec.toUtf8(), get_namespaceBase().toUtf8(),
+                                    _urlBodyElement.toUtf8(), this->m_msgEnvio);
         //salva log
         salvarLogs(TipoArquivo::XML,TipoMsgLog::MsgEnvio ,"consReciNFe",
                    WebServicesNF::NFeRetAutorizacao, this->m_msgEnvio);
@@ -583,7 +583,7 @@ bool WSStatus::send(const QString &verLayout)
     {
         QString _url = get_urlServidorWS(WebServicesNF::NFeStatusServico);
         emit wsChange(WebServicesNF::NFeStatusServico);
-        this->m_msgRetorno = sendMsg(_url.toLocal8Bit(), this->m_msgEnvio);
+        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio);
 
         //se não houve erro no envio, trata o retorno
         if (this->get_error().isEmpty())
@@ -614,12 +614,12 @@ bool WSStatus::gerarXML()
 
     //validar o _env
     QString _schemaName = "consStatServ_v" + get_verLayout() + ".xsd";
-    bool _ret = validarXML(_schemaName, "", _env.toLocal8Bit());
+    bool _ret = validarXML(_schemaName, "", _env.toUtf8());
     if (_ret)
     {
         this->m_msgEnvio.clear();
-        _ret = get_soapEnvelop(_env.toLocal8Bit(), get_namespaceBase().toLocal8Bit(),
-                                    _urlBodyElement.toLocal8Bit(), this->m_msgEnvio);
+        _ret = get_soapEnvelop(_env.toUtf8(), get_namespaceBase().toUtf8(),
+                                    _urlBodyElement.toUtf8(), this->m_msgEnvio);
         //salva log
         salvarLogs(TipoArquivo::XML,TipoMsgLog::MsgEnvio ,"consStatServ",
                    WebServicesNF::NFeStatusServico, this->m_msgEnvio);
@@ -753,7 +753,7 @@ bool WSEvento::send(const QByteArray &xml, const QString &verLayout, const QStri
         //enviando mensagem
         emit wsChange(WebServicesNF::NFeRecepcaoEvento);
         this->m_msgRetorno.clear();
-        this->m_msgRetorno = sendMsg(_url.toLocal8Bit(), this->m_msgEnvio);
+        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio);
         //se não houver erro
         if (this->get_error().isEmpty())
         {
@@ -789,8 +789,8 @@ bool WSEvento::gerarXML(const QByteArray &xml)
     QString _urlBodyElement = get_urlNamespaceWS(WebServicesNF::NFeRecepcaoEvento);
 
     this->m_msgEnvio.clear();
-    _ret = get_soapEnvelop(xml, get_namespaceBase().toLocal8Bit(),
-                                _urlBodyElement.toLocal8Bit(), this->m_msgEnvio);
+    _ret = get_soapEnvelop(xml, get_namespaceBase().toUtf8(),
+                                _urlBodyElement.toUtf8(), this->m_msgEnvio);
     //salva log
     salvarLogs(TipoArquivo::XML,TipoMsgLog::MsgEnvio ,"envEvento",
                WebServicesNF::NFeRecepcaoEvento, this->m_msgEnvio);
@@ -1119,7 +1119,7 @@ bool WSConsultaProtocolo::send(const QByteArray &xml, const QString &verLayout, 
         //enviando mensagem
         emit wsChange(WebServicesNF::NFeConsultaProtocolo);
         this->m_msgRetorno.clear();
-        this->m_msgRetorno = sendMsg(_url.toLocal8Bit(), this->m_msgEnvio);
+        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio);
         //se não houver erro
         if (this->get_error().isEmpty())
         {
@@ -1145,8 +1145,8 @@ bool WSConsultaProtocolo::gerarXML(const QByteArray &xml)
     QString _urlBodyElement = get_urlNamespaceWS(WebServicesNF::NFeConsultaProtocolo);
 
     this->m_msgEnvio.clear();
-    _ret = get_soapEnvelop(xml, get_namespaceBase().toLocal8Bit(),
-                                _urlBodyElement.toLocal8Bit(), this->m_msgEnvio);
+    _ret = get_soapEnvelop(xml, get_namespaceBase().toUtf8(),
+                                _urlBodyElement.toUtf8(), this->m_msgEnvio);
     //salva log
     salvarLogs(TipoArquivo::XML,TipoMsgLog::MsgEnvio ,"consSitNFe",
                WebServicesNF::NFeConsultaProtocolo, this->m_msgEnvio);
@@ -1168,7 +1168,7 @@ WSNFeBase::StatusRetorno WSConsultaProtocolo::tratarRetorno()
         this->retorno->set_xml(CppUtility::extractStr(this->m_msgRetorno, "<retConsSitNFe", "retConsSitNFe>"));
         //salvar log do retorno
         salvarLogs(TipoArquivo::XML,TipoMsgLog::MsgRetorno ,"retConsSitNFe",
-                   WebServicesNF::NFeConsultaProtocolo, this->retorno->get_xml().toLocal8Bit());
+                   WebServicesNF::NFeConsultaProtocolo, this->retorno->get_xml().toUtf8());
 
         QXmlStreamAttributes attributes;
         while(!(_xml.tokenType() == QXmlStreamReader::EndElement && _xml.name() == QStringLiteral("retConsSitNFe")))

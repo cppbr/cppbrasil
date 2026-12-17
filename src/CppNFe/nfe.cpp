@@ -143,9 +143,9 @@ void Nfe::assinarXML(const ConfigNFe *config)
     const bool offline = usaQrCode && (versaoQr == VersaoQrCodeNF::v300
                                            ? ide.get_tpEmis() == TpEmis::Contingencia_Offline
                                            : ide.get_tpEmis() != TpEmis::Normal);
-    CppLibXml2 libxml(crypto, config->arquivos->get_caminhoSchema().toLocal8Bit());
-    QByteArray xml = this->m_xml_original.toLocal8Bit();
-    const QByteArray uri = QByteArray("NFe") + this->m_chaveacesso.toLocal8Bit();
+    CppLibXml2 libxml(crypto, config->arquivos->get_caminhoSchema().toUtf8());
+    QByteArray xml = this->m_xml_original.toUtf8();
+    const QByteArray uri = QByteArray("NFe") + this->m_chaveacesso.toUtf8();
 
     QByteArray resultado;
     if (!libxml.signXML(xml, HashType::sha1, "infNFe", "SignedInfo", uri,
@@ -170,7 +170,7 @@ void Nfe::assinarXML(const ConfigNFe *config)
             // A versão 2 usa o DigestValue produzido pela assinatura do XML.
             const QString inicio = QStringLiteral("<DigestValue>");
             const QString fim = QStringLiteral("</DigestValue>");
-            const QString tag = CppUtility::extractStr(QString::fromLocal8Bit(resultado), inicio, fim);
+            const QString tag = CppUtility::extractStr(QString::fromUtf8(resultado), inicio, fim);
             const QString digest = tag.mid(inicio.size(), tag.size() - inicio.size() - fim.size());
             suplemento = XmlWrite::get_infNFeSupl_OFFLINE(get_chNFe(), versaoQr, ide.get_tpAmb(),
                                                           ide.get_dhEmi(), this->infNFe->total->ICMSTot->get_vNF(),
@@ -188,7 +188,7 @@ void Nfe::assinarXML(const ConfigNFe *config)
         resultado = xml;
     }
 
-    this->m_xml_assinado = QString::fromLocal8Bit(resultado);
+    this->m_xml_assinado = QString::fromUtf8(resultado);
     if (usaQrCode)
     {
         this->infNFeSupl->setFromNode(CppUtility::extractStr(this->m_xml_assinado,
@@ -225,15 +225,15 @@ void Nfe::gerarXML(const ConfigNFe *config)
 
 void Nfe::validarXML(const ConfigNFe *config)
 {
-    QByteArray _schemaPath(config->arquivos->get_caminhoSchema().toLocal8Bit());
+    QByteArray _schemaPath(config->arquivos->get_caminhoSchema().toUtf8());
     QByteArray _schemaName;
     _schemaName.append("nfe_v");
-    _schemaName.append(ConvNF::versaoNFToStr(config->get_VersaoNF()).toLocal8Bit());
+    _schemaName.append(ConvNF::versaoNFToStr(config->get_VersaoNF()).toUtf8());
     _schemaName.append(".xsd");
     std::unique_ptr<CppXML> _libxml(new CppLibXml2(config->certificado->get_cryptoLib(), _schemaPath));
 
     this->m_error.clear(); //limpando erro
-    if (!_libxml->parseXML(this->m_xml_assinado.toLocal8Bit(), _schemaName))
+    if (!_libxml->parseXML(this->m_xml_assinado.toUtf8(), _schemaName))
     {
        this->m_error = _libxml->get_error();
        //qWarning() << this->m_error; //remover isso

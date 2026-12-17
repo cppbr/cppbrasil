@@ -75,7 +75,7 @@ QByteArray XmlWrite::get_infNFeSupl_OFFLINE(const QString &chave, const VersaoQr
     _ambiente = ConvNF::tpAmbToStr(tpAmb);
     _diaEmiss =  emissao.toString("dd");
     _valornf = CppUtility::doubleToStrDecimal(vNF, 2);
-    _digest.append(digestValue.toLocal8Bit().toHex());
+    _digest.append(digestValue.toUtf8().toHex());
 
     if (!idCSC.isEmpty())
       _idcsc = QString::number(idCSC.toInt());
@@ -90,7 +90,7 @@ QByteArray XmlWrite::get_infNFeSupl_OFFLINE(const QString &chave, const VersaoQr
     _inputHash = _qrcode + _csc;
     //calc sha1
     HashType _sha1 = HashType::sha1;
-    if (!CppOpenSSL::digest_s(_sha1, _inputHash.toLocal8Bit(), false, _resHash))
+    if (!CppOpenSSL::digest_s(_sha1, _inputHash.toUtf8(), false, _resHash))
       qWarning() << "Erro ao gerar hash da tag infNFeSupl";
 
     _qrcode += QStringLiteral("|") + QString(_resHash.toHex().toUpper());
@@ -108,7 +108,7 @@ QByteArray XmlWrite::get_infNFeSupl_OFFLINE(const QString &chave, const VersaoQr
       _xml += (element_infNFeSupl ? QStringLiteral("</infNFeSupl>") : "");
     _xml += QStringLiteral("</a>");
 
-    return _xml.toLocal8Bit();
+    return _xml.toUtf8();
 }
 
 VersaoQrCodeNF XmlWrite::versaoQrCode(const InfNFe &infNFe, const ConfigNFe &config)
@@ -3337,7 +3337,7 @@ void XmlWrite::get_infNFeSupl_ONLINE()
             parametros += QString::number(idCSC.toInt());
         const QString entradaHash = parametros + this->m_confgNFe->get_CSC();
         QByteArray hash;
-        if (!CppOpenSSL::digest_s(HashType::sha1, entradaHash.toLocal8Bit(), false, hash))
+        if (!CppOpenSSL::digest_s(HashType::sha1, entradaHash.toUtf8(), false, hash))
             qWarning() << "Erro ao gerar hash da tag infNFeSupl";
         parametros += QLatin1Char('|') + QString::fromLatin1(hash.toHex().toUpper());
     }
