@@ -329,6 +329,10 @@ bool InfInut::preparar()
         return falhar("O ambiente do pedido diverge do ambiente configurado.");
     if (m_cUF <= 0 || m_cUF != ConvNF::ufToInt(config->webservices->get_uf()))
         return falhar("A UF do pedido diverge da UF configurada.");
+    // NT 2023.002 v1.02 (regra I01a, rejeição 998): serviço desativado em AC, BA e SP desde 11/11/2026.
+    if (m_cUF == static_cast<int>(UF::AC) || m_cUF == static_cast<int>(UF::BA) ||
+        m_cUF == static_cast<int>(UF::SP))
+        return falhar("Serviço de inutilização desativado para AC, BA e SP (NT 2023.002 v1.02).");
     if ((m_mod != ModeloDF::NFe && m_mod != ModeloDF::NFCe) || m_mod != config->get_ModeloDF())
         return falhar("Informe o modelo 55 ou 65 correspondente ao modelo configurado.");
     if (m_xServ != "INUTILIZAR")

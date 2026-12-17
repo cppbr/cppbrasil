@@ -60,7 +60,6 @@
             "WH_BA":
             {
                 "4.00":{
-                        "NFeInutilizacao":"https://hnfe.sefaz.ba.gov.br/webservices/NFeInutilizacao4/NFeInutilizacao4.asmx",
                         "NFeConsultaProtocolo":"https://hnfe.sefaz.ba.gov.br/webservices/NFeConsultaProtocolo4/NFeConsultaProtocolo4.asmx",
                         "NFeStatusServico":"https://hnfe.sefaz.ba.gov.br/webservices/NFeStatusServico4/NFeStatusServico4.asmx",
                         "CadConsultaCadastro":"https://hnfe.sefaz.ba.gov.br/webservices/CadConsultaCadastro4/CadConsultaCadastro4.asmx",
@@ -72,7 +71,6 @@
             "WP_BA":
             {
                 "4.00":{
-                        "NFeInutilizacao":"https://nfe.sefaz.ba.gov.br/webservices/NFeInutilizacao4/NFeInutilizacao4.asmx",
                         "NFeConsultaProtocolo":"https://nfe.sefaz.ba.gov.br/webservices/NFeConsultaProtocolo4/NFeConsultaProtocolo4.asmx",
                         "NFeStatusServico":"https://nfe.sefaz.ba.gov.br/webservices/NFeStatusServico4/NFeStatusServico4.asmx",
                         "CadConsultaCadastro":"https://nfe.sefaz.ba.gov.br/webservices/CadConsultaCadastro4/CadConsultaCadastro4.asmx",
@@ -252,7 +250,6 @@
             "WH_SP":
             {
                 "4.00":{
-                        "NFeInutilizacao":"https://homologacao.nfe.fazenda.sp.gov.br/ws/nfeinutilizacao4.asmx",
                         "NFeConsultaProtocolo":"https://homologacao.nfe.fazenda.sp.gov.br/ws/nfeconsultaprotocolo4.asmx",
                         "NFeStatusServico":"https://homologacao.nfe.fazenda.sp.gov.br/ws/nfestatusservico4.asmx",
                         "CadConsultaCadastro":"https://homologacao.nfe.fazenda.sp.gov.br/ws/cadconsultacadastro4.asmx",
@@ -264,7 +261,6 @@
             "WP_SP":
             {
                 "4.00":{
-                        "NFeInutilizacao":"https://nfe.fazenda.sp.gov.br/ws/nfeinutilizacao4.asmx",
                         "NFeConsultaProtocolo":"https://nfe.fazenda.sp.gov.br/ws/nfeconsultaprotocolo4.asmx",
                         "NFeStatusServico":"https://nfe.fazenda.sp.gov.br/ws/nfestatusservico4.asmx",
                         "CadConsultaCadastro":"https://nfe.fazenda.sp.gov.br/ws/cadconsultacadastro4.asmx",
@@ -630,7 +626,6 @@
             "WH_SP":
             {
                 "4.00":{
-                        "NFeInutilizacao":"https://homologacao.nfce.fazenda.sp.gov.br/ws/NFeInutilizacao4.asmx",
                         "NFeConsultaProtocolo":"https://homologacao.nfce.fazenda.sp.gov.br/ws/NFeConsultaProtocolo4.asmx",
                         "NFeStatusServico":"https://homologacao.nfce.fazenda.sp.gov.br/ws/NFeStatusServico4.asmx",
                         "CadConsultaCadastro":"https://homologacao.nfe.fazenda.sp.gov.br/ws/cadconsultacadastro4.asmx",
@@ -642,7 +637,6 @@
             "WP_SP":
             {
                 "4.00":{
-                        "NFeInutilizacao":"https://nfce.fazenda.sp.gov.br/ws/NFeInutilizacao4.asmx",
                         "NFeConsultaProtocolo":"https://nfce.fazenda.sp.gov.br/ws/NFeConsultaProtocolo4.asmx",
                         "NFeStatusServico":"https://nfce.fazenda.sp.gov.br/ws/NFeStatusServico4.asmx",
                         "CadConsultaCadastro":"https://nfe.fazenda.sp.gov.br/ws/cadconsultacadastro4.asmx",
