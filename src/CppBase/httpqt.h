@@ -40,6 +40,7 @@ public:
 private:
     void configSSL(QNetworkRequest *request);
     void configProxy(QNetworkAccessManager *m_manager);
+    bool m_sslError = false;
 
 private slots:
     void replyfinished();

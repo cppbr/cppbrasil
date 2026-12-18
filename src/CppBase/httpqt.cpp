@@ -34,6 +34,8 @@ HttpQt::~HttpQt()
 
 QByteArray HttpQt::send(const QByteArray &host, const QByteArray &data)
 {
+    this->m_data.clear();
+    this->m_sslError = false;
     //default 15 segundos
     int _timeout = (this->m_timeout > 0) ? this->m_timeout : 15000;
     std::unique_ptr<QNetworkRequest> _request(new QNetworkRequest(QUrl(host)));
@@ -74,13 +76,13 @@ void HttpQt::configSSL(QNetworkRequest *request)
     QSslConfiguration _sslConfig = QSslConfiguration::defaultConfiguration();
     _sslConfig.setLocalCertificate(_qCert);
     _sslConfig.setPrivateKey(_qKey);
-    _sslConfig.setCaCertificates(_qCaCerts);
+    //mantém as raízes do sistema e acrescenta a cadeia do certificado A1 (ICP-Brasil)
+    _sslConfig.addCaCertificates(_qCaCerts);
     //pegar configuração do protocolo
     _sslConfig.setProtocol(this->m_protocol);
-    //verifica todos os certificados do servidor. Por padrão está QSslSocket::AutoVerifyPeer,
-    //caso deseje que não verifique nada será QSslSocket::VerifyNone
-    if (!this->m_verifyMode)
-        _sslConfig.setPeerVerifyMode(QSslSocket::VerifyNone);
+    //ConfWebServices::set_verificarSslSocket: ligado, confere a cadeia e o nome do servidor
+    //e recusa a conexão em caso de erro (ver sslErrors); desligado, não verifica nada
+    _sslConfig.setPeerVerifyMode(this->m_verifyMode ? QSslSocket::VerifyPeer : QSslSocket::VerifyNone);
     //configura request
     request->setSslConfiguration(_sslConfig);
 }
@@ -101,23 +103,32 @@ void HttpQt::replyfinished()
 {
     this->m_data.clear();
     QNetworkReply* reply = qobject_cast<QNetworkReply*>(sender());
-    if (reply)
-       this->m_data.append(reply->readAll());
+    if (!reply)
+        return;
+    this->m_data.append(reply->readAll());
+    //erro de transporte (sem resposta HTTP): host, conexão, timeout, SSL. Resposta HTTP com
+    //erro (ex.: SOAP Fault com status 500) segue com o corpo para o tratamento do retorno.
+    if ((reply->error() != QNetworkReply::NoError) && !m_sslError &&
+        !reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).isValid())
+        emit errorOccurred("Erro de comunicação com " + reply->url().host() + ": " + reply->errorString());
 }
 
 
 void HttpQt::sslErrors(QNetworkReply *reply, const QList<QSslError> &errors)
 {
-    QString _err;
-    foreach ( QSslError e , errors )
+    //mesmo com VerifyNone o Qt reporta o nome divergente: sem verificação, ignora
+    if (!this->m_verifyMode)
     {
-        _err.append(e.errorString());
+        reply->ignoreSslErrors();
+        return;
     }
-    qWarning() << "Error: "<< _err;
-
-    emit errorOccurred(_err);
-
-    reply->ignoreSslErrors();
+    //verificação ligada: recusa a conexão
+    QStringList _err;
+    for (const QSslError &e : errors)
+        _err << e.errorString();
+    m_sslError = true;
+    emit errorOccurred("Certificado do servidor " + reply->url().host() + " não confiável: " +
+                       _err.join("; ") + ".");
 }
 
 void HttpQt::finished(QNetworkReply *reply)
