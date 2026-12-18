@@ -31,10 +31,6 @@ private:
 public:
     T *obj; //rascunho: preencher e chamar add() para confirmar.
 
-    //obsoleto: acesso direto a lista. Use count(), value(i) ou for (auto *x : *container).
-    [[deprecated("use count(), value(i) ou for (auto *x : *container)")]]
-    QList<T *> *const items;
-public:
     typedef typename QList<T *>::const_iterator const_iterator;
 
     Container();
@@ -53,23 +49,10 @@ public:
     const_iterator end() const;
 };
 
-//inicializar o items (obsoleto) nao deve gerar aviso de deprecated, apenas o uso dele.
-#if defined(_MSC_VER)
-#pragma warning(push)
-#pragma warning(disable: 4996)
-#elif defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#endif
 template<class T>
-Container<T>::Container(): obj(new T), items(&m_items)
+Container<T>::Container(): obj(new T)
 {
 }
-#if defined(_MSC_VER)
-#pragma warning(pop)
-#elif defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 
 template<class T>
 Container<T>::~Container()
