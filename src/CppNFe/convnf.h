@@ -302,7 +302,31 @@ enum class TpEvento {None = -1, CartaCorrecao = 110110, Cancelamento = 110111,
                      //gerados pelo Fisco (NT 2026.005 e NT 2026.011)
                      TributacaoSimplesNacional = 412140,
                      ApresentacaoDesembaraco = 412150,
-                     ConclusaoDesembaraco = 412154};
+                     ConclusaoDesembaraco = 412154,
+                     //manifestação do Fisco sobre transferência de crédito (NT 2025.002)
+                     FiscoManifestacaoTransferenciaIBS = 412120,
+                     FiscoManifestacaoTransferenciaCBS = 412130,
+                     //eventos do Fisco (MOC 7.0, tabela 3-3): só leitura do código
+                     AlertaSimulacaoOperacaoEmitente = 400100, CancelAlertaSimulacaoOperacaoEmitente = 400101,
+                     AlertaSimulacaoOperacaoEmitenteInex = 400104, CancelAlertaSimulacaoOperacaoEmitenteInex = 400105,
+                     AlertaMercadoriaSemOrigem = 400120, CancelAlertaMercadoriaSemOrigem = 400121,
+                     DocumentoFiscalInidoneo = 400200, CancelDocumentoFiscalInidoneo = 400201,
+                     VistoEletronicoFisco = 400300, CancelVistoEletronicoFisco = 400301,
+                     AlertaSimulacaoOperacaoDest = 500100, CancelAlertaSimulacaoOperacaoDest = 500101,
+                     AlertaSimulacaoOperacaoDestInex = 500104, CancelAlertaSimulacaoOperacaoDestInex = 500105,
+                     //eventos propagados pelo Ambiente Nacional (MOC 7.0, tabela 3-4): só leitura do código
+                     NFeReferenciada = 410300,
+                     RegistroPassagemNFe = 610500, CancelRegistroPassagemNFe = 610501,
+                     RegistroPassagemMDFe = 610510, CancelRegistroPassagemMDFe = 610511,
+                     RegistroPassagemMDFeCTe = 610514, CancelRegistroPassagemMDFeCTe = 610515,
+                     RegistroPassagemNFeBRId = 610550, RegistroPassagemAutomaticoMDFe = 610552,
+                     RegistroPassagemAutomaticoMDFeCTe = 610554,
+                     ComprovanteEntregaCTe = 610130, CancelComprovanteEntregaCTe = 610131,
+                     CTeAutorizado = 610600, CTeCancelado = 610601,
+                     MDFeAutorizado = 610610, MDFeCancelado = 610611,
+                     MDFeAutorizadoCTe = 610614, CancelMDFeAutorizadoCTe = 610615,
+                     AverbacaoExportacao = 790700,
+                     VistoriaSUFRAMA = 990900, InternalizacaoSUFRAMA = 990910};
 
 //cMotivo - Motivo do estorno de crédito, evento 211190 (NT 2026.011)
 enum class CMotivoEstorno {None = -1, ValorMaiorSemNotaReducao = 1, DestinatarioErrado = 2, Outros = 9};
@@ -461,6 +485,9 @@ public:
     static QString descricaoEventoRTC(const InfEvento &inf);
     //Eventos da RTC gerados somente pelo Fisco: a lib lê, mas não gera nem envia.
     static bool eventoRTCFisco(TpEvento tipo);
+    //Eventos do Fisco e propagados pelo Ambiente Nacional que a lib só identifica na leitura
+    //(distribuição DF-e): o XML original fica disponível, mas o detalhe não é interpretado.
+    static bool eventoSomenteLeitura(TpEvento tipo);
     //Eventos da RTC que admitem NFC-e (modelo 65).
     static bool eventoRTCAceitaNFCe(const InfEvento &inf);
     //Evento 211122 e o seu cancelamento, autorizados no Ambiente Nacional e não na SVRS (NT 2026.011).

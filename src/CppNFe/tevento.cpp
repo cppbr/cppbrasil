@@ -1287,6 +1287,12 @@ void TEvento::gerarXML()
         m_error = "O evento " + ConvNF::tpEventoToStr(tipo) + " é gerado exclusivamente pelo Fisco.";
         return;
     }
+    if (ConvNF::eventoSomenteLeitura(tipo))
+    {
+        m_error = "O evento " + ConvNF::tpEventoToStr(tipo) +
+                  " é gerado pelo Fisco ou propagado pelo Ambiente Nacional; a lib só o identifica na leitura.";
+        return;
+    }
     if ((pedidoProrrogacao(tipo) || cancelProrrogacao(tipo)) && !validarDadosProrrogacao())
         return;
     const QString descricaoManifestacao = ConvNF::descricaoManifestacao(tipo);

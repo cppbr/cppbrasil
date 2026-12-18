@@ -1196,7 +1196,14 @@ TpEvento ConvNF::strToTpEvento(const QString &value)
                          "412140",
                          //NT 2026.011
                          "112124", "112160", "211114", "211118", "211122", "211134", "211144", "211154",
-                         "211158", "211170", "211180", "211190", "412150", "412154"};
+                         "211158", "211170", "211180", "211190", "412150", "412154",
+                         //Fisco e propagados (CPPNFE-16)
+                         "412120", "412130",
+                         "400100", "400101", "400104", "400105", "400120", "400121", "400200", "400201",
+                         "400300", "400301", "500100", "500101", "500104", "500105",
+                         "410300", "610500", "610501", "610510", "610511", "610514", "610515", "610550",
+                         "610552", "610554", "610130", "610131", "610600", "610601", "610610", "610611",
+                         "610614", "610615", "790700", "990900", "990910"};
     int _i = _r.indexOf(value);
     if (_i == -1 || value.isEmpty())
         return TpEvento::None;
@@ -1273,6 +1280,17 @@ bool ConvNF::eventoRTCFisco(TpEvento tipo)
 {
     return tipo == TpEvento::TributacaoSimplesNacional || tipo == TpEvento::ApresentacaoDesembaraco ||
            tipo == TpEvento::ConclusaoDesembaraco;
+}
+
+bool ConvNF::eventoSomenteLeitura(TpEvento tipo)
+{
+    const int codigo = static_cast<int>(tipo);
+    return tipo == TpEvento::FiscoManifestacaoTransferenciaIBS ||
+           tipo == TpEvento::FiscoManifestacaoTransferenciaCBS ||
+           tipo == TpEvento::NFeReferenciada ||
+           (codigo >= 400100 && codigo <= 400301) || (codigo >= 500100 && codigo <= 500105) ||
+           (codigo >= 610130 && codigo <= 610615) || codigo == 790700 ||
+           codigo == 990900 || codigo == 990910;
 }
 
 bool ConvNF::eventoRTCAceitaNFCe(const InfEvento &inf)
