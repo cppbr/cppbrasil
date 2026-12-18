@@ -179,8 +179,19 @@ A aplicação precisa encontrar, no `PATH` ou na própria pasta do executável, 
   com uma versão do GCC que pode ser diferente da do MinGW oferecido no instalador; confira a versão nas notas do kit.
   O kit `llvm-mingw_64`, com o toolchain llvm-mingw correspondente do instalador, é a combinação testada.
 - Compile a libxml2 como no passo 3, com o compilador do toolchain MinGW.
-- O OpenSSL incluído em `C:\Qt\Tools\mingw*\opt` é da série 1.1.1, fora de suporte. Prefira um OpenSSL 3.x compilado
-  com o mesmo toolchain e informe a pasta em `OPENSSL_ROOT_DIR`.
+- O OpenSSL incluído em `C:\Qt\Tools\mingw*\opt` é da série 1.1.1, fora de suporte: não use. Compile o OpenSSL 3.5
+  (LTS, a mesma série usada no MSVC) com o toolchain llvm-mingw. O `Configure` do OpenSSL precisa de Perl e `make`,
+  por exemplo os do MSYS2 (`pacman -S perl make`). Em um shell MSYS2 com o `bin` do llvm-mingw no início do `PATH`,
+  dentro da pasta do código-fonte do OpenSSL:
+
+  ```sh
+  ./Configure mingw64 shared no-tests CC=clang CXX=clang++ AR=llvm-ar RANLIB=llvm-ranlib --prefix=/c/deps/openssl-llvm-mingw
+  make -j8 && make install_sw
+  ```
+
+  Informe a pasta de instalação em `OPENSSL_ROOT_DIR` e distribua `libcrypto-3-x64.dll` e `libssl-3-x64.dll` junto da
+  aplicação. Alternativa sem compilar: o pacote `mingw-w64-clang-x86_64-openssl` do ambiente CLANG64 do MSYS2, que usa o
+  mesmo runtime (UCRT e libc++) do llvm-mingw.
 
 ## Uso na aplicação
 
