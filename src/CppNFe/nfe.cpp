@@ -211,6 +211,9 @@ void Nfe::gerarXML(const ConfigNFe *config)
     this->gerarChaveAcesso();
     if (!this->m_error.isEmpty())
         return;
+    this->m_error = config->tabelaClassTrib->validar(*this->infNFe);
+    if (!this->m_error.isEmpty())
+        return;
 
     std::unique_ptr<XmlWrite> xml(new XmlWrite(this->infNFe.get(), config));
     if (xml->gerarXML(&_output))

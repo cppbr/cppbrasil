@@ -20,6 +20,8 @@ add_library(CppNFe SHARED
     card.cpp
     cide.h
     cide.cpp
+    classtrib.h
+    classtrib.cpp
     cobr.h
     cobr.cpp
     cofins.h

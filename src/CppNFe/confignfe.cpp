@@ -215,7 +215,7 @@ QString ArquivosNF::get_caminho(const QString &pastaBase, const bool &porCNPJ, c
 //---------------------------------------------------------------
 
 ConfigNFe::ConfigNFe(): certificado(new Certificado), arquivos(new ArquivosNF(certificado.get())),
-    webservices(new ConfWebServices), m_ModeloDF(ModeloDF::NFe), m_VersaoNF(VersaoNF::v400),
+    webservices(new ConfWebServices), tabelaClassTrib(new TabelaClassTrib), m_ModeloDF(ModeloDF::NFe), m_VersaoNF(VersaoNF::v400),
     m_VersaoQRCodeNF(VersaoQrCodeNF::v200), m_indSinc(IndSinc::Nao), m_tipoEmissao(TpEmis::Normal)
 {
 

@@ -26,6 +26,7 @@ limitations under the License.
 #include <memory>
 #include <CppBase/cppbrasil_global.h>
 #include <CppNFe/convnf.h>
+#include <CppNFe/classtrib.h>
 #include <CppBase/config.h>
 #include <CppBase/cppxml.h>
 
@@ -108,6 +109,7 @@ public:
     std::unique_ptr<Certificado> certificado;
     std::unique_ptr<ArquivosNF> arquivos;
     std::unique_ptr<ConfWebServices> webservices;
+    std::unique_ptr<TabelaClassTrib> tabelaClassTrib; //opcional: valida os grupos do IBSCBS ao gerar a nota
 
 private:
     ModeloDF m_ModeloDF;

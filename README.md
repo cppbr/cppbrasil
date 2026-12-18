@@ -253,6 +253,25 @@ do relatório; os objetos `qrCode` e `logo` são preenchidos pelo código.
 Os XSDs da NF-e não acompanham a biblioteca: informe a pasta deles na configuração (`ConfigNFe::arquivos`) para que a
 assinatura e a validação funcionem.
 
+### Tabela cClassTrib (opcional)
+
+A biblioteca pode conferir, ao gerar a nota, se os grupos do `IBSCBS` combinam com os indicadores do CST e do cClassTrib
+(NT 2025.002 e Informe Técnico 2025.002). A tabela muda com frequência e não acompanha a biblioteca: abra a
+[página da SVRS](https://dfe-portal.svrs.rs.gov.br/DFE/ClassificacaoTributaria), exporte **sem filtros** pelo botão JSON
+e informe o arquivo:
+
+```cpp
+if (!cppnfe->configuracoes->tabelaClassTrib->carregar("classificacao_tributaria.json"))
+    qWarning() << cppnfe->configuracoes->tabelaClassTrib->get_error();
+```
+
+Com a tabela carregada, `gerar()` recusa a nota com divergência, e o `get_error()` de cada nota lista o item, o grupo e a
+regra da NT. São conferidos CST e cClassTrib inexistentes ou não permitidos no modelo, os grupos exigidos ou vedados e o
+percentual de redução. Sem a tabela, nada disso é verificado.
+
+Mantenha o arquivo atualizado: uma tabela antiga pode recusar uma nota que a SEFAZ aceitaria. O arquivo do portal não traz
+a vigência do cClassTrib nem o `ind_gpBioDiferenca`, que por isso não são conferidos.
+
 ## Exemplos
 
 Veja o [guia dos exemplos com capturas de tela](examples/README.md).

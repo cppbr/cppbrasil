@@ -2877,7 +2877,8 @@ void XmlWrite::get_IBSCBS(const int &i)
 
     //grupos mutuamente exclusivos, verificados em validarRTC()
     if (!_ibscbs->gIBSCBS->isEmpty())
-        get_gIBSCBS(*_ibscbs->gIBSCBS);
+        get_gIBSCBS(*_ibscbs->gIBSCBS, !this->m_infNFe->ide->gCompraGov->isEmpty() ||
+                    this->m_confgNFe->tabelaClassTrib->exigeReducao(_ibscbs->get_CST()));
     else if (!_ibscbs->gIBSCBSMono->isEmpty())
         get_gIBSCBSMono(*_ibscbs->gIBSCBSMono);
     else if (!_ibscbs->gTransfCred->isEmpty())
@@ -2952,8 +2953,10 @@ void XmlWrite::get_IBSCBS(const int &i)
     this->m_xmlw->writeEndElement();//fechamento grupo IBSCBS
 }
 
-void XmlWrite::get_gIBSCBS(const GIBSCBS &gIBSCBS)
+void XmlWrite::get_gIBSCBS(const GIBSCBS &gIBSCBS, const bool &exigeRed)
 {   //gIBSCBS - UB15
+    //Quando o gRed é obrigatório (compra governamental ou CST com ind_gRed=1) e a alíquota é zero,
+    //o grupo é gerado mesmo sem valores (UB26-20, UB45-20 e UB64-20).
     this->m_xmlw->writeStartElement("gIBSCBS");
     this->m_xmlw->writeTextElement("vBC", dec2(gIBSCBS.get_vBC()));
     if (!gIBSCBS.gRedBC->isEmpty())
@@ -2969,14 +2972,16 @@ void XmlWrite::get_gIBSCBS(const GIBSCBS &gIBSCBS)
     const GIBSUF *_uf = gIBSCBS.gIBSUF.get();
     this->m_xmlw->writeStartElement("gIBSUF"); //UB17
     this->m_xmlw->writeTextElement("pIBSUF", dec4(_uf->get_pIBSUF()));
-    get_gDifDevTribRed(*_uf->gDif, *_uf->gDevTrib, *_uf->gRed);
+    get_gDifDevTribRed(*_uf->gDif, *_uf->gDevTrib, *_uf->gRed,
+                       exigeRed && qFuzzyIsNull(_uf->get_pIBSUF()));
     this->m_xmlw->writeTextElement("vIBSUF", dec2(_uf->get_vIBSUF()));
     this->m_xmlw->writeEndElement();
 
     const GIBSMun *_mun = gIBSCBS.gIBSMun.get();
     this->m_xmlw->writeStartElement("gIBSMun"); //UB36
     this->m_xmlw->writeTextElement("pIBSMun", dec4(_mun->get_pIBSMun()));
-    get_gDifDevTribRed(*_mun->gDif, *_mun->gDevTrib, *_mun->gRed);
+    get_gDifDevTribRed(*_mun->gDif, *_mun->gDevTrib, *_mun->gRed,
+                       exigeRed && qFuzzyIsNull(_mun->get_pIBSMun()));
     this->m_xmlw->writeTextElement("vIBSMun", dec2(_mun->get_vIBSMun()));
     this->m_xmlw->writeEndElement();
 
@@ -2987,7 +2992,8 @@ void XmlWrite::get_gIBSCBS(const GIBSCBS &gIBSCBS)
     this->m_xmlw->writeTextElement("pCBS", dec4(_cbs->get_pCBS()));
     if (_cbs->get_indTransicao408() != IndTransicao408::None) //UB56a
         this->m_xmlw->writeTextElement("indTransicao408", ConvNF::indTransicao408ToStr(_cbs->get_indTransicao408()));
-    get_gDifDevTribRed(*_cbs->gDif, *_cbs->gDevTrib, *_cbs->gRed);
+    get_gDifDevTribRed(*_cbs->gDif, *_cbs->gDevTrib, *_cbs->gRed,
+                       exigeRed && qFuzzyIsNull(_cbs->get_pCBS()));
     if (!_cbs->gALCZFMCBS->isEmpty())
     {   //gALCZFMCBS - UB66a
         const GALCZFMCBS *_alc = _cbs->gALCZFMCBS.get();
@@ -3032,7 +3038,8 @@ void XmlWrite::get_gIBSCBS(const GIBSCBS &gIBSCBS)
     this->m_xmlw->writeEndElement();//fechamento grupo gIBSCBS
 }
 
-void XmlWrite::get_gDifDevTribRed(const GDif &gDif, const GDevTrib &gDevTrib, const GRed &gRed)
+void XmlWrite::get_gDifDevTribRed(const GDif &gDif, const GDevTrib &gDevTrib, const GRed &gRed,
+                                  const bool &gerarRed)
 {
     if (!gDif.isEmpty())
     {
@@ -3049,7 +3056,7 @@ void XmlWrite::get_gDifDevTribRed(const GDif &gDif, const GDevTrib &gDevTrib, co
         this->m_xmlw->writeTextElement("vDevTrib", dec2(gDevTrib.get_vDevTrib()));
         this->m_xmlw->writeEndElement();
     }
-    if (!gRed.isEmpty())
+    if (!gRed.isEmpty() || gerarRed)
     {
         this->m_xmlw->writeStartElement("gRed");
         this->m_xmlw->writeTextElement("pRedAliq", dec4(gRed.get_pRedAliq()));
