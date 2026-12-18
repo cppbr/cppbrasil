@@ -270,6 +270,13 @@ void Nfe::gerarChaveAcesso()
         this->m_error = QStringLiteral("NF-e em contingência off-line exige DANFE Simplificado Tipo 2 (B22-10).");
     else if (ide.get_mod() == ModeloDF::NFCe)
         this->m_error = validarEmissaoNFCe(*this->infNFe);
+    // NT 2026.007 (RV C17-11): a NF-e sem emit/IE é autorizada somente na SVRS, inclusive pelas
+    // SVC (rejeição 166). A SVRS normal não aceita tpEmis 6/7, então não há contingência SVC.
+    if (this->m_error.isEmpty() && ide.get_mod() == ModeloDF::NFe &&
+        this->infNFe->emite->get_IE().trimmed().isEmpty() &&
+        (ide.get_tpEmis() == TpEmis::Contingencia_SVCAN || ide.get_tpEmis() == TpEmis::Contingencia_SVCRS))
+        this->m_error = QStringLiteral("NF-e de contribuinte exclusivo do IBS/CBS (sem IE) não admite contingência SVC: "
+                                       "a autorização é somente na SVRS (NT 2026.007, C17-11).");
     if (!this->m_error.isEmpty())
         return;
 

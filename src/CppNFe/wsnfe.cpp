@@ -261,7 +261,17 @@ bool WSNFe::send(const int &numLote, const QByteArray &xml, const QString &verLa
     if (!notas.hasError() && quantidade == 1)
         indSinc = IndSinc::Sim;
 
-    // NT 2026.007 (RV C17-11): NF-e sem emit/IE é autorizada somente na SVRS.
+    // NT 2026.007 (RV C17-11): NF-e sem emit/IE é autorizada somente na SVRS, que não atende a
+    // contingência SVC (CPPNFE-193).
+    const TpEmis tipoEmissao = this->confgNFe->get_TipoEmissao();
+    if (!notas.hasError() && temSemIE &&
+        (tipoEmissao == TpEmis::Contingencia_SVCAN || tipoEmissao == TpEmis::Contingencia_SVCRS))
+    {
+        set_error(QStringLiteral("NF-e de contribuinte exclusivo do IBS/CBS (sem IE) não admite contingência SVC: "
+                                 "a autorização é somente na SVRS (NT 2026.007, C17-11)."));
+        return false;
+    }
+
     QString servidor;
     if (!notas.hasError() && temSemIE)
         servidor = QStringLiteral("SVRS");
