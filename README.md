@@ -180,14 +180,17 @@ A aplicação precisa encontrar, no `PATH` ou na própria pasta do executável, 
   O kit `llvm-mingw_64`, com o toolchain llvm-mingw correspondente do instalador, é a combinação testada.
 - Compile a libxml2 como no passo 3, com o compilador do toolchain MinGW.
 - O OpenSSL incluído em `C:\Qt\Tools\mingw*\opt` é da série 1.1.1, fora de suporte: não use. Compile o OpenSSL 3.5
-  (LTS, a mesma série usada no MSVC) com o toolchain llvm-mingw. O `Configure` do OpenSSL precisa de Perl e `make`,
-  por exemplo os do MSYS2 (`pacman -S perl make`). Em um shell MSYS2 com o `bin` do llvm-mingw no início do `PATH`,
-  dentro da pasta do código-fonte do OpenSSL:
+  (LTS, a mesma série usada no MSVC) com o toolchain llvm-mingw. O `Configure` do OpenSSL precisa do Perl e do shell
+  do MSYS2 (`pacman -S perl`). Como `make`, use o `mingw32-make` que já vem no `bin` do llvm-mingw. Em um shell MSYS2
+  com o `bin` do llvm-mingw no início do `PATH`, dentro da pasta do código-fonte do OpenSSL:
 
   ```sh
-  ./Configure mingw64 shared no-tests CC=clang CXX=clang++ AR=llvm-ar RANLIB=llvm-ranlib --prefix=/c/deps/openssl-llvm-mingw
-  make -j8 && make install_sw
+  export PATH=/c/Qt/Tools/llvm-mingw2217_64/bin:/usr/bin
+  ./Configure mingw64 shared no-tests no-docs CC=clang CXX=clang++ AR=llvm-ar RANLIB=llvm-ranlib RC=llvm-windres --prefix=/c/deps/openssl-llvm-mingw --libdir=lib
+  mingw32-make -j8 && mingw32-make install_sw
   ```
+
+  O `--libdir=lib` evita a pasta `lib64`, que o alvo `mingw64` usa por padrão. Testado com o OpenSSL 3.5.9.
 
   Informe a pasta de instalação em `OPENSSL_ROOT_DIR` e distribua `libcrypto-3-x64.dll` e `libssl-3-x64.dll` junto da
   aplicação. Alternativa sem compilar: o pacote `mingw-w64-clang-x86_64-openssl` do ambiente CLANG64 do MSYS2, que usa o
