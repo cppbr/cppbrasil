@@ -20,9 +20,32 @@ limitations under the License.
 
 #include "httpopenssl.h"
 
-HttpOpenSSL::HttpOpenSSL(const CppCrypto* crypto, const int &timeout) : HttpClient(crypto)
+#include <QHostAddress>
+
+namespace {
+
+void closeSocket(HttpOpenSSL::TSocket sock)
+{
+#ifdef _WIN32
+    closesocket(sock);
+#else
+    close(sock);
+#endif
+}
+
+#ifdef _WIN32
+const HttpOpenSSL::TSocket INVALID_SOCK = INVALID_SOCKET;
+#else
+const HttpOpenSSL::TSocket INVALID_SOCK = -1;
+#endif
+
+}
+
+HttpOpenSSL::HttpOpenSSL(const CppCrypto* crypto, const int &timeout,
+                         const bool &verifyMode) : HttpClient(crypto)
 {
     this->m_timeout = timeout;
+    this->m_verifyMode = verifyMode;
 
     //pkey
     QByteArray _pkeyDER = crypto->get_pkeyDER();
@@ -73,61 +96,35 @@ HttpOpenSSL::~HttpOpenSSL()
 
 QByteArray HttpOpenSSL::send(const QByteArray &host, const QByteArray &data)
 {
-    struct hostent *_hp;
-    struct sockaddr_in _addr;
-    int _sock;
-    #ifdef _WIN32
-       WORD wVersionRequested = MAKEWORD(2,2);
-       WSADATA wsaData;
-       WSAStartup(wVersionRequested, &wsaData);
-    #endif
-
     this->m_data.clear();
 
-    //se o gethostbyname não funcionar, deve retornar daqui.
-    QByteArray _h = getHostName(host, THost::host);
-    if(!(_hp=gethostbyname(_h.data())))
+    //host, porta e caminho vêm da URL do webservice (porta padrão 443)
+    const QUrl _url(QString::fromUtf8(host.trimmed()));
+    if (!_url.isValid() || (_url.scheme().toLower() != QLatin1String("https")) || _url.host().isEmpty())
     {
-        emit errorOccurred("Erro ao identificar host por nome.");
+        emit errorOccurred("Endereço do webservice inválido: " + QString::fromUtf8(host));
         return "";
     }
+    const QByteArray _h = _url.host(QUrl::FullyEncoded).toUtf8();
+    const bool _isIp = !QHostAddress(_url.host()).isNull();
 
-    memset(&_addr,0, sizeof(_addr));
-    _addr.sin_addr=*(struct in_addr*)_hp->h_addr_list[0];
-    _addr.sin_family=AF_INET;
-    _addr.sin_port=htons(443);
-
-    if((_sock=socket(AF_INET,SOCK_STREAM, IPPROTO_TCP))<0)
-    {
-        emit errorOccurred("Erro ao criar socket.");
-        return "";
-    }
-    //fecha o socket em qualquer retorno
-    std::unique_ptr<int, void(*)(int*)> _sockGuard(&_sock, [](int *s) {
 #ifdef _WIN32
-        closesocket(*s);
-#else
-        close(*s);
+    WSADATA _wsaData;
+    if (WSAStartup(MAKEWORD(2,2), &_wsaData) != 0)
+    {
+        emit errorOccurred("Erro ao iniciar o Winsock.");
+        return "";
+    }
+    struct WsaGuard { ~WsaGuard() { WSACleanup(); } } _wsaGuard;
 #endif
-    });
 
     //timeout de envio e leitura (mesmo padrão do HttpQt)
-    int _timeout = (this->m_timeout > 0) ? this->m_timeout : 15000;
-#ifdef _WIN32
-    DWORD _tv = _timeout;
-#else
-    struct timeval _tv;
-    _tv.tv_sec = _timeout / 1000;
-    _tv.tv_usec = (_timeout % 1000) * 1000;
-#endif
-    setsockopt(_sock, SOL_SOCKET, SO_RCVTIMEO, (const char *)&_tv, sizeof(_tv));
-    setsockopt(_sock, SOL_SOCKET, SO_SNDTIMEO, (const char *)&_tv, sizeof(_tv));
-
-    if(::connect(_sock,(struct sockaddr *)&_addr, sizeof(_addr))<0)
-    {
-        emit errorOccurred("Erro ao conectar ao servidor");
+    const int _timeout = (this->m_timeout > 0) ? this->m_timeout : 15000;
+    TSocket _sock = connectHost(_h, _url.port(443), _timeout);
+    if (_sock == INVALID_SOCK)
         return "";
-    }
+    //fecha o socket em qualquer retorno
+    std::unique_ptr<TSocket, void(*)(TSocket*)> _sockGuard(&_sock, [](TSocket *s) { closeSocket(*s); });
 
     OPENSSL_init_ssl(OPENSSL_INIT_LOAD_CONFIG |
                      OPENSSL_INIT_LOAD_SSL_STRINGS |
@@ -155,23 +152,123 @@ QByteArray HttpOpenSSL::send(const QByteArray &host, const QByteArray &data)
         return "";
     }
 
-    SSL_set_fd(_ssl.get(), _sock);
-    SSL_set_tlsext_host_name(_ssl.get(), _h.data()); //SNI
+    SSL_set_fd(_ssl.get(), static_cast<int>(_sock));
+    if (!_isIp)
+        SSL_set_tlsext_host_name(_ssl.get(), _h.constData()); //SNI
+    if (!configVerify(_ctx.get(), _ssl.get(), _h))
+        return "";
 
+    ERR_clear_error();
     int _ret = SSL_connect(_ssl.get());
     if (_ret <= 0)
     {
         int _err = SSL_get_error(_ssl.get(), _ret);
-        emit errorOccurred("Erro ao criar conexão SSL :" + QString::number(_err) + " - " + getErrorName(_err));
+        const long _verify = SSL_get_verify_result(_ssl.get());
+        if (this->m_verifyMode && (_verify != X509_V_OK))
+        {
+            emit errorOccurred("Certificado do servidor " + QString::fromUtf8(_h) + " não confiável: " +
+                               QString::fromUtf8(X509_verify_cert_error_string(_verify)) +
+                               " (" + QString::number(_verify) + ").");
+            return "";
+        }
+        QString _detail = getSslErrorText();
+        emit errorOccurred("Erro ao criar conexão SSL :" + QString::number(_err) + " - " + getErrorName(_err) +
+                           (_detail.isEmpty() ? QString() : " - " + _detail));
         return "";
     }
 
-    if (sendPacket(_ssl.get(), getCommand(host, data)))
+    if (sendPacket(_ssl.get(), getCommand(_url, data)))
         receivePacket(_ssl.get());
 
     SSL_shutdown(_ssl.get());
 
     return this->m_data;
+}
+
+HttpOpenSSL::TSocket HttpOpenSSL::connectHost(const QByteArray &host, const int &port, const int &timeout)
+{
+    //getaddrinfo: IPv4 e IPv6, tenta cada endereço retornado até conectar
+    struct addrinfo _hints;
+    memset(&_hints, 0, sizeof(_hints));
+    _hints.ai_family = AF_UNSPEC;
+    _hints.ai_socktype = SOCK_STREAM;
+    _hints.ai_protocol = IPPROTO_TCP;
+    struct addrinfo *_res = NULL;
+    const int _rc = getaddrinfo(host.constData(), QByteArray::number(port).constData(), &_hints, &_res);
+    if ((_rc != 0) || (_res == NULL))
+    {
+#ifdef _WIN32
+        const QString _msg = "código " + QString::number(_rc);
+#else
+        const QString _msg = QString::fromLocal8Bit(gai_strerror(_rc));
+#endif
+        emit errorOccurred("Erro ao identificar o host " + QString::fromUtf8(host) + ": " + _msg + ".");
+        return INVALID_SOCK;
+    }
+
+#ifdef _WIN32
+    DWORD _tv = timeout;
+#else
+    struct timeval _tv;
+    _tv.tv_sec = timeout / 1000;
+    _tv.tv_usec = (timeout % 1000) * 1000;
+#endif
+
+    TSocket _sock = INVALID_SOCK;
+    for (struct addrinfo *_ai = _res; _ai != NULL; _ai = _ai->ai_next)
+    {
+        _sock = socket(_ai->ai_family, _ai->ai_socktype, _ai->ai_protocol);
+        if (_sock == INVALID_SOCK)
+            continue;
+        setsockopt(_sock, SOL_SOCKET, SO_RCVTIMEO, (const char *)&_tv, sizeof(_tv));
+        setsockopt(_sock, SOL_SOCKET, SO_SNDTIMEO, (const char *)&_tv, sizeof(_tv));
+        if (::connect(_sock, _ai->ai_addr, static_cast<int>(_ai->ai_addrlen)) == 0)
+            break;
+        closeSocket(_sock);
+        _sock = INVALID_SOCK;
+    }
+    freeaddrinfo(_res);
+
+    if (_sock == INVALID_SOCK)
+        emit errorOccurred("Erro ao conectar ao servidor " + QString::fromUtf8(host) + ":" + QString::number(port) + ".");
+    return _sock;
+}
+
+bool HttpOpenSSL::configVerify(SSL_CTX *ctx, SSL *ssl, const QByteArray &host)
+{
+    //mesmo parâmetro do HttpQt: ConfWebServices::set_verificarSslSocket
+    if (!this->m_verifyMode)
+    {
+        SSL_set_verify(ssl, SSL_VERIFY_NONE, NULL);
+        return true;
+    }
+
+    //raízes confiáveis do sistema; falha aqui não é fatal, a cadeia do A1 completa abaixo
+    SSL_CTX_set_default_verify_paths(ctx);
+#if defined(_WIN32) && (OPENSSL_VERSION_NUMBER >= 0x30200000L)
+    SSL_CTX_load_verify_store(ctx, "org.openssl.winstore:");
+#endif
+    //cadeia do certificado A1 (ICP-Brasil), que costuma faltar no repositório do sistema
+    X509_STORE *_store = SSL_CTX_get_cert_store(ctx);
+    for (int i = 0; i < sk_X509_num(m_ca); ++i)
+        X509_STORE_add_cert(_store, sk_X509_value(m_ca, i));
+    //AC intermediária da cadeia do A1 vale como âncora mesmo sem a raiz
+    X509_STORE_set_flags(_store, X509_V_FLAG_PARTIAL_CHAIN);
+    ERR_clear_error();
+
+    //confere o nome (ou IP) do servidor no certificado
+    X509_VERIFY_PARAM *_param = SSL_get0_param(ssl);
+    X509_VERIFY_PARAM_set_hostflags(_param, X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS);
+    const int _ok = QHostAddress(QString::fromUtf8(host)).isNull()
+                    ? SSL_set1_host(ssl, host.constData())
+                    : X509_VERIFY_PARAM_set1_ip_asc(_param, host.constData());
+    if (_ok != 1)
+    {
+        emit errorOccurred("Erro ao configurar a verificação do certificado do servidor " + QString::fromUtf8(host) + ".");
+        return false;
+    }
+    SSL_set_verify(ssl, SSL_VERIFY_PEER, NULL);
+    return true;
 }
 
 bool HttpOpenSSL::sendPacket(SSL *ssl, const QByteArray &buf)
@@ -283,12 +380,25 @@ QByteArray HttpOpenSSL::decodeChunked(const QByteArray &body)
     return _res;
 }
 
-QByteArray HttpOpenSSL::getCommand(const QByteArray &host, const QByteArray &data)
+QByteArray HttpOpenSSL::getCommand(const QUrl &url, const QByteArray &data)
 {
     QByteArray _http;
 
-    _http.append("POST " + getHostName(host, THost::server) + " HTTP/1.1\r\n");
-    _http.append("Host: " + getHostName(host, THost::host) + "\r\n");
+    QByteArray _path = url.path(QUrl::FullyEncoded).toUtf8();
+    if (_path.isEmpty())
+        _path = "/";
+    if (url.hasQuery())
+        _path += "?" + url.query(QUrl::FullyEncoded).toUtf8();
+
+    //IPv6 literal vai entre colchetes; porta só quando não for a padrão
+    QByteArray _host = url.host(QUrl::FullyEncoded).toUtf8();
+    if (_host.contains(':'))
+        _host = "[" + _host + "]";
+    if (url.port(443) != 443)
+        _host += ":" + QByteArray::number(url.port());
+
+    _http.append("POST " + _path + " HTTP/1.1\r\n");
+    _http.append("Host: " + _host + "\r\n");
     _http.append("Content-Type: " + m_contentType + "\r\n");
     _http.append("Content-Length: " + QByteArray::number(data.size()) + "\r\n");
     _http.append("Connection: close\r\n\r\n");
@@ -297,21 +407,19 @@ QByteArray HttpOpenSSL::getCommand(const QByteArray &host, const QByteArray &dat
     return _http;
 }
 
-QByteArray HttpOpenSSL::getHostName(const QByteArray &host, const THost &tipo)
+QString HttpOpenSSL::getSslErrorText()
 {
-    QString _host;
-
-    if (tipo == THost::host)
+    QString _txt;
+    char _buf[256];
+    unsigned long _e;
+    while ((_e = ERR_get_error()) != 0)
     {
-        _host = CppUtility::extractStr(QString(host), "//", ".br");
-        return (_host.mid(2, _host.length() - 2).toUtf8());
+        ERR_error_string_n(_e, _buf, sizeof(_buf));
+        if (!_txt.isEmpty())
+            _txt += "; ";
+        _txt += QString::fromUtf8(_buf);
     }
-    else
-    {
-        _host = CppUtility::extractStr(QString(host), ".br", "");
-        return (_host.mid(3, _host.length() - 3).toUtf8());
-    }
-
+    return _txt;
 }
 
 QString HttpOpenSSL::getErrorName(const int &err)

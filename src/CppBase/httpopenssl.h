@@ -22,6 +22,7 @@ limitations under the License.
 #define HTTPOPENSSL_H
 
 #include <QObject>
+#include <QUrl>
 #include <memory>
 #include <QDebug>
 #ifdef __linux__
@@ -49,6 +50,7 @@ limitations under the License.
 #include <openssl/conf.h>
 #include <openssl/err.h>
 #include <openssl/ssl.h>
+#include <openssl/x509v3.h>
 #include <CppBase/cppbrasil_global.h>
 #include <CppBase/httpclient.h>
 #include <CppBase/cppcrypto.h>
@@ -58,24 +60,32 @@ class CPPBASE_EXPORT HttpOpenSSL : public HttpClient
 {
     Q_OBJECT
 public:
-    HttpOpenSSL(const CppCrypto* crypto, const int &timeout = 0);
+    HttpOpenSSL(const CppCrypto* crypto, const int &timeout = 0,
+                const bool &verifyMode = true);
     ~HttpOpenSSL();
 
     virtual QByteArray send(const QByteArray &host, const QByteArray &data);
 
+#ifdef _WIN32
+    typedef SOCKET TSocket;
+#else
+    typedef int TSocket;
+#endif
+
 private:
-    enum THost {host = 0, server = 1};
     EVP_PKEY *m_pkey = NULL;
     X509 *m_cert = NULL;
     STACK_OF(X509) *m_ca = NULL;
+    TSocket connectHost(const QByteArray &host, const int &port, const int &timeout);
+    bool configVerify(SSL_CTX *ctx, SSL *ssl, const QByteArray &host);
     bool sendPacket(SSL *ssl, const QByteArray &buf);
     void receivePacket(SSL *ssl);
     bool responseComplete(const QByteArray &data);
     QByteArray headerValue(const QByteArray &header, const QByteArray &name);
     QByteArray decodeChunked(const QByteArray &body);
-    QByteArray getCommand(const QByteArray &host, const QByteArray &data);
-    QByteArray getHostName(const QByteArray &host, const THost &tipo);
+    QByteArray getCommand(const QUrl &url, const QByteArray &data);
     QString getErrorName(const int &err);
+    QString getSslErrorText();
 };
 
 #endif // HTTPOPENSSL_H
