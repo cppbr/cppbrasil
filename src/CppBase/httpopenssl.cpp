@@ -287,6 +287,7 @@ void HttpOpenSSL::receivePacket(SSL *ssl)
 {
     int _len;
     int _err = SSL_ERROR_NONE;
+    bool _timedOut = false;
     QByteArray _data;
     QByteArray _buf;
     _buf.resize(1024 * 8);
@@ -296,13 +297,21 @@ void HttpOpenSSL::receivePacket(SSL *ssl)
         _len = SSL_read(ssl, _buf.data(), _buf.size());
         if (_len <= 0)
         {
+#ifdef _WIN32
+            //no Winsock o SO_RCVTIMEO expirado retorna WSAETIMEDOUT, que o OpenSSL informa
+            //como SSL_ERROR_SYSCALL; ler antes de qualquer outra chamada
+            const int _sysErr = WSAGetLastError();
+#endif
             _err = SSL_get_error(ssl, _len);
+#ifdef _WIN32
+            _timedOut = (_err == SSL_ERROR_SYSCALL) && (_sysErr == WSAETIMEDOUT);
+#endif
             break;
         }
         _data.append(_buf.constData(), _len);
     }
 
-    if ((_err == SSL_ERROR_WANT_READ) || (_err == SSL_ERROR_WANT_WRITE))
+    if (_timedOut || (_err == SSL_ERROR_WANT_READ) || (_err == SSL_ERROR_WANT_WRITE))
     {
         //socket bloqueante: só acontece quando o SO_RCVTIMEO expira
         emit errorOccurred("Erro ao ler dados retornados: tempo de resposta esgotado (timeout).");
