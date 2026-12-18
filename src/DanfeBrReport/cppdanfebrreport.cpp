@@ -113,6 +113,24 @@ QString crt(const Crt &v)
     }
 }
 
+//Tipo de Regime de Apuração do IBS e da CBS (NT 2026.010 item 4.2), da tag emit/tpRegimeIBSCBS
+//(NT 2026.005). Sem a tag, o campo fica em branco.
+QString regimeIBSCBS(const TpRegimeIBSCBS &v)
+{
+    switch (v)
+    {
+    case TpRegimeIBSCBS::SimplesRegimeRegular:
+        return QStringLiteral("1 - SIMPLES NACIONAL COM APURAÇÃO PELO REGIME REGULAR");
+    case TpRegimeIBSCBS::PendenteSimplesNacional:
+        return QStringLiteral("2 - OPÇÃO PELO SIMPLES NACIONAL PENDENTE");
+    case TpRegimeIBSCBS::PendenteSimplesExcesso:
+        return QStringLiteral("3 - OPÇÃO PELO SIMPLES NACIONAL PENDENTE, EXCESSO DE SUBLIMITE");
+    case TpRegimeIBSCBS::PendenteSimplesRegimeRegular:
+        return QStringLiteral("4 - OPÇÃO PELO SIMPLES NACIONAL PENDENTE, APURAÇÃO PELO REGIME REGULAR");
+    default: return QString();
+    }
+}
+
 QString freteParaTexto(const ModFrete &v)
 {
     switch (v)
@@ -821,8 +839,7 @@ QVariantMap CppDanfeBrReport::variaveis() const
     _v.insert(QStringLiteral("emit_IM"), _emit->get_IM());
     _v.insert(QStringLiteral("emit_doc"), cnpjCpf(_emit->get_CNPJ(), _emit->get_CPF()));
     _v.insert(QStringLiteral("emit_CRT"), crt(_emit->get_CRT()));
-    //campo reservado pela NT 2026.010: não imprimir conteúdo até a publicação da origem da informação.
-    _v.insert(QStringLiteral("emit_regimeIBSCBS"), QString());
+    _v.insert(QStringLiteral("emit_regimeIBSCBS"), regimeIBSCBS(_emit->get_tpRegimeIBSCBS()));
     _v.insert(QStringLiteral("tem_logo"),
               !this->m_pathLogo.isEmpty() && CppUtility::fileExists(this->m_pathLogo));
 
