@@ -12,7 +12,7 @@ eletrônicos brasileiros.
 |---|---|---|
 | `CppNFe` | `CppNFe/` e `CppBase/` | Geração, leitura, assinatura, validação e transmissão de NF-e (modelo 55) e NFC-e (modelo 65). Inclui a base comum de `CppBase/`: XML (libxml2), criptografia e certificado (OpenSSL), HTTP e utilitários, compilada dentro da própria `CppNFe`. |
 | `CppDanfe` | `CppDanfe/` | Dados e regras do DANFE. Opcional. |
-| `CppDanfeBrReport` | `DanfeBrReport/` | Impressão do DANFE da NF-e com o [BrReport](https://github.com/cppbr/BrReport), no leiaute da NT 2026.010 v1.10. Opcional. |
+| `CppDanfeBrReport` | `DanfeBrReport/` | Impressão do DANFE com o [BrReport](https://github.com/cppbr/BrReport): NF-e no leiaute da NT 2026.010 v1.10 (`CppDanfeBrReport`), DANFE NFC-e e DANFE Simplificado Tipo 2 da NT 2026.003 (`CppDanfeNFCeBrReport`). Opcional. |
 
 Consulte o histórico de commits do repositório para ver as alterações, incluindo mudanças de compatibilidade.
 
@@ -229,6 +229,23 @@ danfe.valorComercialNota(161.50);      // valor final cobrado; deve ser igual ao
 
 O que não for informado sai com o valor do XML. O total da nota é o `vNFTot` e, na falta dele, o valor comercial
 informado ou o `vNF`.
+
+O DANFE NFC-e (modelo 65) e o DANFE Simplificado Tipo 2 (NF-e modelo 55 com `tpImp=6`, NT 2026.003) usam a
+`CppDanfeNFCeBrReport`, com um modelo `.brt` de bobina (largura mínima de 56 mm e QR Code de no mínimo 25 x 25 mm). No
+Tipo 2 emitido em contingência off-line (`tpEmis=9`), o documento sai com duas vias, a do consumidor e a "Via do
+Estabelecimento"; `imprimirViaEstabelecimento()` muda esse padrão.
+
+```cpp
+#include <DanfeBrReport/CppDanfeNFCeBrReport>
+
+CppDanfeNFCeBrReport danfe(cppnfe, 0);
+danfe.caminhoArquivo("danfe-nfce.brt"); // modelo de bobina (obrigatório)
+danfe.imprimir(false);                  // direto na impressora padrão, sem o diálogo
+```
+
+O modelo de bobina recebe os itens na fonte de dados `itens` (`prod_cProd`, `prod_xProd`, `prod_qCom`, `prod_uCom`,
+`prod_vUnCom`, `prod_vProd`), as formas de pagamento em `pagamentos` (`pag_tPag`, `pag_vPag`) e o restante em variáveis
+do relatório; os objetos `qrCode` e `logo` são preenchidos pelo código.
 
 Os XSDs da NF-e não acompanham a biblioteca: informe a pasta deles na configuração (`ConfigNFe::arquivos`) para que a
 assinatura e a validação funcionem.

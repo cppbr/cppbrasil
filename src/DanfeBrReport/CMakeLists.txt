@@ -11,6 +11,8 @@ endif()
 add_library(CppDanfeBrReport SHARED
     cppdanfebrreport.h
     cppdanfebrreport.cpp
+    cppdanfenfcebrreport.h
+    cppdanfenfcebrreport.cpp
 )
 
 target_compile_definitions(CppDanfeBrReport PRIVATE CPPDANFEBRREPORT_LIBRARY)
@@ -27,6 +29,8 @@ install(TARGETS CppDanfeBrReport)
 install(FILES
     cppdanfebrreport.h
     CppDanfeBrReport
+    cppdanfenfcebrreport.h
+    CppDanfeNFCeBrReport
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/DanfeBrReport
     COMPONENT devel
 )
