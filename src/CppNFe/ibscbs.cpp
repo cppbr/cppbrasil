@@ -551,6 +551,7 @@ void GIBSCBS::clear()
 {
     m_vBC = 0.0;
     m_vIBS = 0.0;
+    m_informado = false;
     gIBSUF->clear();
     gIBSMun->clear();
     gCBS->clear();
@@ -561,7 +562,8 @@ void GIBSCBS::clear()
 
 bool GIBSCBS::isEmpty() const
 {
-    return gRedBC->isEmpty() &&
+    return !m_informado &&
+           gRedBC->isEmpty() &&
            qFuzzyIsNull(m_vBC) &&
            qFuzzyIsNull(m_vIBS) &&
            gIBSUF->isEmpty() &&
@@ -579,6 +581,7 @@ double GIBSCBS::get_vBC() const
 void GIBSCBS::set_vBC(const double &vBC)
 {
     m_vBC = vBC;
+    m_informado = true;
 }
 
 double GIBSCBS::get_vIBS() const

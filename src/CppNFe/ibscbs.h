@@ -245,6 +245,8 @@ private:
 };
 
 //UB15 - gIBSCBS - Grupo de informações do IBS e da CBS
+//O grupo é gerado quando vBC é informado, inclusive com zero: o CST com ind_gIBSCBS=1 exige o
+//grupo (RV UB13-30) mesmo sem valores, como na nota complementar sem valor de produto.
 class CPPNFE_EXPORT GIBSCBS
 {
 public:
@@ -265,6 +267,7 @@ public:
 private:
     double m_vBC = 0.0;
     double m_vIBS = 0.0;
+    bool m_informado = false;
 };
 
 //UB106 - gTransfCred - Transferências de crédito
