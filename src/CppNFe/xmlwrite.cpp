@@ -507,6 +507,26 @@ void XmlWrite::get_dest()
     Dest *_dest = this->m_infNFe->dest.get();
     EnderDest *_enderDest = _dest->enderDest.get();
     const auto &ide = *this->m_infNFe->ide;
+    const auto gravarEnderDest = [&]() { //E05
+        this->m_xmlw->writeStartElement("enderDest");//abertura grupo enderDest
+        this->m_xmlw->writeTextElement("xLgr", _enderDest->get_xLgr());
+        this->m_xmlw->writeTextElement("nro", QString::number(_enderDest->get_nro()));
+        if (!_enderDest->get_xCpl().isEmpty())
+            this->m_xmlw->writeTextElement("xCpl", _enderDest->get_xCpl());
+        this->m_xmlw->writeTextElement("xBairro", _enderDest->get_xBairro());
+        this->m_xmlw->writeTextElement("cMun", QString::number(_enderDest->get_cMun()));
+        this->m_xmlw->writeTextElement("xMun", _enderDest->get_xMun());
+        this->m_xmlw->writeTextElement("UF", _enderDest->get_UF());
+        if (_enderDest->get_CEP() > 0)
+            this->m_xmlw->writeTextElement("CEP", QString::number(_enderDest->get_CEP()));
+        if (_enderDest->get_cPais() > 0)
+            this->m_xmlw->writeTextElement("cPais", QString::number(_enderDest->get_cPais()));
+        if (!_enderDest->get_xPais().isEmpty())
+            this->m_xmlw->writeTextElement("xPais", _enderDest->get_xPais());
+        if (!_enderDest->get_fone().isEmpty())
+            this->m_xmlw->writeTextElement("fone", _enderDest->get_fone());
+        this->m_xmlw->writeEndElement();//fechamento grupo enderDest
+    };
     //Quando 65 só deverá existir caso algum dos campos abaixo não esteja vazio
     if (this->m_infNFe->ide->get_mod() == ModeloDF::NFCe)
     {
@@ -531,6 +551,9 @@ void XmlWrite::get_dest()
                 else
                    this->m_xmlw->writeTextElement("xNome", _dest->get_xNome());
             }
+            //opcional na NFC-e; obrigatório na entrega em domicílio (indPres=4, rejeição 788)
+            if (!_enderDest->get_xLgr().isEmpty())
+                gravarEnderDest();
             //No caso de NFC-e informar indIEDest=9 e não informar a tag IE;
             this->m_xmlw->writeTextElement("indIEDest", ConvNF::indIEDestToStr(IndIEDest::NaoContribuinte));
             if (!_dest->get_cCIBObra().isEmpty()) //E20
@@ -566,24 +589,7 @@ void XmlWrite::get_dest()
         //enderDest - E05
         if (!tipo2 || !_enderDest->get_xLgr().isEmpty())
         {
-            this->m_xmlw->writeStartElement("enderDest");//abertura grupo enderDest
-            this->m_xmlw->writeTextElement("xLgr", _enderDest->get_xLgr());
-            this->m_xmlw->writeTextElement("nro", QString::number(_enderDest->get_nro()));
-            if (!_enderDest->get_xCpl().isEmpty())
-                this->m_xmlw->writeTextElement("xCpl", _enderDest->get_xCpl());
-            this->m_xmlw->writeTextElement("xBairro", _enderDest->get_xBairro());
-            this->m_xmlw->writeTextElement("cMun", QString::number(_enderDest->get_cMun()));
-            this->m_xmlw->writeTextElement("xMun", _enderDest->get_xMun());
-            this->m_xmlw->writeTextElement("UF", _enderDest->get_UF());
-            if (_enderDest->get_CEP() > 0)
-                this->m_xmlw->writeTextElement("CEP", QString::number(_enderDest->get_CEP()));
-            if (_enderDest->get_cPais() > 0)
-                this->m_xmlw->writeTextElement("cPais", QString::number(_enderDest->get_cPais()));
-            if (!_enderDest->get_xPais().isEmpty())
-                this->m_xmlw->writeTextElement("xPais", _enderDest->get_xPais());
-            if (!_enderDest->get_fone().isEmpty())
-                this->m_xmlw->writeTextElement("fone", _enderDest->get_fone());
-            this->m_xmlw->writeEndElement();//fechamento grupo enderDest
+            gravarEnderDest();
         }
 
         const auto indIEDest = tipo2 && _dest->get_indIEDest() == IndIEDest::None

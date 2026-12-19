@@ -144,7 +144,15 @@ void Nfe::assinarXML(const ConfigNFe *config)
                                            ? ide.get_tpEmis() == TpEmis::Contingencia_Offline
                                            : ide.get_tpEmis() != TpEmis::Normal);
     CppLibXml2 libxml(crypto, config->arquivos->get_caminhoSchema().toUtf8());
-    QByteArray xml = this->m_xml_original.toUtf8();
+    QString original = this->m_xml_original;
+    // Nota carregada já assinada: descarta a assinatura anterior (e, na emissão off-line, o
+    // suplemento que a própria assinatura inclui) para não duplicar os grupos.
+    original.remove(QRegularExpression(QStringLiteral("<Signature[ >].*</Signature>"),
+                                       QRegularExpression::DotMatchesEverythingOption));
+    if (offline)
+        original.remove(QRegularExpression(QStringLiteral("<infNFeSupl>.*</infNFeSupl>"),
+                                           QRegularExpression::DotMatchesEverythingOption));
+    QByteArray xml = original.toUtf8();
     const QByteArray uri = QByteArray("NFe") + this->m_chaveacesso.toUtf8();
 
     QByteArray resultado;
