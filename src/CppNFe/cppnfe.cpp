@@ -28,6 +28,7 @@ CppNFe::CppNFe():
    connect(notafiscal.get(), SIGNAL(wsChange(WebServicesNF)), this, SIGNAL(wsChange(WebServicesNF)));
    connect(notafiscal.get(), SIGNAL(errorOccurred(QString)), this, SIGNAL(errorOccurred(QString)));
    connect(eventos.get(), SIGNAL(wsChange(WebServicesNF)), this, SIGNAL(wsChange(WebServicesNF)));
+   connect(eventos.get(), SIGNAL(errorOccurred(QString)), this, SIGNAL(errorOccurred(QString)));
 }
 
 CppNFe::~CppNFe()

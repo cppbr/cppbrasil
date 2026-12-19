@@ -40,6 +40,9 @@ QByteArray HttpQt::send(const QByteArray &host, const QByteArray &data)
     int _timeout = (this->m_timeout > 0) ? this->m_timeout : 15000;
     std::unique_ptr<QNetworkRequest> _request(new QNetworkRequest(QUrl(host)));
     configSSL(_request.get());
+    //o Qt negocia HTTP/2 por padrão; há servidores da SEFAZ (ex.: SVC-AN) que recusam o POST
+    //nesse protocolo e exigem HTTP/1.1
+    _request->setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
     _request->setTransferTimeout(_timeout);
     _request->setHeader(QNetworkRequest::ContentTypeHeader, m_contentType);
 
