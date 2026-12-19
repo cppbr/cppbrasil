@@ -202,11 +202,12 @@ A aplicação precisa encontrar, no `PATH` ou na própria pasta do executável, 
 
 ## Uso na aplicação
 
-Os includes seguem o nome do módulo (`<CppNFe/...>`, `<CppBase/...>`, `<CppDanfe/...>` e `<DanfeBrReport/...>`), e
-os arquivos de `CppBase/` fazem parte da `CppNFe`: ligue apenas `-lCppNFe`. Para o DANFE, use
-`-lCppDanfeBrReport -lCppDanfe -lCppNFe` (os cabeçalhos do BrReport não são necessários na aplicação). Em
-um projeto CMake que inclui a CppBrasil com
-`add_subdirectory`, basta ligar ao alvo `CppNFe` ou `CppDanfeBrReport`.
+Os includes seguem o nome do módulo (`<CppNFe/...>`, `<CppBase/...>`, `<CppDanfe/...>`, `<DanfeBrReport/...>` e
+`<DanfeEscPos/...>`), e os arquivos de `CppBase/` fazem parte da `CppNFe`: ligue apenas `-lCppNFe`. Para o DANFE, use
+`-lCppDanfeBrReport -lCppDanfe -lCppNFe` (os cabeçalhos do BrReport não são necessários na aplicação). Para o DANFE em
+impressora térmica, use `-lCppDanfeEscPos -lCppDanfe -lCppNFe -lCppEscPos` (a aplicação usa os cabeçalhos da CppEscPos).
+Em um projeto CMake que inclui a CppBrasil com `add_subdirectory`, basta ligar ao alvo `CppNFe`, `CppDanfeBrReport` ou
+`CppDanfeEscPos`.
 
 ```cpp
 #include <DanfeBrReport/CppDanfeBrReport>
@@ -256,6 +257,36 @@ do relatório; os objetos `qrCode` e `logo` são preenchidos pelo código.
 
 Os XSDs da NF-e não acompanham a biblioteca: informe a pasta deles na configuração (`ConfigNFe::arquivos`) para que a
 assinatura e a validação funcionem.
+
+### Impressora térmica ESC/POS
+
+A `CppDanfeEscPos` imprime o DANFE NFC-e e o DANFE Simplificado Tipo 2 direto na impressora térmica, sem modelo `.brt` e
+sem o BrReport. Exige a opção `CPPBRASIL_BUILD_DANFE_ESCPOS=ON`. A impressora é configurada pela aplicação, com a classe
+da CppEscPos correspondente ao fabricante:
+
+```cpp
+#include <DanfeEscPos/CppDanfeEscPos>
+
+CppEscPosDaruma impressora;             // ou CppEscPos (Epson), CppEscPosBematech, CppEscPosElgin, CppEscPosStar
+impressora.set_porta("COM6:115200,8,N,1,N");
+impressora.set_colunasFonteNormal(48);
+impressora.set_paginaCodigo(EscPosPaginaCodigo::CP1252); // conforme a impressora; o padrão é CP850
+
+CppDanfeEscPos danfe(cppnfe, 0);
+danfe.set_posPrinter(&impressora);
+danfe.caminhoLogo("logo.png");          // opcional
+if (!danfe.imprimir())                  // ou imprimirResumido() (sem os itens) e imprimirCancelado()
+    qWarning() << danfe.erro();
+```
+
+- **Acentos trocados:** a página de código informada não é a da impressora. A Daruma testada usa `CP1252`.
+- **Logotipo:** a imagem não é reduzida. Use um arquivo com a largura máxima da bobina (576 pontos na de 80 mm). A Daruma
+  testada não centraliza a imagem: inclua a margem branca no próprio arquivo.
+- **Logotipo e QR Code laterais:** nas impressoras Bematech, Daruma e Elgin saem sempre centralizados.
+
+Cupom de teste impresso em uma Daruma de 80 mm (dados fictícios, em homologação):
+
+<img src="doc/danfe-nfce-escpos.png" alt="DANFE NFC-e impresso em impressora térmica ESC/POS" width="320">
 
 ### Tabela cClassTrib (opcional)
 
