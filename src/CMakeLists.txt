@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 3.14)
 project(CppBrasil LANGUAGES CXX)
 
 option(CPPBRASIL_BUILD_DANFE "Compila a CppDanfe e a CppDanfeBrReport, impressão do DANFE com o BrReport" ON)
+option(CPPBRASIL_BUILD_DANFE_ESCPOS "Compila a CppDanfeEscPos, impressão do DANFE térmico com a CppEscPos" OFF)
+option(CPPBRASIL_BUILD_TESTS "Compila testes unitários do CppBrasil" OFF)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOUIC ON)
@@ -49,7 +51,18 @@ endif()
 add_subdirectory(CppNFe)
 add_subdirectory(CppBase)
 
-if(CPPBRASIL_BUILD_DANFE)
+if(CPPBRASIL_BUILD_TESTS)
+    enable_testing()
+endif()
+
+if(CPPBRASIL_BUILD_DANFE OR CPPBRASIL_BUILD_DANFE_ESCPOS)
     add_subdirectory(CppDanfe)
+endif()
+
+if(CPPBRASIL_BUILD_DANFE)
     add_subdirectory(DanfeBrReport)
+endif()
+
+if(CPPBRASIL_BUILD_DANFE_ESCPOS)
+    add_subdirectory(DanfeEscPos)
 endif()

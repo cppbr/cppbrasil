@@ -13,6 +13,7 @@ eletrônicos brasileiros.
 | `CppNFe` | `CppNFe/` e `CppBase/` | Geração, leitura, assinatura, validação e transmissão de NF-e (modelo 55) e NFC-e (modelo 65). Inclui a base comum de `CppBase/`: XML (libxml2), criptografia e certificado (OpenSSL), HTTP e utilitários, compilada dentro da própria `CppNFe`. |
 | `CppDanfe` | `CppDanfe/` | Dados e regras do DANFE. Opcional. |
 | `CppDanfeBrReport` | `DanfeBrReport/` | Impressão do DANFE com o [BrReport](https://github.com/cppbr/BrReport): NF-e no leiaute da NT 2026.010 v1.10 (`CppDanfeBrReport`), DANFE NFC-e e DANFE Simplificado Tipo 2 da NT 2026.003 (`CppDanfeNFCeBrReport`). Opcional. |
+| `CppDanfeEscPos` | `DanfeEscPos/` | Impressão direta do DANFE NFC-e e DANFE Simplificado Tipo 2 em bobina térmica ESC/POS usando a [CppEscPos](https://github.com/cppbr/CppEscPos) (`CppDanfeEscPos`). Opcional. |
 
 Consulte o histórico de commits do repositório para ver as alterações, incluindo mudanças de compatibilidade.
 
@@ -28,7 +29,8 @@ Ambientes testados: Linux, Windows e Android.
 | OpenSSL | 1.1.1 ou superior | Recomendado 3.x; a série 1.1.1 está fora de suporte. |
 | libxml2 | 2.12 ou superior | Recomendado 2.13 ou superior (veja [libxml2](#libxml2-versão-e-recompilação)). |
 | zlib | qualquer | No Windows, sem zlib instalada, é usada a que acompanha o Qt. |
-| BrReport | 0.2 ou superior | Apenas para o DANFE; exige também os módulos `Gui`, `Widgets` e `PrintSupport` do Qt. |
+| BrReport | 0.2 ou superior | Apenas para a `CppDanfeBrReport`; exige também os módulos `Gui`, `Widgets` e `PrintSupport` do Qt. |
+| CppEscPos | 0.1 ou superior | Apenas para a `CppDanfeEscPos` (impressão térmica ESC/POS); exige também os módulos `Gui` e `Widgets` da `CppDanfe`. |
 | libiconv | | Apenas se a libxml2 tiver sido compilada com ela. |
 
 As dependências não acompanham o projeto: instale-as antes de compilar. O BrReport é compilado e instalado com o
@@ -45,8 +47,10 @@ de build separada do código-fonte.
 
 | Opção do CMake | Padrão | Função |
 |---|---|---|
-| `CPPBRASIL_BUILD_DANFE` | `ON` | Compila a `CppDanfe` e a `CppDanfeBrReport`, que exige o BrReport. Use `OFF` para compilar sem o DANFE. |
-| `CMAKE_PREFIX_PATH` | | Kit do Qt e, no Windows, as pastas de instalação da libxml2 e do BrReport (separados por `;`). |
+| `CPPBRASIL_BUILD_DANFE` | `ON` | Compila a `CppDanfe` e a `CppDanfeBrReport`, que exige o BrReport. Use `OFF` para compilar sem o DANFE do BrReport. |
+| `CPPBRASIL_BUILD_DANFE_ESCPOS` | `OFF` | Compila a `CppDanfe` e a `CppDanfeEscPos`, que exige a CppEscPos (sem depender do BrReport). |
+| `CPPBRASIL_BUILD_TESTS` | `OFF` | Compila os testes unitários dos módulos habilitados com `Qt6::Test`. |
+| `CMAKE_PREFIX_PATH` | | Kit do Qt e, no Windows, as pastas de instalação da libxml2, do BrReport e da CppEscPos (separados por `;`). |
 | `OPENSSL_ROOT_DIR` | | Pasta de instalação do OpenSSL, quando fora dos caminhos padrão. |
 | `CMAKE_INSTALL_PREFIX` | `/usr` no Linux | Destino do `cmake --install`. |
 

@@ -48,4 +48,10 @@ limitations under the License.
 #  define CPPDANFEBRREPORT_EXPORT Q_DECL_IMPORT
 #endif
 
+#if defined(CPPDANFEESCPOS_LIBRARY)
+#  define CPPDANFEESCPOS_EXPORT Q_DECL_EXPORT
+#else
+#  define CPPDANFEESCPOS_EXPORT Q_DECL_IMPORT
+#endif
+
 #endif // CPPNFE_GLOBAL_H
