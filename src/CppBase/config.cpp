@@ -21,7 +21,7 @@ limitations under the License.
 #include "config.h"
 
 ConfCertificado::ConfCertificado():
-   m_crypto(NULL), m_cryptotype(CryptoType::None)
+   m_crypto(NULL), m_cryptotype(CryptoType::None), m_carregarModoLegacy(true)
 {
 }
 
@@ -40,7 +40,7 @@ bool ConfCertificado::carregarCertificado()
 
     //at the moment only openssl
     if (this->m_cryptotype == CryptoType::OpenSSL)
-      this->m_crypto = new CppOpenSSL(this->m_caminho.toUtf8(), this->m_pass.toUtf8());
+      this->m_crypto = new CppOpenSSL(this->m_caminho.toUtf8(), this->m_pass.toUtf8(), this->m_carregarModoLegacy);
 
     int _ret = this->m_crypto->load();
     //add CA after load crypto
@@ -129,6 +129,16 @@ void ConfCertificado::addCaminhoCertificadoAC(const QString &caminho)
 void ConfCertificado::clearListaCertificadoAC()
 {
     this->m_caList.clear();
+}
+
+bool ConfCertificado::get_carregarModoLegacy() const
+{
+    return this->m_carregarModoLegacy;
+}
+
+void ConfCertificado::set_carregarModoLegacy(const bool &carregar)
+{
+    this->m_carregarModoLegacy = carregar;
 }
 
 CppCrypto *ConfCertificado::get_cryptoLib()

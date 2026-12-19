@@ -176,6 +176,7 @@ A aplicação precisa encontrar, no `PATH` ou na própria pasta do executável, 
 `libCppNFe.dll` no MinGW), do Qt (ou use o `windeployqt`), da libxml2 (`libxml2.dll`) e do OpenSSL (`libcrypto-3-x64.dll` e
 `libssl-3-x64.dll`). Com o DANFE no BrReport, também `CppDanfe.dll`, `CppDanfeBrReport.dll`, `brreportcore.dll` e
 `brreportwidgets.dll`.
+Para certificados A1 com algoritmo legado, veja também o [aviso sobre o `legacy.dll`](#certificado-a1-com-algoritmo-legado).
 
 ### MinGW
 
@@ -357,6 +358,49 @@ rh-allow-sha1-signatures = yes
 ```
 
 Windows, Debian e Ubuntu não têm esse bloqueio.
+
+## Certificado A1 com algoritmo legado
+Muitos certificados A1 (`.pfx`) exportados pelo Windows são cifrados com RC2-40, que o OpenSSL 3.x só abre com o módulo
+`legacy`. Por padrão, a biblioteca carrega esse módulo quando o certificado precisa dele. Para não carregar, desligue a
+opção antes de `carregarCertificado()`:
+
+```cpp
+cppnfe->configuracoes->certificado->set_carregarModoLegacy(false); // o padrão é true
+```
+
+Com a opção **ligada**, o módulo tem que existir no computador:
+
+- **Windows:** distribua o `legacy.dll` do mesmo OpenSSL junto da aplicação e aponte a variável de ambiente
+  `OPENSSL_MODULES` para a pasta dele.
+- **Linux:** o módulo é o `legacy.so`. Algumas distribuições o trazem em um pacote separado do OpenSSL.
+
+Com a opção **desligada**, um `.pfx` com RC2-40 não abre, e `get_error()` informa o motivo. Nesse caso, exporte o
+certificado de novo com AES-256. Os certificados já cifrados com algoritmos atuais abrem normalmente.
+
+## Certificado do servidor da SEFAZ: raízes da ICP-Brasil
+Por padrão, a biblioteca verifica o certificado do servidor. Os autorizadores que usam a ICP-Brasil (SVRS, SP, PR, RS,
+BA, MS, MT, AM e outros) exigem a raiz **v10**. Sem ela, a conexão é recusada com "unable to get local issuer
+certificate". Baixe a raiz no site do ITI ([gov.br/iti](https://www.gov.br/iti/pt-br)) e informe o arquivo antes de
+`carregarCertificado()`:
+
+```cpp
+cppnfe->configuracoes->certificado->addCaminhoCertificadoAC("C:/certificados/ICP-Brasilv10.crt");
+```
+
+- **Informe a raiz em todas as instalações.** O Windows pode instalar a v10 sozinho, quando outro programa acessa um
+  servidor da ICP-Brasil. Por isso, a conexão pode funcionar em um computador e falhar em outro. No Linux, a raiz
+  normalmente não acompanha o sistema.
+- **O modo legacy não muda isso.** Ele só serve para abrir o `.pfx`: a raiz é necessária com ele ligado ou desligado, e
+  informar raízes não abre um `.pfx` com RC2-40.
+- **Outras raízes:** as v5, v6, v7, v11 e v12 não eram usadas por nenhum servidor de homologação conferido em dezembro
+  de 2026. Se uma UF mudar de raiz, chame a função também para a nova.
+
+Para conectar sem informar a raiz, é preciso desligar a verificação. Não é recomendado, porque a aplicação deixa de
+confirmar que está falando com o servidor da SEFAZ:
+
+```cpp
+cppnfe->configuracoes->webservices->set_verificarSslSocket(false); // o padrão é true
+```
 
 ## libxml2: versão e recompilação
 - **2.13 ou superior (recomendado):** erros de leitura dos XSDs incluídos pelo schema principal (por exemplo, um

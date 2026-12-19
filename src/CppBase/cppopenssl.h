@@ -48,7 +48,7 @@ limitations under the License.
 class CPPBASE_EXPORT CppOpenSSL: public CppCrypto
 {
 public:
-    CppOpenSSL(const QByteArray &p12path, const QByteArray &pass);
+    CppOpenSSL(const QByteArray &p12path, const QByteArray &pass, const bool &carregarLegacy = true);
     ~CppOpenSSL();
     //same digest function but static
     static bool digest_s(const HashType &hashtype, const QByteArray &input,
@@ -66,6 +66,7 @@ public:
 private:
     QByteArray m_p12path;
     QByteArray m_pass;
+    bool m_carregarLegacy;
     EVP_PKEY *m_pkey = NULL;
     X509 *m_cert = NULL;
     STACK_OF(X509) *m_ca = NULL;

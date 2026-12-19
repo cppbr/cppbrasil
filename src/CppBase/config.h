@@ -56,6 +56,10 @@ public:
     QString get_cnpj() const;
     void addCaminhoCertificadoAC(const QString &caminho);
     void clearListaCertificadoAC();
+    //Permite carregar o módulo legacy do OpenSSL 3 quando o PFX usa algoritmo legado (ex.: RC2-40). Padrão: true.
+    //Informar antes de carregarCertificado(). Depois de carregado, o módulo vale para todo o processo.
+    bool get_carregarModoLegacy() const;
+    void set_carregarModoLegacy(const bool &carregar);
 protected:
     CppCrypto *get_cryptoLib();
 private:
@@ -64,6 +68,7 @@ private:
     QString m_caminho;
     QString m_pass;
     QList<QString> m_caList;
+    bool m_carregarModoLegacy;
 
 };
 

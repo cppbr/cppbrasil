@@ -20,12 +20,16 @@ limitations under the License.
 
 #include "cppopenssl.h"
 #include <QTimeZone>
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+#include <openssl/provider.h>
+#endif
 
 #if OPENSSL_VERSION_NUMBER < 0x10101000L
 #error "CppBrasil requer OpenSSL 1.1.1 ou superior"
 #endif
 
-CppOpenSSL::CppOpenSSL(const QByteArray &p12path, const QByteArray &pass): m_p12path(p12path), m_pass(pass)
+CppOpenSSL::CppOpenSSL(const QByteArray &p12path, const QByteArray &pass, const bool &carregarLegacy):
+    m_p12path(p12path), m_pass(pass), m_carregarLegacy(carregarLegacy)
 {
 }
 
@@ -380,7 +384,7 @@ bool CppOpenSSL::razaoSocial()
         int _index;
         _index = _text.indexOf(QRegularExpression(":"));
 
-        QString _razao(_text.mid(3, _index - 4)); // - 4 = 3 para o início e 1 para a virgura ","
+        QString _razao(_text.mid(3, _index - 3)); // 3 = tamanho de "CN="
         set_razaoSocial(_razao);
         return true;
 
@@ -572,9 +576,35 @@ bool CppOpenSSL::loadOpenssl()
             }
             BIO_free(_bioP12);
 
-            if (PKCS12_parse(_p12, this->m_pass, &this->m_pkey, &m_cert, &m_ca) != 1)
+            ERR_clear_error();
+            bool _parse = PKCS12_parse(_p12, this->m_pass, &this->m_pkey, &m_cert, &m_ca) == 1;
+            bool _legado = false;
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+            //PFX cifrado com algoritmo legado (ex.: RC2-40, comum em A1 exportado pelo Windows):
+            //o OpenSSL 3 só abre com o provider legacy. Carregar um provider explicitamente
+            //desativa a carga automática do default, por isso os dois são carregados.
+            _legado = !_parse && (ERR_GET_REASON(ERR_peek_error()) == ERR_R_UNSUPPORTED);
+            if (_legado && this->m_carregarLegacy)
             {
-                set_error(QStringLiteral("Erro ao carregar Certificado: parse."));
+                OSSL_PROVIDER_load(NULL, "default");
+                if (OSSL_PROVIDER_load(NULL, "legacy") != NULL)
+                {
+                    _parse = PKCS12_parse(_p12, this->m_pass, &this->m_pkey, &m_cert, &m_ca) == 1;
+                    _legado = false;
+                }
+            }
+            ERR_clear_error();
+#endif
+            if (!_parse)
+            {
+                set_error(_legado && !this->m_carregarLegacy
+                          ? QStringLiteral("Erro ao carregar Certificado: o PFX usa um algoritmo legado (RC2-40) e a "
+                                           "opção carregarModoLegacy está desligada.")
+                          : _legado
+                          ? QStringLiteral("Erro ao carregar Certificado: o PFX usa um algoritmo legado (RC2-40) e o "
+                                           "provider legacy do OpenSSL não foi encontrado. Distribua o módulo legacy e "
+                                           "aponte a variável OPENSSL_MODULES para a pasta dele.")
+                          : QStringLiteral("Erro ao carregar Certificado: parse."));
                 PKCS12_free(_p12);
                 return false;
             }
