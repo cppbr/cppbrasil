@@ -353,9 +353,9 @@ bool WSNFe::send(const int &numLote, const QByteArray &xml, const QString &verLa
                                 }
                                 else
                                 {
+                                    //mantém o erro original do envio, já emitido
                                     _ret = StatusRetorno::Erro;
                                     break;
-                                    set_error("Erro ao enviar lote.");
                                 }
                             }
                         }
@@ -365,8 +365,8 @@ bool WSNFe::send(const int &numLote, const QByteArray &xml, const QString &verLa
         }
         else
         {
+            //mantém o erro original do envio, já emitido
             _ret = StatusRetorno::Erro;
-            set_error("Erro ao enviar lote.");
         }
     }
     else
