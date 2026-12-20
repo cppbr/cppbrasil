@@ -829,6 +829,13 @@ XmlRead::XmlRead(Nfe *NFe, const QByteArray &xml): nota(NFe), m_xml(xml)
 
 bool XmlRead::import() const
 {
+    //a leitura dos grupos para na tag de fechamento: um XML truncado ou malformado nunca chegaria a ela
+    QXmlStreamReader _xml(this->m_xml);
+    while (!_xml.atEnd())
+        _xml.readNext();
+    if (_xml.hasError())
+        return false;
+
     return nfe();
 }
 
@@ -1451,7 +1458,7 @@ void XmlRead::set_emite_enderEmit(QXmlStreamReader &xml) const
         {
             _valor = xml.readElementText();
             if (!_valor.isEmpty())
-               nota->infNFe->emite->enderEmit->set_nro(_valor.toInt());
+               nota->infNFe->emite->enderEmit->set_nroTexto(_valor);
         }
         if (xml.name() == QStringLiteral("xCpl")) //C08
         {
@@ -1681,7 +1688,7 @@ void XmlRead::set_dest_enderDest(QXmlStreamReader &xml) const
         {
             _valor = xml.readElementText();
             if (!_valor.isEmpty())
-               nota->infNFe->dest->enderDest->set_nro(_valor.toInt());
+               nota->infNFe->dest->enderDest->set_nroTexto(_valor);
         }
         if (xml.name() == QStringLiteral("xCpl")) //E08
         {
@@ -1962,7 +1969,7 @@ void XmlRead::set_autXML(QXmlStreamReader &xml) const
 {
     //autXML - GA01
     QString _valor;
-    while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("retirada")))
+    while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("autXML")))
     {
         if (xml.name() == QStringLiteral("CNPJ")) //GA02
         {
@@ -2083,7 +2090,7 @@ void XmlRead::set_prod(QXmlStreamReader &xml) const
         {
             _valor = xml.readElementText();
             if (!_valor.isEmpty())
-               nota->infNFe->det->obj->prod->set_NVE(_valor);
+               nota->infNFe->det->obj->prod->add_NVE(_valor);
         }
         if (xml.name() == QStringLiteral("CEST")) //I05c
         {
@@ -3433,7 +3440,7 @@ void XmlRead::set_ICMSUFDest(QXmlStreamReader &xml) const
     QString _valor;
     while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("ICMSUFDest")))
     {
-        if (xml.name() == QStringLiteral("vFCPEfet")) //NA03
+        if (xml.name() == QStringLiteral("vBCUFDest")) //NA03
         {
             _valor = xml.readElementText();
             if (!_valor.isEmpty())
@@ -3516,7 +3523,7 @@ void XmlRead::set_IPI(QXmlStreamReader &xml) const
         {
             _valor = xml.readElementText();
             if (!_valor.isEmpty())
-               nota->infNFe->det->obj->imposto->IPI->set_qSelo(_valor.toInt());
+               nota->infNFe->det->obj->imposto->IPI->set_qSelo(_valor.toLongLong());
         }
         if (xml.name() == QStringLiteral("cEnq")) //O06
         {
@@ -3931,12 +3938,8 @@ void XmlRead::set_obsItem(QXmlStreamReader &xml) const
         {
             while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("obsCont")))
             {
-                if (xml.name() == QStringLiteral("xCampo")) //VA03
-                {
-                    _valor = xml.readElementText();
-                    if (!_valor.isEmpty())
-                       nota->infNFe->det->obj->obsItem->obsCont->set_xCampo(_valor);
-                }
+                if (xml.attributes().hasAttribute("xCampo")) //VA03 - atributo do grupo
+                    nota->infNFe->det->obj->obsItem->obsCont->set_xCampo(xml.attributes().value("xCampo").toString());
                 if (xml.name() == QStringLiteral("xTexto")) //VA04
                 {
                     _valor = xml.readElementText();
@@ -3953,12 +3956,8 @@ void XmlRead::set_obsItem(QXmlStreamReader &xml) const
         {
             while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("obsFisco")))
             {
-                if (xml.name() == QStringLiteral("xCampo")) //VA06
-                {
-                    _valor = xml.readElementText();
-                    if (!_valor.isEmpty())
-                       nota->infNFe->det->obj->obsItem->obsFisco->set_xCampo(_valor);
-                }
+                if (xml.attributes().hasAttribute("xCampo")) //VA06 - atributo do grupo
+                    nota->infNFe->det->obj->obsItem->obsFisco->set_xCampo(xml.attributes().value("xCampo").toString());
                 if (xml.name() == QStringLiteral("xTexto")) //VA07
                 {
                     _valor = xml.readElementText();
@@ -4882,12 +4881,8 @@ void XmlRead::set_infAdic_obsCont(QXmlStreamReader &xml) const
     QString _valor;
     while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("obsCont")))
     {
-        if (xml.name() == QStringLiteral("xCampo")) //Z05
-        {
-            _valor = xml.readElementText();
-            if (!_valor.isEmpty())
-               nota->infNFe->infAdic->obsCont->obj->set_xCampo(_valor);
-        }
+        if (xml.attributes().hasAttribute("xCampo")) //Z05 - atributo do grupo
+            nota->infNFe->infAdic->obsCont->obj->set_xCampo(xml.attributes().value("xCampo").toString());
         if (xml.name() == QStringLiteral("xTexto")) //Z06
         {
             _valor = xml.readElementText();
@@ -4906,12 +4901,8 @@ void XmlRead::set_infAdic_obsFisco(QXmlStreamReader &xml) const
     QString _valor;
     while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("obsFisco")))
     {
-        if (xml.name() == QStringLiteral("xCampo")) //Z08
-        {
-            _valor = xml.readElementText();
-            if (!_valor.isEmpty())
-               nota->infNFe->infAdic->obsFisco->obj->set_xCampo(_valor);
-        }
+        if (xml.attributes().hasAttribute("xCampo")) //Z08 - atributo do grupo
+            nota->infNFe->infAdic->obsFisco->obj->set_xCampo(xml.attributes().value("xCampo").toString());
         if (xml.name() == QStringLiteral("xTexto")) //Z09
         {
             _valor = xml.readElementText();
@@ -5016,7 +5007,7 @@ void XmlRead::set_cana(QXmlStreamReader &xml) const
 {
     //ZC01 - canal
     QString _valor;
-    while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("compra")))
+    while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("cana")))
     {
         if (xml.name() == QStringLiteral("safra")) //ZC02
         {
@@ -5087,17 +5078,13 @@ void XmlRead::set_cana_forDia(QXmlStreamReader &xml) const
     QString _valor;
     while(!(xml.tokenType() == QXmlStreamReader::EndElement && xml.name() == QStringLiteral("forDia")))
     {
-        if (xml.name() == QStringLiteral("dia")) //ZC05
-        {
-            _valor = xml.readElementText();
-            if (!_valor.isEmpty())
-               nota->infNFe->cana->forDia->obj->set_dia(_valor.toInt());
-        }
+        if (xml.attributes().hasAttribute("dia")) //ZC05 - atributo do forDia
+            nota->infNFe->cana->forDia->obj->set_dia(xml.attributes().value("dia").toInt());
         if (xml.name() == QStringLiteral("qtde")) //ZC06
         {
             _valor = xml.readElementText();
             if (!_valor.isEmpty())
-               nota->infNFe->cana->forDia->obj->set_qtde(_valor.toInt());
+               nota->infNFe->cana->forDia->obj->set_qtde(_valor.toDouble());
         }
 
         xml.readNext();
@@ -5117,7 +5104,7 @@ void XmlRead::set_cana_deduc(QXmlStreamReader &xml) const
             if (!_valor.isEmpty())
                nota->infNFe->cana->deduc->obj->set_xDed(_valor);
         }
-        if (xml.name() == QStringLiteral("qtde")) //ZC12
+        if (xml.name() == QStringLiteral("vDed")) //ZC12
         {
             _valor = xml.readElementText();
             if (!_valor.isEmpty())

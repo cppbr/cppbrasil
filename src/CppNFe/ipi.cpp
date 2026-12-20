@@ -63,12 +63,12 @@ void Ipi::set_cSelo(const QString &cSelo)
     this->m_cSelo = cSelo;
 }
 
-int Ipi::get_qSelo() const
+qint64 Ipi::get_qSelo() const
 {
     return this->m_qSelo;
 }
 
-void Ipi::set_qSelo(const int &qSelo)
+void Ipi::set_qSelo(const qint64 &qSelo)
 {
     this->m_qSelo = qSelo;
 }

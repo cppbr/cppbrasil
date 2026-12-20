@@ -96,9 +96,9 @@ QString cnpjCpf(const QString &cnpj, const QString &cpf)
     return QString();
 }
 
-QString numeroEndereco(const int &nro)
+QString numeroEndereco(const QString &nro)
 {
-    return nro > 0 ? QString::number(nro) : QStringLiteral("S/N");
+    return nro.isEmpty() || nro == QStringLiteral("0") ? QStringLiteral("S/N") : nro;
 }
 
 QString crt(const Crt &v)
@@ -362,7 +362,7 @@ struct Seletivo
 template<class T>
 QVariantMap localParaRegistro(const QString &titulo, const T *local)
 {
-    QString _endereco = local->get_xLgr() + QStringLiteral(", ") + numeroEndereco(local->get_nro());
+    QString _endereco = local->get_xLgr() + QStringLiteral(", ") + numeroEndereco(local->get_nroTexto());
     if (!local->get_xCpl().isEmpty())
         _endereco += QStringLiteral(" - ") + local->get_xCpl();
 
@@ -823,7 +823,7 @@ QVariantMap CppDanfeBrReport::variaveis() const
     _v.insert(QStringLiteral("protocolo"), _protocolo);
 
     //----------emitente
-    QString _endereco = _endEmit->get_xLgr() + QStringLiteral(", ") + numeroEndereco(_endEmit->get_nro());
+    QString _endereco = _endEmit->get_xLgr() + QStringLiteral(", ") + numeroEndereco(_endEmit->get_nroTexto());
     if (!_endEmit->get_xCpl().isEmpty())
         _endereco += QStringLiteral(" - ") + _endEmit->get_xCpl();
     _endereco += QStringLiteral(" - ") + _endEmit->get_xBairro() + QLatin1Char('\n')
@@ -856,7 +856,7 @@ QVariantMap CppDanfeBrReport::variaveis() const
     QString _endDestino = _endDest->get_xLgr();
     if (!_endDestino.isEmpty())
     {
-        _endDestino += QStringLiteral(", ") + numeroEndereco(_endDest->get_nro());
+        _endDestino += QStringLiteral(", ") + numeroEndereco(_endDest->get_nroTexto());
         if (!_endDest->get_xCpl().isEmpty())
             _endDestino += QStringLiteral(" - ") + _endDest->get_xCpl();
     }

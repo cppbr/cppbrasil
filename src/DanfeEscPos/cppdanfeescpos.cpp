@@ -50,9 +50,9 @@ QString cep(const int &v)
     return _s.left(5) + QLatin1Char('-') + _s.mid(5);
 }
 
-QString numeroEndereco(const int &nro)
+QString numeroEndereco(const QString &nro)
 {
-    return nro > 0 ? QString::number(nro) : QStringLiteral("S/N");
+    return nro.isEmpty() || nro == QStringLiteral("0") ? QStringLiteral("S/N") : nro;
 }
 
 // Logradouro, número, complemento, bairro, município e UF, sem o país (NT 2026.003, item 3.1.1).
@@ -61,7 +61,7 @@ QString endereco(const T *e)
 {
     if (e->get_xLgr().isEmpty())
         return QString();
-    QString _s = e->get_xLgr() + QStringLiteral(", ") + numeroEndereco(e->get_nro());
+    QString _s = e->get_xLgr() + QStringLiteral(", ") + numeroEndereco(e->get_nroTexto());
     if (!e->get_xCpl().isEmpty())
         _s += QStringLiteral(" - ") + e->get_xCpl();
     if (!e->get_xBairro().isEmpty())

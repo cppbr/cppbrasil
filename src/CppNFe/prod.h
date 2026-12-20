@@ -22,6 +22,7 @@ limitations under the License.
 #define PROD_H
 
 #include <QString>
+#include <QStringList>
 #include <memory>
 #include <CppBase/cppbrasil_global.h>
 #include <CppBase/container.h>
@@ -54,8 +55,10 @@ public:
     void set_xProd(const QString &xProd);
     QString get_NCM() const;
     void set_NCM(const QString &NCM);
-    QString get_NVE() const;
-    void set_NVE(const QString &NVE);
+    QString get_NVE() const; //primeiro NVE informado
+    void set_NVE(const QString &NVE); //substitui todos pelo informado
+    QStringList get_listaNVE() const;
+    void add_NVE(const QString &NVE); //I05a - 0 a 8 ocorrências
     QString get_EXTIPI() const;
     void set_EXTIPI(const QString &EXTIPI);
     QString get_nDPI() const;
@@ -137,7 +140,7 @@ private:
     QString m_cBarra;
     QString m_xProd;
     QString m_NCM;
-    QString m_NVE;
+    QStringList m_NVE;
     QString m_EXTIPI;
     QString m_nDPI; //I07
     QString m_CFOP;

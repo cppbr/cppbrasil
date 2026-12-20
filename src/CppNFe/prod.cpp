@@ -150,12 +150,24 @@ void Prod::set_NCM(const QString &NCM)
 
 QString Prod::get_NVE() const
 {
-    return this->m_NVE;
+    return this->m_NVE.value(0);
 }
 
 void Prod::set_NVE(const QString &NVE)
 {
-    this->m_NVE = NVE;
+    this->m_NVE.clear();
+    this->add_NVE(NVE);
+}
+
+QStringList Prod::get_listaNVE() const
+{
+    return this->m_NVE;
+}
+
+void Prod::add_NVE(const QString &NVE)
+{
+    if (!NVE.isEmpty())
+        this->m_NVE.append(NVE);
 }
 
 QString Prod::get_EXTIPI() const

@@ -21,7 +21,7 @@ limitations under the License.
 #include "enderdest.h"
 
 
-EnderDest::EnderDest(): m_nro(0), m_cMun(0), m_CEP(0), m_cPais(0)
+EnderDest::EnderDest(): m_nro(QStringLiteral("0")), m_cMun(0), m_CEP(0), m_cPais(0)
 {
 }
 
@@ -33,7 +33,7 @@ EnderDest::~EnderDest()
 void EnderDest::clear()
 {
     this->m_xLgr.clear();
-    this->m_nro = 0;
+    this->m_nro = QStringLiteral("0");
     this->m_xCpl.clear();
     this->m_xBairro.clear();
     this->m_cMun = 0;
@@ -57,10 +57,20 @@ void EnderDest::set_xLgr(const QString &xLgr)
 
 int EnderDest::get_nro() const
 {
-    return this->m_nro;
+    return this->m_nro.toInt();
 }
 
 void EnderDest::set_nro(const int &nro)
+{
+    this->m_nro = QString::number(nro);
+}
+
+QString EnderDest::get_nroTexto() const
+{
+    return this->m_nro;
+}
+
+void EnderDest::set_nroTexto(const QString &nro)
 {
     this->m_nro = nro;
 }

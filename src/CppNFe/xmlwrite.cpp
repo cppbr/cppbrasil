@@ -376,8 +376,10 @@ void XmlWrite::get_NFref()
                 this->m_xmlw->writeStartElement("refNFP");//abertura grupo refNFP
                 this->m_xmlw->writeTextElement("cUF", QString::number(_refNFP->get_cUF()));
                 this->m_xmlw->writeTextElement("AAMM", _refNFP->get_AAMM());
-                this->m_xmlw->writeTextElement("CNPJ", _refNFP->get_CNPJ());
-                this->m_xmlw->writeTextElement("CPF", _refNFP->get_CPF());
+                if (!_refNFP->get_CNPJ().isEmpty())
+                    this->m_xmlw->writeTextElement("CNPJ", _refNFP->get_CNPJ());
+                else
+                    this->m_xmlw->writeTextElement("CPF", _refNFP->get_CPF());
                 this->m_xmlw->writeTextElement("IE", _refNFP->get_IE());
                 this->m_xmlw->writeTextElement("mod", _refNFP->get_mod());
                 this->m_xmlw->writeTextElement("serie", QString::number(_refNFP->get_serie()));
@@ -416,14 +418,16 @@ void XmlWrite::get_emit()
     //enderEmit - C05
     this->m_xmlw->writeStartElement("enderEmit"); //abertura grupo enderEmit
     this->m_xmlw->writeTextElement("xLgr", _enderEmit->get_xLgr());
-    this->m_xmlw->writeTextElement("nro", QString::number(_enderEmit->get_nro()));
+    this->m_xmlw->writeTextElement("nro", _enderEmit->get_nroTexto());
     if (!_enderEmit->get_xCpl().isEmpty())
         this->m_xmlw->writeTextElement("xCpl", _enderEmit->get_xCpl());
     this->m_xmlw->writeTextElement("xBairro", _enderEmit->get_xBairro());
     this->m_xmlw->writeTextElement("cMun", QString::number(_enderEmit->get_cMun()));
     this->m_xmlw->writeTextElement("xMun", _enderEmit->get_xMun());
     this->m_xmlw->writeTextElement("UF", _enderEmit->get_UF());
-    this->m_xmlw->writeTextElement("CEP", QString::number(_enderEmit->get_CEP()));
+    //sem CEP informado gera "0", que o schema recusa
+    this->m_xmlw->writeTextElement("CEP", QStringLiteral("%1").arg(_enderEmit->get_CEP(),
+                                   _enderEmit->get_CEP() > 0 ? 8 : 1, 10, QLatin1Char('0')));
     if (_enderEmit->get_cPais() > 0)
         this->m_xmlw->writeTextElement("cPais", QString::number(_enderEmit->get_cPais()));
     if (!_enderEmit->get_xPais().isEmpty())
@@ -493,9 +497,9 @@ void XmlWrite::get_avulsa()
             this->m_xmlw->writeTextElement("dEmi", CppUtility::dateTimeToStr(_avulsa->get_dEmi(),
                                                                           DtH::Date));
         if (_avulsa->get_vDAR() > 0)
-            this->m_xmlw->writeTextElement("vDAR", CppUtility::doubleToStrDecimal(_avulsa->get_vDAR(), 13));
+            this->m_xmlw->writeTextElement("vDAR", CppUtility::doubleToStrDecimal(_avulsa->get_vDAR(), 2));
         this->m_xmlw->writeTextElement("repEmi", _avulsa->get_repEmi());
-        if (!_avulsa->get_dPag().isValid())
+        if (_avulsa->get_dPag().isValid())
             this->m_xmlw->writeTextElement("dPag", CppUtility::dateTimeToStr(_avulsa->get_dPag(),
                                                                              DtH::Date));
         this->m_xmlw->writeEndElement();//fechamento grupo avulsa
@@ -510,7 +514,7 @@ void XmlWrite::get_dest()
     const auto gravarEnderDest = [&]() { //E05
         this->m_xmlw->writeStartElement("enderDest");//abertura grupo enderDest
         this->m_xmlw->writeTextElement("xLgr", _enderDest->get_xLgr());
-        this->m_xmlw->writeTextElement("nro", QString::number(_enderDest->get_nro()));
+        this->m_xmlw->writeTextElement("nro", _enderDest->get_nroTexto());
         if (!_enderDest->get_xCpl().isEmpty())
             this->m_xmlw->writeTextElement("xCpl", _enderDest->get_xCpl());
         this->m_xmlw->writeTextElement("xBairro", _enderDest->get_xBairro());
@@ -518,7 +522,7 @@ void XmlWrite::get_dest()
         this->m_xmlw->writeTextElement("xMun", _enderDest->get_xMun());
         this->m_xmlw->writeTextElement("UF", _enderDest->get_UF());
         if (_enderDest->get_CEP() > 0)
-            this->m_xmlw->writeTextElement("CEP", QString::number(_enderDest->get_CEP()));
+            this->m_xmlw->writeTextElement("CEP", QStringLiteral("%1").arg(_enderDest->get_CEP(), 8, 10, QLatin1Char('0')));
         if (_enderDest->get_cPais() > 0)
             this->m_xmlw->writeTextElement("cPais", QString::number(_enderDest->get_cPais()));
         if (!_enderDest->get_xPais().isEmpty())
@@ -777,8 +781,8 @@ void XmlWrite::get_prod(const int &i)
         this->m_xmlw->writeTextElement("xProd", _prod->get_xProd());
 
     this->m_xmlw->writeTextElement("NCM", _prod->get_NCM());
-    if (!_prod->get_NVE().isEmpty())
-        this->m_xmlw->writeTextElement("NVE", _prod->get_NVE());
+    for (const QString &nve : _prod->get_listaNVE()) //I05a - 0 a 8
+        this->m_xmlw->writeTextElement("NVE", nve);
     if (!_prod->get_CEST().isEmpty())
         this->m_xmlw->writeTextElement("CEST", _prod->get_CEST());
     if (_prod->get_indEscala() != IndEscala::None)
@@ -918,11 +922,11 @@ void XmlWrite::get_prod(const int &i)
             Rastro *_rastro = _prod->rastro->value(j);
             this->m_xmlw->writeStartElement("rastro");//abertura grupo rastro
             this->m_xmlw->writeTextElement("nLote",_rastro->get_nLote());
-            this->m_xmlw->writeTextElement("qLote",QString::number(_rastro->get_qLote()));
+            this->m_xmlw->writeTextElement("qLote", CppUtility::doubleToStrDecimal(_rastro->get_qLote(), 3));
             this->m_xmlw->writeTextElement("dFab", CppUtility::dateTimeToStr(_rastro->get_dFab(),
-                                                                            DtH::DateTime));
+                                                                            DtH::Date));
             this->m_xmlw->writeTextElement("dVal", CppUtility::dateTimeToStr(_rastro->get_dVal(),
-                                                                            DtH::DateTime));
+                                                                            DtH::Date));
             if (!_rastro->get_cAgreg().isEmpty())
                 this->m_xmlw->writeTextElement("cAgreg", _rastro->get_cAgreg());
             this->m_xmlw->writeEndElement();//fechamento grupo rastro
@@ -1602,6 +1606,8 @@ void XmlWrite::get_ICMS(const int &i)
                 _icms->get_CSOSN() == CsosnICMS::ICMSSN300 ||
                 _icms->get_CSOSN() == CsosnICMS::ICMSSN400)
                 cab = "ICMSSN102";
+            else if (_icms->get_CSOSN() == CsosnICMS::ICMSSN203)
+                cab = "ICMSSN202";
 
             this->m_xmlw->writeStartElement(cab); //abertura grupo ICMSSN101, ICMSSN102, etc->->->
             //O XSD só permite omitir a origem em ICMSSN102 e ICMSSN900. A RV N11-10 a dispensa
@@ -1845,6 +1851,7 @@ void XmlWrite::get_IPI(const int &i)
             _ipi->get_CST() == CstIPI::IPI02 ||
             _ipi->get_CST() == CstIPI::IPI03 ||
             _ipi->get_CST() == CstIPI::IPI04 ||
+            _ipi->get_CST() == CstIPI::IPI05 ||
             _ipi->get_CST() == CstIPI::IPI51 ||
             _ipi->get_CST() == CstIPI::IPI52 ||
             _ipi->get_CST() == CstIPI::IPI53 ||
@@ -1923,7 +1930,7 @@ void XmlWrite::get_PIS(const int &i)
             _pis->get_CST() == CstPIS::PIS52 ||
             _pis->get_CST() == CstPIS::PIS53 ||
             _pis->get_CST() == CstPIS::PIS54 ||
-            _pis->get_CST() == CstPIS::PIS56 ||
+            _pis->get_CST() == CstPIS::PIS55 ||
             _pis->get_CST() == CstPIS::PIS56 ||
             _pis->get_CST() == CstPIS::PIS60 ||
             _pis->get_CST() == CstPIS::PIS61 ||
@@ -2040,7 +2047,7 @@ void XmlWrite::get_COFINS(const int &i)
             _cofins->get_CST() == CstCOFINS::COFINS52 ||
             _cofins->get_CST() == CstCOFINS::COFINS53 ||
             _cofins->get_CST() == CstCOFINS::COFINS54 ||
-            _cofins->get_CST() == CstCOFINS::COFINS56 ||
+            _cofins->get_CST() == CstCOFINS::COFINS55 ||
             _cofins->get_CST() == CstCOFINS::COFINS56 ||
             _cofins->get_CST() == CstCOFINS::COFINS60 ||
             _cofins->get_CST() == CstCOFINS::COFINS61 ||
@@ -2170,12 +2177,13 @@ void XmlWrite::get_obsItem(const int &i)
         !_obsItem->obsFisco->get_xCampo().isEmpty() ||
         !_obsItem->obsFisco->get_xTexto().isEmpty())
     {
+        this->m_xmlw->writeStartElement("obsItem");//abertura grupo obsItem
         //obsCont - VA02
         if (!_obsItem->obsCont->get_xCampo().isEmpty() ||
             !_obsItem->obsCont->get_xTexto().isEmpty())
         {
             this->m_xmlw->writeStartElement("obsCont");//abertura grupo obsCont
-            this->m_xmlw->writeTextElement("xCampo", _obsItem->obsCont->get_xCampo());
+            this->m_xmlw->writeAttribute("xCampo", _obsItem->obsCont->get_xCampo());
             this->m_xmlw->writeTextElement("xTexto", _obsItem->obsCont->get_xTexto());
             this->m_xmlw->writeEndElement();//fechamento grupo obsCont
         }
@@ -2184,10 +2192,11 @@ void XmlWrite::get_obsItem(const int &i)
             !_obsItem->obsFisco->get_xTexto().isEmpty())
         {
             this->m_xmlw->writeStartElement("obsFisco");//abertura grupo obsFisco
-            this->m_xmlw->writeTextElement("xCampo", _obsItem->obsFisco->get_xCampo());
+            this->m_xmlw->writeAttribute("xCampo", _obsItem->obsFisco->get_xCampo());
             this->m_xmlw->writeTextElement("xTexto", _obsItem->obsFisco->get_xTexto());
             this->m_xmlw->writeEndElement();//fechamento grupo obsFisco
         }
+        this->m_xmlw->writeEndElement();//fechamento grupo obsItem
     }
 }
 
@@ -2397,7 +2406,7 @@ void XmlWrite::get_transp()
             Vol *_vol = _transp->vol->value(i);
             this->m_xmlw->writeStartElement("vol");//abertura grupo vol
             if (_vol->get_qVol() > 0)
-                this->m_xmlw->writeTextElement("qVol", QString::number(_vol->get_qVol()));
+                this->m_xmlw->writeTextElement("qVol", QString::number(_vol->get_qVol(), 'f', 0));
             if (!_vol->get_esp().isEmpty())
                 this->m_xmlw->writeTextElement("esp", _vol->get_esp());
             if (!_vol->get_marca().isEmpty())
@@ -2566,7 +2575,7 @@ void XmlWrite::get_infAdic()
             for(int i = 0; i < _infAdic->obsCont->count(); ++i)
             {
                 this->m_xmlw->writeStartElement("obsCont");//abertura grupo obsCont
-                this->m_xmlw->writeTextElement("xCampo", _infAdic->obsCont->value(i)->get_xCampo());
+                this->m_xmlw->writeAttribute("xCampo", _infAdic->obsCont->value(i)->get_xCampo());
                 this->m_xmlw->writeTextElement("xTexto", _infAdic->obsCont->value(i)->get_xTexto());
                 this->m_xmlw->writeEndElement();//fechamento grupo obsCont
             }
@@ -2577,7 +2586,7 @@ void XmlWrite::get_infAdic()
             for(int i = 0; i < _infAdic->obsFisco->count(); ++i)
             {
                 this->m_xmlw->writeStartElement("obsFisco");//abertura grupo obsFisco
-                this->m_xmlw->writeTextElement("xCampo", _infAdic->obsFisco->value(i)->get_xCampo());
+                this->m_xmlw->writeAttribute("xCampo", _infAdic->obsFisco->value(i)->get_xCampo());
                 this->m_xmlw->writeTextElement("xTexto", _infAdic->obsFisco->value(i)->get_xTexto());
                 this->m_xmlw->writeEndElement();//fechamento grupo obsFisco
             }
@@ -2651,7 +2660,7 @@ void XmlWrite::get_cana()
             for(int i = 0; i < _cana->forDia->count(); ++i)
             {
                 this->m_xmlw->writeStartElement("forDia");//abertura grupo forDia
-                this->m_xmlw->writeTextElement("dia", QString::number(_cana->forDia->value(i)->get_dia()));
+                this->m_xmlw->writeAttribute("dia", QString::number(_cana->forDia->value(i)->get_dia())); //ZC05
                 this->m_xmlw->writeTextElement("qtde", CppUtility::doubleToStrDecimal(_cana->forDia->value(i)->get_qtde(), 10));
                 this->m_xmlw->writeEndElement();//fechamento grupo forDia
             }

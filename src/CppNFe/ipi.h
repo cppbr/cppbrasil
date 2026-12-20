@@ -35,8 +35,8 @@ public:
     void set_CNPJProd(const QString &CNPJProd);
     QString get_cSelo() const;
     void set_cSelo(const QString &cSelo);
-    int get_qSelo() const;
-    void set_qSelo(const int &qSelo);
+    qint64 get_qSelo() const;
+    void set_qSelo(const qint64 &qSelo);
     QString get_cEnq() const;
     void set_cEnq(const QString &cEnq);
     CstIPI get_CST() const;
@@ -55,7 +55,7 @@ public:
 private:
     QString m_CNPJProd;
     QString m_cSelo;
-    int m_qSelo;
+    qint64 m_qSelo;
     QString m_cEnq;
     CstIPI m_CST;
     double m_vBC;

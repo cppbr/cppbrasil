@@ -243,7 +243,7 @@ void preencherEmitente(Emit &emitente, const QSettings &ini)
 
     auto *ender = emitente.enderEmit.get();
     ender->set_xLgr(ini.value("emitente/xLgr").toString());
-    ender->set_nro(ini.value("emitente/nro").toInt());
+    ender->set_nroTexto(ini.value("emitente/nro").toString());
     ender->set_xCpl(ini.value("emitente/xCpl").toString());
     ender->set_xBairro(ini.value("emitente/xBairro").toString());
     ender->set_cMun(ini.value("emitente/cMun").toInt());
