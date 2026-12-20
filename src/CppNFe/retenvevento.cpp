@@ -4,8 +4,8 @@
 // InfEventoRet class
 //------------------------------------------------------------------------
 
-InfEventoRet::InfEventoRet(): m_cOrgao(0), m_cStat(0), m_tpEvento(TpEvento::None),
-   m_nSeqEvento(0), m_cOrgaoAutor(0)
+InfEventoRet::InfEventoRet(): m_tpAmb(TpAmb::None), m_cOrgao(0), m_cStat(0), m_tpEvento(TpEvento::None),
+   m_nSeqEvento(0), m_cOrgaoAutor(0), m_cUF(0)
 {
 
 }
@@ -34,6 +34,8 @@ void InfEventoRet::clear()
     CppUtil::clearDateTime(this->m_dhRegEvento);
     this->m_nProt.clear();
     this->m_chNFePend.clear();
+    this->m_dhRecbto = QDateTime();
+    this->m_cUF = 0;
 }
 
 QString InfEventoRet::get_Id() const

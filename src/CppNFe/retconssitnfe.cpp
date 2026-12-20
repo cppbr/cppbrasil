@@ -63,7 +63,8 @@ void ProcEventoNFe::set_versao(const QString &versao)
 //RetConsSitNFe---------------------------------------------------
 
 RetConsSitNFe::RetConsSitNFe() :
-    protNFe(new ProtNFe()), retCancNFe(new RetCancNFe()), procEventoNFe(new Container<ProcEventoNFe>)
+    protNFe(new ProtNFe()), retCancNFe(new RetCancNFe()), procEventoNFe(new Container<ProcEventoNFe>),
+    m_tpAmb(TpAmb::None), m_cStat(0), m_cUF(0)
 {
 
 }
@@ -78,6 +79,16 @@ void RetConsSitNFe::clear()
     protNFe->clear();
     retCancNFe->clear();
     procEventoNFe->clear();
+    m_versao.clear();
+    m_Id.clear();
+    m_tpAmb = TpAmb::None;
+    m_verAplic.clear();
+    m_cStat = 0;
+    m_xMotivo.clear();
+    m_cUF = 0;
+    m_dhRecbto = QDateTime();
+    m_chNFe.clear();
+    m_xml.clear();
 }
 
 QString RetConsSitNFe::get_versao() const

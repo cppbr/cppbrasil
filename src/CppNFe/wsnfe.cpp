@@ -793,8 +793,8 @@ bool WSEvento::send(const QByteArray &xml, const QString &verLayout, const QStri
         }
         else
         {
+            //mantém o erro original do envio, já emitido
             _ret = StatusRetorno::Erro;
-            set_error("Erro ao enviar evento.");
         }
     }
     emit wsChange(WebServicesNF::None);
@@ -1160,8 +1160,8 @@ bool WSConsultaProtocolo::send(const QByteArray &xml, const QString &verLayout, 
         }
         else
         {
+            //mantém o erro original do envio, já emitido
             _ret = StatusRetorno::Erro;
-            set_error("Erro ao enviar evento.");
         }
     }
     emit wsChange(WebServicesNF::None);

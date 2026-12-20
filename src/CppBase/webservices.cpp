@@ -97,6 +97,11 @@ QByteArray WebServices::sendMsg(const QByteArray &host, const QByteArray &data, 
 {
     this->m_error.clear();
     QByteArray _output;
+    if (!this->m_crypto)
+    {
+        onError(QStringLiteral("Carregue o certificado digital antes de acessar o webservice."));
+        return _output;
+    }
     std::unique_ptr<HttpClient> _http;
     if ((this->m_httpType == HttpType::None) || (this->m_httpType == HttpType::HttpQt))
     { //qt

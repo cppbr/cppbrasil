@@ -38,9 +38,16 @@ bool ConfCertificado::carregarCertificado()
         (this->m_caminho.isEmpty()))
           return false;
 
+    //libera o certificado carregado anteriormente
+    delete this->m_crypto;
+    this->m_crypto = nullptr;
+
     //at the moment only openssl
     if (this->m_cryptotype == CryptoType::OpenSSL)
       this->m_crypto = new CppOpenSSL(this->m_caminho.toUtf8(), this->m_pass.toUtf8(), this->m_carregarModoLegacy);
+
+    if (!this->m_crypto)
+        return false;
 
     int _ret = this->m_crypto->load();
     //add CA after load crypto
@@ -58,6 +65,8 @@ bool ConfCertificado::carregarCertificado()
 
 bool ConfCertificado::descarregarCertificado()
 {
+    if (!this->m_crypto)
+        return false;
     return this->m_crypto->unload();
 }
 
@@ -78,47 +87,49 @@ void ConfCertificado::set_senhaCertificado(const QString &senha)
 
 QString ConfCertificado::get_error() const
 {
+    if (!this->m_crypto)
+        return QStringLiteral("Certificado não carregado.");
     return this->m_crypto->get_error();
 }
 
 QString ConfCertificado::get_numeroSerie() const
 {
-    return this->m_crypto->get_numeroSerie();
+    return this->m_crypto ? this->m_crypto->get_numeroSerie() : QString();
 }
 
 QString ConfCertificado::get_issuerName() const
 {
-    return this->m_crypto->get_issuerName();
+    return this->m_crypto ? this->m_crypto->get_issuerName() : QString();
 }
 
 QString ConfCertificado::get_subjectName() const
 {
-    return this->m_crypto->get_subjectName();
+    return this->m_crypto ? this->m_crypto->get_subjectName() : QString();
 }
 
 QDateTime ConfCertificado::get_dataEmissao() const
 {
-    return this->m_crypto->get_dataEmissao();
+    return this->m_crypto ? this->m_crypto->get_dataEmissao() : QDateTime();
 }
 
 QDateTime ConfCertificado::get_dataVencimento() const
 {
-    return this->m_crypto->get_dataVencimento();
+    return this->m_crypto ? this->m_crypto->get_dataVencimento() : QDateTime();
 }
 
 QString ConfCertificado::get_certificadora() const
 {
-    return this->m_crypto->get_certificadora();
+    return this->m_crypto ? this->m_crypto->get_certificadora() : QString();
 }
 
 QString ConfCertificado::get_razaoSocial() const
 {
-    return this->m_crypto->get_razaoSocial();
+    return this->m_crypto ? this->m_crypto->get_razaoSocial() : QString();
 }
 
 QString ConfCertificado::get_cnpj() const
 {
-    return this->m_crypto->get_cnpj();
+    return this->m_crypto ? this->m_crypto->get_cnpj() : QString();
 }
 
 void ConfCertificado::addCaminhoCertificadoAC(const QString &caminho)
