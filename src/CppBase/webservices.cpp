@@ -89,7 +89,8 @@ bool WebServices::get_soapEnvelop(const QByteArray &dados, const QByteArray &Nam
 
 QByteArray WebServices::sendMsg(const QByteArray &host, const QByteArray &data)
 {
-    return sendMsg(host, data, "text/xml; charset=utf-8");
+    //o envelope é SOAP 1.2: com text/xml (SOAP 1.1) alguns autorizadores recusam a mensagem.
+    return sendMsg(host, data, "application/soap+xml; charset=utf-8");
 }
 
 QByteArray WebServices::sendMsg(const QByteArray &host, const QByteArray &data, const QByteArray &contentType)
@@ -104,6 +105,7 @@ QByteArray WebServices::sendMsg(const QByteArray &host, const QByteArray &data, 
     else
     {// openssl
         _http.reset(new HttpOpenSSL(m_crypto, m_timeout, m_verifyMode));
+        _http->set_protocolo(m_protocol);
     }
 
     connect(_http.get(), &HttpClient::errorOccurred, this, &WebServices::onError);

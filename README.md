@@ -394,6 +394,8 @@ cppnfe->configuracoes->certificado->addCaminhoCertificadoAC("C:/certificados/ICP
   informar raízes não abre um `.pfx` com RC2-40.
 - **Outras raízes:** as v5, v6, v7, v11 e v12 não eram usadas por nenhum servidor de homologação conferido em dezembro
   de 2026. Se uma UF mudar de raiz, chame a função também para a nova.
+- **MT em homologação:** com o TLS 1.3, o servidor não responde e a conexão termina por tempo esgotado. Limite ao TLS 1.2
+  com `cppnfe->configuracoes->webservices->set_protocoloSSL(QSsl::TlsV1_2)`. Vale para o HttpQt e o HttpOpenSSL.
 
 Para conectar sem informar a raiz, é preciso desligar a verificação. Não é recomendado, porque a aplicação deixa de
 confirmar que está falando com o servidor da SEFAZ:

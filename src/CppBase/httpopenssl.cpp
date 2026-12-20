@@ -139,6 +139,14 @@ QByteArray HttpOpenSSL::send(const QByteArray &host, const QByteArray &data)
     //servidores que fecham a conexão sem close_notify
     SSL_CTX_set_options(_ctx.get(), SSL_OP_IGNORE_UNEXPECTED_EOF);
 #endif
+    //versão única pedida em set_protocoloSSL; as demais opções usam o padrão do OpenSSL
+    const int _versao = (this->m_protocol == QSsl::TlsV1_2) ? TLS1_2_VERSION :
+                        (this->m_protocol == QSsl::TlsV1_3) ? TLS1_3_VERSION : 0;
+    if (_versao != 0)
+    {
+        SSL_CTX_set_min_proto_version(_ctx.get(), _versao);
+        SSL_CTX_set_max_proto_version(_ctx.get(), _versao);
+    }
     if (SSL_CTX_use_cert_and_key(_ctx.get(), m_cert, m_pkey, m_ca, 0) != 1)
     {
         emit errorOccurred("Erro ao carregar certificado na conexão SSL.");

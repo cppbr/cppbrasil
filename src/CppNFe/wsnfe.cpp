@@ -61,6 +61,22 @@ QString WSNFeBase::get_urlNamespaceBase() const
     return this->m_urlNameSpaceBase;
 }
 
+//Content-Type do SOAP 1.2 com a operação do WSDL. PE recusa a mensagem sem o action.
+static QByteArray contentTypeSoap(const QString &urlNamespace, const WebServicesNF &webServicesNF,
+                                  const bool &compactado = false)
+{
+    QByteArray _operacao;
+    switch (webServicesNF) {
+        case WebServicesNF::NFeAutorizacao : _operacao = compactado ? "nfeAutorizacaoLoteZip" : "nfeAutorizacaoLote"; break;
+        case WebServicesNF::NFeRetAutorizacao : _operacao = "nfeRetAutorizacaoLote"; break;
+        case WebServicesNF::NFeStatusServico : _operacao = "nfeStatusServicoNF"; break;
+        case WebServicesNF::NFeConsultaProtocolo : _operacao = "nfeConsultaNF"; break;
+        case WebServicesNF::NFeRecepcaoEvento : _operacao = "nfeRecepcaoEvento"; break;
+        default: break;
+    }
+    return "application/soap+xml; charset=utf-8; action=\"" + urlNamespace.toUtf8() + "/" + _operacao + "\"";
+}
+
 QString WSNFeBase::get_urlNamespaceWS(const WebServicesNF &webServicesNF) const
 {
     //pega o nome do webservices e coloca a versão no final da string
@@ -294,7 +310,9 @@ bool WSNFe::send(const int &numLote, const QByteArray &xml, const QString &verLa
     {
         //enviando mensagem
         emit wsChange(WebServicesNF::NFeAutorizacao);
-        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio);
+        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio,
+                                     contentTypeSoap(get_urlNamespaceWS(WebServicesNF::NFeAutorizacao), WebServicesNF::NFeAutorizacao,
+                                                     this->m_msgEnvio.contains("<nfeDadosMsgZip")));
         //se não houver erro
         if (this->get_error().isEmpty())
         {
@@ -323,7 +341,8 @@ bool WSNFe::send(const int &numLote, const QByteArray &xml, const QString &verLa
                                 //enviando mensagem
                                 emit wsChange(WebServicesNF::NFeRetAutorizacao);
                                 this->m_msgRetorno.clear();
-                                this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio);
+                                this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio,
+                                                             contentTypeSoap(get_urlNamespaceWS(WebServicesNF::NFeRetAutorizacao), WebServicesNF::NFeRetAutorizacao));
                                 //se não houver erro
                                 if (this->get_error().isEmpty())
                                 {
@@ -593,7 +612,8 @@ bool WSStatus::send(const QString &verLayout)
     {
         QString _url = get_urlServidorWS(WebServicesNF::NFeStatusServico);
         emit wsChange(WebServicesNF::NFeStatusServico);
-        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio);
+        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio,
+                                     contentTypeSoap(get_urlNamespaceWS(WebServicesNF::NFeStatusServico), WebServicesNF::NFeStatusServico));
 
         //se não houve erro no envio, trata o retorno
         if (this->get_error().isEmpty())
@@ -763,7 +783,8 @@ bool WSEvento::send(const QByteArray &xml, const QString &verLayout, const QStri
         //enviando mensagem
         emit wsChange(WebServicesNF::NFeRecepcaoEvento);
         this->m_msgRetorno.clear();
-        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio);
+        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio,
+                                     contentTypeSoap(get_urlNamespaceWS(WebServicesNF::NFeRecepcaoEvento), WebServicesNF::NFeRecepcaoEvento));
         //se não houver erro
         if (this->get_error().isEmpty())
         {
@@ -1129,7 +1150,8 @@ bool WSConsultaProtocolo::send(const QByteArray &xml, const QString &verLayout, 
         //enviando mensagem
         emit wsChange(WebServicesNF::NFeConsultaProtocolo);
         this->m_msgRetorno.clear();
-        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio);
+        this->m_msgRetorno = sendMsg(_url.toUtf8(), this->m_msgEnvio,
+                                     contentTypeSoap(get_urlNamespaceWS(WebServicesNF::NFeConsultaProtocolo), WebServicesNF::NFeConsultaProtocolo));
         //se não houver erro
         if (this->get_error().isEmpty())
         {
