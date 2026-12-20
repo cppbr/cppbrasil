@@ -205,6 +205,7 @@ void TestCppDanfeEscPos::testNfceContingenciaEHomologacao()
     auto *nota = nfe.notafiscal->NFe->value(0);
     nota->infNFe->ide->set_tpEmis(TpEmis::Contingencia_Offline);
     nota->infNFe->ide->set_tpAmb(TpAmb::Homologacao);
+    nota->protNFe->set_nProt(QString()); //ainda não transmitida
 
     CppEscPos printer;
     CppDanfeEscPos danfe(&nfe);
@@ -215,6 +216,13 @@ void TestCppDanfeEscPos::testNfceContingenciaEHomologacao()
     QVERIFY(texto.contains(QStringLiteral("Pendente de autorização")));
     QVERIFY(texto.contains(QStringLiteral("EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO - SEM VALOR FISCAL")));
     QVERIFY(!texto.contains(QStringLiteral("Protocolo de autorização:")));
+
+    //reimpressão depois de autorizada: sai o protocolo, sem a pendência
+    nota->protNFe->set_nProt(QStringLiteral("311260000046882"));
+    const QString autorizada = danfe.gerarTexto();
+    QVERIFY(autorizada.contains(QStringLiteral("EMITIDA EM CONTINGÊNCIA")));
+    QVERIFY(autorizada.contains(QStringLiteral("311260000046882")));
+    QVERIFY(!autorizada.contains(QStringLiteral("Pendente de autorização")));
 }
 
 void TestCppDanfeEscPos::testSimplificadoTipo2DuasViasEIBSCBS()

@@ -74,6 +74,9 @@ QString validarEmissaoTipo2(const InfNFe &infNFe)
         return QStringLiteral("Identifique o destinatário na operação com entrega (E01-20).");
     if (ide.NFref->count() > 0)
         return QStringLiteral("NF-e com DANFE Simplificado Tipo 2 não pode referenciar documento fiscal (BA01-10).");
+    if (infNFe.dest->get_CNPJ().isEmpty() && infNFe.dest->get_CPF().isEmpty() &&
+        infNFe.dest->get_idEstrangeiro().isEmpty())
+        return QStringLiteral("NF-e com DANFE Simplificado Tipo 2 exige a identificação do destinatário (rejeição 719).");
     return {};
 }
 

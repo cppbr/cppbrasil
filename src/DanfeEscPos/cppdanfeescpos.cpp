@@ -251,6 +251,13 @@ bool CppDanfeEscPos::contingencia() const
     return this->m_tpEmis == TpEmis::Contingencia_Offline;
 }
 
+//emitida em contingência e ainda sem o protocolo de autorização
+bool CppDanfeEscPos::pendenteAutorizacao() const
+{
+    return contingencia()
+           && this->m_cppnfe->notafiscal->NFe->value(this->m_recNo)->protNFe->get_nProt().isEmpty();
+}
+
 bool CppDanfeEscPos::duasVias() const
 {
     if (this->m_viaEstabelecimento)
@@ -478,7 +485,9 @@ QString CppDanfeEscPos::gerarCabecalho(bool cancelado, int col) const
     else if (contingencia())
     {
         _out += QStringLiteral("</linha_simples>\n");
-        _out += QStringLiteral("<ce><n>EMITIDA EM CONTINGÊNCIA\nPendente de autorização</n></ce>\n");
+        _out += pendenteAutorizacao()
+                    ? QStringLiteral("<ce><n>EMITIDA EM CONTINGÊNCIA\nPendente de autorização</n></ce>\n")
+                    : QStringLiteral("<ce><n>EMITIDA EM CONTINGÊNCIA</n></ce>\n");
     }
 
     _out += QStringLiteral("</linha_simples>");
@@ -668,7 +677,8 @@ QString CppDanfeEscPos::gerarConsumidorEProtocolo(int col, int via, int totalVia
         _ident += (via == 2) ? QStringLiteral(" - Via do Estabelecimento") : QStringLiteral(" - Via do Consumidor");
     _linhas.append(quebrarLinhas(_ident, col));
 
-    if (!contingencia() && !_nfe->protNFe->get_nProt().isEmpty())
+    //na contingência, o protocolo sai na reimpressão da nota já autorizada
+    if (!_nfe->protNFe->get_nProt().isEmpty())
     {
         _linhas.append(quebrarLinhas(
             QStringLiteral("Protocolo de autorização: ") + _nfe->protNFe->get_nProt(), col));
@@ -728,7 +738,8 @@ QString CppDanfeEscPos::gerarMensagemFiscal(int col) const
     if (contingencia())
     {
         _linhas << QStringLiteral("<n>EMITIDA EM CONTINGÊNCIA</n>");
-        _linhas << QStringLiteral("<n>Pendente de autorização</n>");
+        if (pendenteAutorizacao())
+            _linhas << QStringLiteral("<n>Pendente de autorização</n>");
     }
 
     if (_ide->get_tpAmb() == TpAmb::Homologacao)

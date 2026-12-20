@@ -126,6 +126,7 @@ private:
 
     bool simplificadoTipo2() const;
     bool contingencia() const;
+    bool pendenteAutorizacao() const;
     bool duasVias() const;
     int colunasAtivas() const;
     int colunasNormais() const;

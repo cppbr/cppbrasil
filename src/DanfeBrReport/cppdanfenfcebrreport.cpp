@@ -360,9 +360,9 @@ QVariantMap CppDanfeNFCeBrReport::variaveis() const
                   .arg(_tipo2 ? QStringLiteral("NF-e") : QStringLiteral("NFC-e"),
                        QString::number(_ide->get_nNF()), QString::number(_ide->get_serie()),
                        dataHora(_ide->get_dhEmi())));
-    //em contingência o protocolo é suprimido.
+    //o protocolo só existe depois da autorização; na contingência, sai na reimpressão da nota já autorizada.
     QString _protocolo;
-    if (!_contingencia && !_nfe->protNFe->get_nProt().isEmpty())
+    if (!_nfe->protNFe->get_nProt().isEmpty())
         _protocolo = QStringLiteral("Protocolo de autorização: ") + _nfe->protNFe->get_nProt();
     _v.insert(QStringLiteral("protocolo"), _protocolo);
     _v.insert(QStringLiteral("protocolo_data"),
@@ -372,7 +372,9 @@ QVariantMap CppDanfeNFCeBrReport::variaveis() const
 
     //----------divisão VIII: mensagem fiscal
     _v.insert(QStringLiteral("tem_contingencia"), _contingencia);
-    _v.insert(QStringLiteral("contingencia"), QStringLiteral("EMITIDA EM CONTINGÊNCIA\nPendente de autorização"));
+    _v.insert(QStringLiteral("contingencia"), _protocolo.isEmpty()
+                  ? QStringLiteral("EMITIDA EM CONTINGÊNCIA\nPendente de autorização")
+                  : QStringLiteral("EMITIDA EM CONTINGÊNCIA"));
     _v.insert(QStringLiteral("tem_homologacao"), _ide->get_tpAmb() == TpAmb::Homologacao);
     _v.insert(QStringLiteral("homologacao"), QStringLiteral("EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO - SEM VALOR FISCAL"));
     _v.insert(QStringLiteral("infAdFisco"), _inf->infAdic->get_infAdFisco());
