@@ -4,7 +4,7 @@ A CrossNFe é a interface que permite usar a CppNFe em C#, Java, Python, PHP e o
 uma biblioteca nativa. O núcleo fiscal continua na CppNFe. A aplicação navega pelos mesmos objetos e coleções
 do C++.
 
-Versão 0.2.0, ABI 1. Binários incluídos para Windows x64 e Linux x64 (os de Linux ainda são da versão 0.1.0; veja Limitações).
+Versão 0.2.0, ABI 1. Binários incluídos para Windows x64 e Linux x64.
 
 ## Conteúdo da pasta
 
@@ -201,14 +201,18 @@ Veja a configuração do FFI e o fluxo completo no [README do PHP](php/README.md
   métodos com o nome do grupo (`infNFe()`, `NFe()`).
 - Em Python, os campos e grupos são atributos (`nota.infNFe.det`), e as coleções aceitam `len()`, índice
   (inclusive negativo), fatias e iteração.
+- Na distribuição de DF-e, cada `docZip` traz só um documento, indicado em `schema` (`resNFe`, `resEvento`,
+  `procEventoNFe` ou `procNFe`). Acessar um dos outros gera o erro "Object not present".
+- Em `gCredPresOper`, acessar `gIBSCredPres` ou `gCBSCredPres` cria o grupo, que passa a sair no XML.
+- O `carregar` do certificado aceita `certificadosAC`, uma lista opcional de arquivos de raízes em PEM:
+  `{"arquivo": ..., "senha": ..., "certificadosAC": ["ICP-Brasilv10.crt"]}`. A raiz da ICP-Brasil é necessária nos
+  autorizadores que a usam (SVRS, por exemplo), se ela não estiver no sistema. Se informada, a lista substitui a anterior.
 
 ## Limitações
 
 - Windows x64 (MSVC) e Linux x64.
 - `ConfWebServices.proxy` não é exposto; use `proxyHostName`, `proxyPort`, `proxyUser` e `proxyPassword`.
 - As operações de rede repassam os serviços da CppNFe; a validação delas com a SEFAZ depende do núcleo.
-- `libcrossnfe.so` e `libCppNFe.so` ainda são da versão 0.1.0 e precisam ser recompiladas no Linux. Até lá, os
-  SDKs desta pasta não funcionam por completo no Linux: propriedades e operações novas retornam erro.
 
 ## Licenças
 

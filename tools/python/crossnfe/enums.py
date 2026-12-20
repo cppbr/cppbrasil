@@ -1,6 +1,28 @@
 """Enums da CppNFe com os códigos internos do C++. Gerado por tools/generate.py. Não editar."""
 from enum import IntEnum
 
+class CAtivSN(IntEnum):
+    None_ = -1
+    RevendaIndustrializacaoAnexoI = 1
+    BensMateriaisSemICMSAnexoI = 2
+    IndustrializacaoZFMAnexoII = 3
+    BensMateriaisZFMSemICMSAnexoII = 4
+    OperacaoNaoTributavel = 90
+
+class CIndOpCN(IntEnum):
+    None_ = -1
+    ContranotaFixacao = 1
+    ContranotaSimples = 2
+    EntradaComplementar = 3
+    EntradaSemNotaProdutor = 4
+    EntradaNotaProdutorPosterior = 5
+
+class CMotivoEstorno(IntEnum):
+    None_ = -1
+    ValorMaiorSemNotaReducao = 1
+    DestinatarioErrado = 2
+    Outros = 9
+
 class CRegTrib(IntEnum):
     None_ = -1
     MicroempresaMunicipal = 1
@@ -168,9 +190,16 @@ class IdDest(IntEnum):
     Interestadual = 2
     Exterior = 3
 
+class IndAutomotor(IntEnum):
+    None_ = -1
+    Nao = 0
+    Sim = 1
+
 class IndBemMovelUsado(IntEnum):
     None_ = -1
     BemMovelUsado = 1
+    VendaBemCapital = 2
+    RevendaBemCapital = 3
 
 class IndDeduzDeson(IntEnum):
     None_ = -1
@@ -246,6 +275,12 @@ class IndProc(IntEnum):
     CONFAZ = 4
     Outros = 9
 
+class IndRefPerda(IntEnum):
+    None_ = -1
+    IBSCBS = 1
+    ICMS = 2
+    IBSCBSeICMS = 3
+
 class IndSinc(IntEnum):
     Nao = 0
     Sim = 1
@@ -254,6 +289,10 @@ class IndTot(IntEnum):
     None_ = -1
     NaoCompoeTotalNF = 0
     CompoeTotalNF = 1
+
+class IndTransicao408(IntEnum):
+    None_ = -1
+    Sim = 1
 
 class ModBC(IntEnum):
     None_ = -1
@@ -493,6 +532,69 @@ class TpEvento(IntEnum):
     CreditoAtividadeAdquirente = 211150
     ManifestacaoTransferenciaIBS = 212110
     ManifestacaoTransferenciaCBS = 212120
+    DeclaracaoBemNaoInternalizado = 112124
+    InformacaoPagamentoAntecipado = 112160
+    EstornoCreditoPresumidoNota = 211114
+    EstornoCreditoPresumidoEvento = 211118
+    CreditoCBSDevolucao = 211122
+    AceiteCredito = 211134
+    EstornoCreditoCombustivel = 211144
+    EstornoCreditoAtividadeSolicitacao = 211154
+    EstornoCreditoAtividadeAutomatico = 211158
+    DeclaracaoIBSAreaIncentivada = 211170
+    ParticipacaoConsorcio = 211180
+    EstornoCreditoGenerico = 211190
+    TributacaoSimplesNacional = 412140
+    ApresentacaoDesembaraco = 412150
+    ConclusaoDesembaraco = 412154
+    FiscoManifestacaoTransferenciaIBS = 412120
+    FiscoManifestacaoTransferenciaCBS = 412130
+    AlertaSimulacaoOperacaoEmitente = 400100
+    CancelAlertaSimulacaoOperacaoEmitente = 400101
+    AlertaSimulacaoOperacaoEmitenteInex = 400104
+    CancelAlertaSimulacaoOperacaoEmitenteInex = 400105
+    AlertaMercadoriaSemOrigem = 400120
+    CancelAlertaMercadoriaSemOrigem = 400121
+    DocumentoFiscalInidoneo = 400200
+    CancelDocumentoFiscalInidoneo = 400201
+    VistoEletronicoFisco = 400300
+    CancelVistoEletronicoFisco = 400301
+    AlertaSimulacaoOperacaoDest = 500100
+    CancelAlertaSimulacaoOperacaoDest = 500101
+    AlertaSimulacaoOperacaoDestInex = 500104
+    CancelAlertaSimulacaoOperacaoDestInex = 500105
+    NFeReferenciada = 410300
+    RegistroPassagemNFe = 610500
+    CancelRegistroPassagemNFe = 610501
+    RegistroPassagemMDFe = 610510
+    CancelRegistroPassagemMDFe = 610511
+    RegistroPassagemMDFeCTe = 610514
+    CancelRegistroPassagemMDFeCTe = 610515
+    RegistroPassagemNFeBRId = 610550
+    RegistroPassagemAutomaticoMDFe = 610552
+    RegistroPassagemAutomaticoMDFeCTe = 610554
+    ComprovanteEntregaCTe = 610130
+    CancelComprovanteEntregaCTe = 610131
+    CTeAutorizado = 610600
+    CTeCancelado = 610601
+    MDFeAutorizado = 610610
+    MDFeCancelado = 610611
+    MDFeAutorizadoCTe = 610614
+    CancelMDFeAutorizadoCTe = 610615
+    AverbacaoExportacao = 790700
+    VistoriaSUFRAMA = 990900
+    InternalizacaoSUFRAMA = 990910
+
+class TpIdentProd(IntEnum):
+    None_ = -1
+    RENAVAM = 1
+    TIE_PRPM = 2
+    RAB = 3
+    IMEI = 4
+    NumeroSerie = 5
+    NumeracaoFabricante = 90
+    OutraFormaComprovacao = 91
+    SemControle = 99
 
 class TpImp(IntEnum):
     None_ = -1
@@ -546,6 +648,7 @@ class TpNFDebito(IntEnum):
     PagamentoAntecipado = 6
     PerdaEstoque = 7
     DesenquadramentoSN = 8
+    RetornoRecusaParcialEntrega = 9
 
 class TpOp(IntEnum):
     None_ = -1
@@ -560,6 +663,23 @@ class TpOperGov(IntEnum):
     RecebimentoPagamentoFornecimentoRealizado = 2
     FornecimentoPagamentoRealizado = 3
     RecebimentoPagamentoFornecimentoPosterior = 4
+
+class TpRBSN(IntEnum):
+    None_ = -1
+    NaoReceitaBruta = 0
+    Interna = 1
+    InternaSemCalculo = 2
+    ExportacaoDireta = 3
+    ExportacaoIndireta = 4
+    InternaExportacao = 5
+    FornecimentoIncompativel = 9
+
+class TpRegimeIBSCBS(IntEnum):
+    None_ = -1
+    SimplesRegimeRegular = 1
+    PendenteSimplesNacional = 2
+    PendenteSimplesExcesso = 3
+    PendenteSimplesRegimeRegular = 4
 
 class TpRest(IntEnum):
     None_ = -1
@@ -625,4 +745,4 @@ class VersaoQrCodeNF(IntEnum):
     v200 = 0
     v300 = 1
 
-__all__ = ['CRegTrib', 'CondVeic', 'Crt', 'CsosnICMS', 'CstCOFINS', 'CstICMS', 'CstIPI', 'CstPIS', 'FinNFe', 'HttpType', 'IdDest', 'IndBemMovelUsado', 'IndDeduzDeson', 'IndDoacao', 'IndEscala', 'IndFinal', 'IndIEDest', 'IndISS', 'IndImport', 'IndIncentivo', 'IndIntermed', 'IndPag', 'IndPres', 'IndProc', 'IndSinc', 'IndTot', 'ModBC', 'ModBCST', 'ModFrete', 'ModeloDF', 'MotDesICMS', 'MotRedAdRem', 'Orig', 'ProcEmi', 'TBand', 'TPag', 'TpALCZFMCBS', 'TpAmb', 'TpArma', 'TpAto', 'TpAutor', 'TpAutorizacao', 'TpCredPresIBSZFM', 'TpEmis', 'TpEnteGov', 'TpEvento', 'TpImp', 'TpIntegra', 'TpIntermedio', 'TpMotivo', 'TpNF', 'TpNFCredito', 'TpNFDebito', 'TpOp', 'TpOperGov', 'TpRest', 'TpViaTransp', 'UF', 'VersaoNF', 'VersaoQrCodeNF']
+__all__ = ['CAtivSN', 'CIndOpCN', 'CMotivoEstorno', 'CRegTrib', 'CondVeic', 'Crt', 'CsosnICMS', 'CstCOFINS', 'CstICMS', 'CstIPI', 'CstPIS', 'FinNFe', 'HttpType', 'IdDest', 'IndAutomotor', 'IndBemMovelUsado', 'IndDeduzDeson', 'IndDoacao', 'IndEscala', 'IndFinal', 'IndIEDest', 'IndISS', 'IndImport', 'IndIncentivo', 'IndIntermed', 'IndPag', 'IndPres', 'IndProc', 'IndRefPerda', 'IndSinc', 'IndTot', 'IndTransicao408', 'ModBC', 'ModBCST', 'ModFrete', 'ModeloDF', 'MotDesICMS', 'MotRedAdRem', 'Orig', 'ProcEmi', 'TBand', 'TPag', 'TpALCZFMCBS', 'TpAmb', 'TpArma', 'TpAto', 'TpAutor', 'TpAutorizacao', 'TpCredPresIBSZFM', 'TpEmis', 'TpEnteGov', 'TpEvento', 'TpIdentProd', 'TpImp', 'TpIntegra', 'TpIntermedio', 'TpMotivo', 'TpNF', 'TpNFCredito', 'TpNFDebito', 'TpOp', 'TpOperGov', 'TpRBSN', 'TpRegimeIBSCBS', 'TpRest', 'TpViaTransp', 'UF', 'VersaoNF', 'VersaoQrCodeNF']
