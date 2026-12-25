@@ -201,6 +201,12 @@ Para certificados A1 com algoritmo legado, veja também o [aviso sobre o `legacy
   aplicação. Alternativa sem compilar: o pacote `mingw-w64-clang-x86_64-openssl` do ambiente CLANG64 do MSYS2, que usa o
   mesmo runtime (UCRT e libc++) do llvm-mingw.
 
+## Diagramas dos objetos
+
+- [Objetos da CppNFe](doc/CppNFe-NotaFiscal.png): configurações, nota fiscal e eventos, com a quantidade permitida de cada
+  grupo. A imagem é grande: abra e amplie para ler.
+- [Container](doc/Container.png): como preencher e ler as listas de objetos, como os itens da nota (`det`).
+
 ## Uso na aplicação
 
 Os includes seguem o nome do módulo (`<CppNFe/...>`, `<CppBase/...>`, `<CppDanfe/...>`, `<DanfeBrReport/...>` e
